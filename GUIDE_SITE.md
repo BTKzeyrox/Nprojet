@@ -706,6 +706,7 @@ Versions du serveur en ligne : voir `AI_STUDIO.md` (chaque déploiement note la 
 | `moduleSwitch.ts` | Interrupteur de modules : le responsable peut CACHER des pages du menu (rien n'est supprimé, les données restent). |
 | `monthGrid.ts` | Grille de présence du mois (M27.10) : les personnes en lignes, les jours en colonnes, P / R / ½ / A et le total de jours. Règles pures, sans écran ni serveur. |
 | `monthLevel.ts` | Niveau de performance d'un opérateur = nombre de missions VALIDÉES dans le mois (du 1er au dernier jour, heure de Madagascar). Règle pure, calculée, jamais donnée à la main. |
+| `myDay.ts` | « Envoyer ma journée » (E5b, TODO_SUIVI_PAIE.md) : l'employé envoie lui-même sa ligne ; elle attend la validation du chef d'équipe ou du responsable. |
 | `navIntent.ts` | Filtre à appliquer sur la page Validations quand on arrive depuis une notification |
 | `navMode.ts` | Réglage « Menu du téléphone » : barre du bas (défaut) ou seulement le haut, comme avant. Utilisé par : App.tsx, TopBar.tsx, BottomNav.tsx, ThemeLangControls.tsx. |
 | `navTarget.ts` | « Va exactement à cet élément » : une page marque ses éléments avec data-nav="...", |
@@ -789,6 +790,7 @@ Versions du serveur en ligne : voir `AI_STUDIO.md` (chaque déploiement note la 
 | `snapshotDb.ts` | Relie l'instantané et « Pourquoi ce chiffre ? » aux données du site. ADMIN SEULEMENT : sans admin, aucune donnée n'est lue. |
 | `softImage.ts` | Chargement doux des images : pendant le téléchargement, un fond qui « respire » (même taille que l'image, donc pas de saut de mise en page) ; |
 | `splash.ts` | Écran de démarrage « BTK » (défini dans index.html) : retrait en fondu quand le site est prêt. |
+| `startAssistant.ts` | Assistant de départ (E6, TODO_SUIVI_PAIE.md) : au premier contact, l'admin répond à quelques questions et le site se règle (métier, paie par défaut, |
 | `stats.ts` | Règles pures (sans écran, sans serveur) des périodes jour, semaine, mois, année et des chiffres de la page Statistiques. |
 | `statsNav.ts` | Onglet de la page Statistiques gardé d'une visite à l'autre (et réglable depuis l'accueil : un clic sur une alerte ouvre le bon onglet). |
 | `stock.ts` | Stock : règles pures (sans écran, sans serveur). Utilisées par l'onglet « Stock » et par le contrôle `npm run check:stock`. |
@@ -821,6 +823,7 @@ Versions du serveur en ligne : voir `AI_STUDIO.md` (chaque déploiement note la 
 | `workLineText.ts` | Texte d'une ligne de travail (feuille du jour, M26.5) pour les listes de validation et l'historique : présence, heures, quantité et refusées, sans score ni preuve. |
 | `workMode.ts` | « Ma façon de travailler » (module 19, M19.5) : sur le SITE (le tableau de la mission est préparé tout seul) ou sur un EXCEL EXTERNE |
 | `workRulesText.ts` | Règles écrites d'un type de travail (Réglages > Types de travail et paie) : ce que le site DEMANDE, COMPTE et PAIE pour ce type. |
+| `workStock.ts` | Lien facultatif entre le travail validé et le stock (E8, TODO_SUIVI_PAIE.md). Règles PURES : aucun réseau, aucune donnée, aucune horloge. |
 | `workTypes.ts` | Types de travail, modes de paie et modèles d'entreprise (module 26, M26.2) : règles pures, SANS écran, SANS serveur, SANS réseau, SANS horloge. |
 | `xlsxA4.ts` | Excel au format A4 (règle de BTK) : Times New Roman 12, page A4 prête à imprimer, texte jamais rétréci. |
 
@@ -985,6 +988,7 @@ Versions du serveur en ligne : voir `AI_STUDIO.md` (chaque déploiement note la 
 | `MessageTools.tsx` | Messagerie S4 (2026-11-09) : « Programmer un message » et « Modèles » (fenêtres du menu « + » du chat). Règles : utils/chatTemplates.ts. Utilisé par : ChatView.tsx. |
 | `MissionGuide.tsx` | Guide d'une mission en quatre étapes avec le justificatif attendu : contenu (MissionGuideContent), bouton d'aide (MissionGuideButton) et liste de contrôle du responsable (AdminChecklist). |
 | `MissionTemplatesSection.tsx` | Section des Réglages pour gérer les modèles de mission : créer, modifier et supprimer, avec le type et le justificatif demandé. |
+| `MyDayCard.tsx` | « Envoyer ma journée » (E5b, TODO_SUIVI_PAIE.md) : l'employé envoie lui-même sa ligne (présence, heures, quantité ou montant vendu) ; elle attend la validation |
 | `MyPayroll.tsx` | Page de l'opérateur pour sa paie : période en cours, fiches de paie détaillées, impression, PDF et Excel, plus le plafond d'avance (useAdvanceRoom, AdvanceRoomInfo). |
 | `MyPerformance.tsx` | Page « Ma performance » de l'opérateur : son score et ses badges avec le pourquoi, jamais ceux des autres. |
 | `MySheets.tsx` | Page « Mes tableaux » : saisie de tableaux type Excel (formules, filtres, import, export Excel, Word et impression) pour l'opérateur. |
@@ -1027,6 +1031,7 @@ Versions du serveur en ligne : voir `AI_STUDIO.md` (chaque déploiement note la 
 | `Sidebar.tsx` | Menu de gauche : profil, entrées de navigation selon le rôle, pastilles de comptage et boutons de thème, déconnexion et signalement. |
 | `SignupSettings.tsx` | Réglages, section Inscriptions : le responsable ouvre ou ferme la création de compte. |
 | `SmartField.tsx` | Champ de saisie intelligent d'une colonne de tableau : dates, nombres, montants, téléphone, heure et suggestions de texte. |
+| `StartAssistant.tsx` | Assistant de départ (E6, TODO_SUIVI_PAIE.md) : une carte en haut du tableau de bord de l'admin, tant qu'aucun métier n'est choisi. 4 questions, une par écran, |
 | `StatCard.tsx` | Carte de chiffre clé : libellé, valeur, unité, variation en pourcentage et mini-courbe. |
 | `Stories.tsx` | Stories (24 h) en haut des Actualités : rangée de ronds, lecteur plein écran, création (photo ou texte sur fond de couleur). |
 | `TaskChecklist.tsx` | Tâches d'une mission : barre de progression sur la carte, liste à cocher pour l'opérateur et éditeur de la liste. |
@@ -1319,6 +1324,9 @@ Un fichier nouveau ou changé de rôle met son en-tête à jour dans le même co
 | `npm run check:treasury-charts` | Graphiques de la Trésorerie : calculs purs, jamais de salaires ; et calendrier d'un employé au style du global. |
 | `npm run check:graphs` | Page « Graphiques » (responsable) : tous les graphiques sur une seule page, 16 cartes, filtres clairs, une période pour toutes. |
 | `npm run check:work-types` | Types de travail, modes de paie et modèles d'entreprise (module 26, M26.2) : règles pures, sans réseau. Cas normaux ET cas piégés. |
+| `npm run check:work-stock` | Lien facultatif travail validé -> stock (E8). Lancer : npm run check:work-stock |
+| `npm run check:my-day` | « Envoyer ma journée » : règles pures de l'écran de l'employé (E5b). Lancer : npm run check:my-day |
+| `npm run check:start-assistant` | Assistant de départ : règles pures (E6). Lancer : npm run check:start-assistant |
 | `npm run check:payroll-modes` | Paie selon le mode (module 26, M26.4) : le serveur (bloc DECIDE de df-api) et le site (postPay.ts / postDecision.ts) donnent EXACTEMENT les mêmes montants sur des milliers de cas, |
 | `npm run check:sheet-batch` | M27.5 : « Tout valider » une feuille saisie par un chef d'équipe. |
 | `npm run check:month-grid` | M27.10 : grille de présence du mois. |

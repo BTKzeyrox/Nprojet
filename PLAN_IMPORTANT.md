@@ -62,3 +62,13 @@ Puis lire dans l'ordre : `LIRE_EN_PREMIER.md` → `GUIDE_SITE.md` → ce fichier
 - Le **fuseau horaire** (UTC+3, Madagascar) est écrit à plusieurs endroits du code : un autre pays serait un vrai chantier.
 - Les **données** ne sont pas copiées : la copie est vide (structure seulement).
 - Le **déploiement du serveur** passe par la CLI Supabase (`supabase@3.2.0`, mode API) : non essayée sur un vrai projet.
+
+## Synchronisation Nprojet <-> gestion (2026-11-27)
+- **Décision de BTK : les deux dépôts doivent avoir le même code et être à jour l'un comme l'autre.** Seuls restent propres à chacun : `site.config.json`, `supabase/functions/df-api/site-config.ts` et ce fichier (`PLAN_IMPORTANT.md`).
+- **Repris dans gestion depuis Nprojet (code, plus seulement un plan)** : réglage « Menu du téléphone » (`nav_mode`), retour visible des boutons (`fb()`), retour par glissement et par bulle, chargement doux des images, changement de page plus doux, menu latéral à droite sur téléphone, formulaires et cartes en colonnes sur grand écran, nouveau formulaire de publication, **stories 24 h** et réglage « Qui peut publier ».
+- **Repris dans Nprojet depuis gestion** : suivi des employés par type de paie (E3 présence par la feuille seule, E4 heures d'envoi et de validation, E5a/E5b envoi par l'employé et carte « Envoyer ma journée », E6 assistant de départ, E7 commission, E8 stock lié aux types de travail) et `TODO_SUIVI_PAIE.md`.
+- **Méthode** : fusion à 3 voies, point de départ = Nprojet au commit `5040b13`. Un seul conflit de texte (ce fichier). Contrôles : `tsc --noEmit` et `vite build` sans erreur ; les 23 contrôles `check:*` ciblés (stories, nav-mode, boutons, images, formulaires, ma journée, assistant, stock, paie, calendrier, actualités, hors ligne, galerie) sont verts. Les 4 contrôles `clients`, `badges`, `offline-vault`, `offline-sync` échouaient déjà avant la fusion dans les deux dépôts.
+- **À FAIRE AVANT DE DÉCLARER FINI (à la main par BTK, jamais fait par l'IA sans accord)** :
+  - Base de **gestion** : lancer `supabase/migrations/20261127_create_df_stories.sql` (table `df_stories`), puis déployer `df-api` avec le code du même commit (méthode B de `NOUVEAU_PROJET.md`).
+  - Base de **Nprojet** : le serveur doit recevoir les routes d'E5a (envoi par l'employé), E7 (commission) et E8 (stock) ; vérifier s'il y a une migration à lancer avant, puis redéployer `df-api` avec le code du même commit. Sauvegarde (`df_take_backup`) avant.
+  - Avant de pousser sur `main` : essayer sur téléphone (`ESSAI_BTK.md`).
