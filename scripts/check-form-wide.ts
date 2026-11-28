@@ -22,4 +22,6 @@ ok(/\.df-page-form \{ position: static !important/.test(css), 'style : le formul
 ok(/\[data-form-open\] > :not\(\.df-page-form\):not\(\.fixed\)/.test(css), 'style : la page derrière est cachée, pas les messages flottants');
 ok(/xl:grid-cols-2/.test(readFileSync('src/views/hr/LeavesSection.tsx', 'utf8')) && /xl:grid-cols-2/.test(readFileSync('src/views/hr/DossiersSection.tsx', 'utf8')), 'RH : congés et dossiers en deux colonnes sur très grand écran');
 ok(/df-cards-2/.test(readFileSync('src/views/admin/PerformanceScores.tsx', 'utf8')) && /xl:grid-cols-2/.test(readFileSync('src/views/hr/ReviewsSection.tsx', 'utf8')) && /\.df-cards-2 \{ display: grid/.test(css), 'performance (scores) et évaluations : cartes côte à côte sur très grand écran');
+{ const w = readFileSync('src/views/WorksheetView.tsx', 'utf8');
+  ok(/lg:max-w-none/.test(w) && /data-worksheet-people/.test(w) && /lg:grid-cols-2 2xl:grid-cols-3/.test(w) && /lg:w-auto lg:min-w-\[320px\]/.test(w), 'feuille du jour : pleine largeur, personnes en colonnes, bouton enregistrer non étiré sur grand écran'); }
 console.log(fails ? `\n${fails} échec(s)` : '\nTout est bon.'); process.exit(fails ? 1 : 0);
