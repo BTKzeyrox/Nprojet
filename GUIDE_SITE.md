@@ -810,9 +810,8 @@ Versions du serveur en ligne : voir `AI_STUDIO.md` (chaque déploiement note la 
 | `tourContent.ts` | Contenu de la visite guidée, écrit SÉPARÉMENT pour chaque rôle (M-guide) : l'opérateur apprend à FAIRE son travail, le responsable apprend à DÉCIDER et à CONTRÔLER. |
 | `treasuryCharts.ts` | Règles pures (sans écran, sans serveur) des graphiques de Trésorerie : reçu, dépenses et solde cumulé par jour, jamais de salaires. |
 | `unsentCopy.ts` | Filet de sécurité des textes envoyés SANS réseau et SANS copie protégée (BTK, 2026-11-12) : un responsable qui n'a pas créé son code de coffre n'a rien de gardé sur l'appareil ; |
-| `updateBusy.ts` | La personne est-elle occupée ? (règle pure, sans réseau) : le rechargement après une mise à jour attend tant que c'est vrai. |
-| `updateWatcher.ts` | Lit /version.json (toutes les 2 minutes, au retour sur la page et du réseau). Ne recharge **jamais** la page en cours d'utilisation : il montre le bouton « Mettre à jour » de l'en-tête. À l'**ouverture** du site (15 premières secondes, rien écrit), il applique la nouvelle version tout seul ; touche le navigateur et le réseau. |
-| `UpdateChip.tsx` | Bouton « Mettre à jour » dans l'en-tête, visible seulement quand une nouvelle version est prête ; la personne l'appuie quand elle veut. |
+| `updateBusy.ts` | La personne est-elle occupée ? (règle pure, sans réseau) : à l'ouverture du site, la mise à jour automatique n'a lieu que si c'est faux. En cours d'utilisation, rien n'est rechargé : c'est le bouton « Mettre à jour » de l'en-tête. |
+| `updateWatcher.ts` | Mise à jour du site : le site lit /version.json (toutes les 2 minutes, au retour sur la page, au retour du réseau). |
 | `useChatUnread.ts` | Hook React qui donne le nombre de messages non lus (pastille rouge de la messagerie) ; lit le store et les notifications. |
 | `useDraft.ts` | Branche un champ de texte sur les brouillons (utils/drafts.ts) : remet le texte gardé à l'ouverture (ou au changement de champ), le garde 1 s après la dernière frappe et en quittant l'application. |
 | `useKeepBottom.ts` | Garde le dernier message visible quand le clavier s'ouvre (BTK 2026-11-05 : « quand je tape, le clavier s'ouvre et le message remonte, il est coupé »). |
@@ -1042,12 +1041,13 @@ Versions du serveur en ligne : voir `AI_STUDIO.md` (chaque déploiement note la 
 | `Stories.tsx` | Stories (24 h) en haut des Actualités : rangée de ronds, lecteur plein écran, création (photo ou texte sur fond de couleur). |
 | `TaskChecklist.tsx` | Tâches d'une mission : barre de progression sur la carte, liste à cocher pour l'opérateur et éditeur de la liste. |
 | `ThemeLangControls.tsx` | Petit interrupteur soleil et lune pour le thème, et petite liste pour la langue, dans les Réglages. |
-| `ToastHost.tsx` | Petite notification arrondie en bas de l'écran (courte, sans bouton, elle disparaît seule en 1,4 à 4,5 s), qui remplace aussi les fenêtres alert() du navigateur. |
+| `ToastHost.tsx` | Petite notification arrondie en bas de l'écran (courte, sans bouton, elle disparaît seule), qui remplace aussi les fenêtres alert() du navigateur. |
 | `TopBar.tsx` | Barre du haut : logo avec son nom (téléphone), recherche globale (pages, missions, opérateurs, comptes, dates), cloche de notifications et profil. |
 | `TourGuide.tsx` | Guide animé « vidéo courte » : ouvre la vraie page, entoure un élément, simule le geste et explique, scène par scène. |
 | `TwoStepCard.tsx` | Réglages, carte de sécurité en deux étapes : activer, désactiver et refaire les codes de secours. |
 | `TypeHintBanner.tsx` | Bandeau qui propose de transformer une colonne de tableau (code, date, heure, téléphone, nombre ou liste de choix), avec Oui ou Non merci. |
 | `UnsentRecovery.tsx` | « À récupérer » + avertissement « pas de code » (BTK, 2026-11-12). Deux bandeaux, en haut de l'écran : |
+| `UpdateChip.tsx` | Bouton « Mettre à jour » dans l'en-tête : apparaît seulement quand une nouvelle version du site est prête ; la personne l'appuie quand elle veut (la page n'est jamais rechargée toute seule en cours d'utilisation). |
 | `WatchSettingsSection.tsx` | Réglages, section Surveillance : seuils de la Santé du site et notifications, réglés sur cet appareil. |
 | `WelcomeAnimation.tsx` | Écran de bienvenue après la connexion : photo, « Bonjour » et barre de progression pendant environ 1,5 seconde. |
 | `WhoPicker.tsx` | Choix de « qui » dans les Réglages : tout le monde, des rôles entiers et/ou des personnes une à une. |
@@ -1136,9 +1136,9 @@ Un fichier nouveau ou changé de rôle met son en-tête à jour dans le même co
 | `npm run check:notif-page` | Page Notifications : pas de défilement de côté, groupes par jour ; sons au choix. Lancer : npm run check:notif-page |
 | `npm run check:stories` | Stories (24 h) : règles du site et du serveur, réglage « qui peut publier », écrans. Lancer : npm run check:stories |
 | `npm run check:page-zoom-lock` | Zoom de la page bloqué sur ordinateur (pincement, Ctrl + molette, Ctrl +/−/0), zoom des photos gardé. Lancer : npm run check:page-zoom-lock |
-| `npm run check:update-wait` | Mise à jour du site : un champ resté actif mais vide (après l'envoi d'un message) ne bloque plus la mise à jour ; la frappe récente, le texte non envoyé et les fenêtres la retardent encore. Lancer : npm run check:update-wait |
-| `npm run check:update-manual` | Mise à jour du site : jamais de rechargement forcé en cours d'utilisation ; bouton « Mettre à jour » dans l'en-tête ; mise à jour automatique seulement à l'ouverture du site. |
-| `npm run check:toast-small` | Retours d'action (Copié, Publié…) : petits, courts, sans bouton X. |
+| `npm run check:update-wait` | Règle « personne occupée » (utilisée à l'ouverture du site) : un champ resté actif mais vide (après l'envoi d'un message) ne bloque plus la mise à jour ; la frappe récente, le texte non envoyé et les fenêtres la retardent encore. Lancer : npm run check:update-wait |
+| `npm run check:update-manual` | Mise à jour du site : jamais de rechargement forcé en cours d'utilisation ; bouton « Mettre à jour » dans l'en-tête ; mise à jour automatique seulement à l'ouverture. Lancer : npm run check:update-manual |
+| `npm run check:toast-small` | Retours d'action (« Copié », « Publié »…) : petits, courts, sans bouton X. Lancer : npm run check:toast-small |
 | `npm run check:copy-image` | « Copier l'image » dans la visionneuse : mise au presse-papiers en PNG, sans télécharger. Lancer : npm run check:copy-image |
 | `npm run check:keep-originals` | Photos : toujours compressées dans le chat (plus de case « Compresser ») ; réglage admin « garder l'original », éteint au départ, jamais donné aux employés. Lancer : npm run check:keep-originals |
 | `npm run check:hide-file-details` | Détails des fichiers cachés (nom d'origine, taille) sauf pour l'admin ; chat : un seul envoi, aperçu, retrait d'une photo ; avertissement « pas de code » fermable. Lancer : npm run check:hide-file-details |

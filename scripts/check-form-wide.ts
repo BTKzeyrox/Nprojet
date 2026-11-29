@@ -26,4 +26,7 @@ ok(/df-cards-2/.test(readFileSync('src/views/admin/PerformanceScores.tsx', 'utf8
   ok(/lg:max-w-none/.test(w) && /data-worksheet-people/.test(w) && /lg:grid-cols-2 2xl:grid-cols-3/.test(w) && /lg:w-auto lg:min-w-\[320px\]/.test(w), 'feuille du jour : pleine largeur, personnes en colonnes, bouton enregistrer non étiré sur grand écran'); }
 { const css = readFileSync('src/index.css', 'utf8');
   ok(['f8fafc', '047857', 'd1fae5'].every(c => css.includes(`html.theme-dark body [data-guide-ui] [class*="bg-[#${c}]"]`)), 'guide et aide : fenêtres gardent leurs couleurs en thème sombre'); }
+{ const f = readFileSync('src/views/FeedView.tsx', 'utf8'), g = readFileSync('src/components/PostsGrid20.tsx', 'utf8'), tb = readFileSync('src/components/TopBar.tsx', 'utf8');
+  ok(!/<header/.test(f) && !/<header/.test(g), 'publications : pas de balise header (le thème sombre la peint en bande foncée)');
+  ok(/--bell-gap/.test(tb) && /data-notif-panel/.test(tb), 'cloche : la fenêtre s\'élargit jusqu\'au bord de l\'en-tête'); }
 console.log(fails ? `\n${fails} échec(s)` : '\nTout est bon.'); process.exit(fails ? 1 : 0);
