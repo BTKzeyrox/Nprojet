@@ -621,6 +621,7 @@ export default function App() {
         {/* Barre du haut fixe : recherche globale + cloche */}
         <TopBar
           onOpenMenu={() => setIsMobileSidebarOpen(true)}
+          onToggleSidebar={toggleSbCollapsed}
           currentUser={viewUser}
           onOpenProfile={() => setCvModalUser(currentUser)}
           operatorMode={operatorMode}

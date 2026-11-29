@@ -5,6 +5,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { FOCUS_SEARCH_EVENT } from '../utils/shortcutEvents';
 import { requestFeedTop, pinFeedScroll, unpinFeedScroll, readFeedPos, writeFeedPos } from '../utils/feedScroll';
 import { PageHelp } from './PageHelp';
+import { HeaderPath } from './HeaderPath';
 import { useNavMode } from '../utils/navMode';
 import { Bell, Menu, Search, X, Users, ClipboardList, Calendar, FileText, MessageSquare, LayoutDashboard, ClipboardCheck } from 'lucide-react';
 import { User } from '../types';
@@ -39,6 +40,8 @@ interface TopBarProps {
   operatorMode?: boolean;
   /** La page ouverte : le raccourci correspondant (Actualités, Messages) est mis en valeur. */
   activeView?: string;
+  /** Replie ou ouvre la barre latérale (grand écran) : bouton menu du chemin à gauche de l'en-tête. */
+  onToggleSidebar?: () => void;
 }
 
 interface Hit {
@@ -54,7 +57,7 @@ const KIND_LABEL: Record<Hit['kind'], string> = { page: 'Page', mission: 'Missio
 const norm = (s: string) => (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 
 // Barre du haut fixe (clair) : recherche globale + cloche
-export const TopBar: React.FC<TopBarProps> = ({ currentUser, onOpenMenu, onNavigate, onOpenOperator, onOpenProfile, operatorMode = false, activeView }) => {
+export const TopBar: React.FC<TopBarProps> = ({ currentUser, onOpenMenu, onNavigate, onOpenOperator, onOpenProfile, operatorMode = false, activeView, onToggleSidebar }) => {
   const isAdmin = currentUser.role === 'admin';
   const topOnly = useNavMode() === 'top'; // téléphone : pas de barre du bas, l'en-tête garde le bouton menu et les raccourcis
   const L = useApp().theme === 'light';
@@ -255,7 +258,8 @@ export const TopBar: React.FC<TopBarProps> = ({ currentUser, onOpenMenu, onNavig
         <button type="button" data-header-search onClick={() => { setMSearch(true); setOpen(true); }} title="Rechercher" aria-label="Rechercher" className={`md:hidden relative shrink-0 w-10 h-10 flex items-center justify-center rounded-full border cursor-pointer ${L ? 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100' : 'border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700'}`}>
           <Search className="w-5 h-5" />
         </button>
-        <div ref={box} data-header-searchbox className="hidden md:block relative flex-1 min-w-0">
+        <HeaderPath role={currentUser.role} activeView={activeView} onNavigate={onNavigate} onToggleSidebar={onToggleSidebar} />
+        <div ref={box} data-header-searchbox className="hidden md:block relative flex-1 min-w-0 min-[1400px]:flex-none min-[1400px]:absolute min-[1400px]:left-1/2 min-[1400px]:top-1/2 min-[1400px]:-translate-x-1/2 min-[1400px]:-translate-y-1/2 min-[1400px]:w-[min(26rem,28%)]">
           <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             value={q}

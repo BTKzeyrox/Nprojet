@@ -29,4 +29,13 @@ ok(/df-cards-2/.test(readFileSync('src/views/admin/PerformanceScores.tsx', 'utf8
 { const f = readFileSync('src/views/FeedView.tsx', 'utf8'), g = readFileSync('src/components/PostsGrid20.tsx', 'utf8'), tb = readFileSync('src/components/TopBar.tsx', 'utf8');
   ok(!/<header/.test(f) && !/<header/.test(g), 'publications : pas de balise header (le thème sombre la peint en bande foncée)');
   ok(/--bell-gap/.test(tb) && /data-notif-panel/.test(tb), 'cloche : la fenêtre s\'élargit jusqu\'au bord de l\'en-tête'); }
+{ const { pathOf } = await import('../src/utils/headerPath');
+  const nav = () => {};
+  const a = pathOf('admin', 'validations', '', 'stats', 'fr', nav).map(p => p.label).join(' > ');
+  const b = pathOf('admin', 'feed', '', 'stats', 'fr', nav).map(p => p.label).join(' > ');
+  const c = pathOf('admin', 'stats', '', 'finance', 'fr', nav).map(p => p.label).join(' > ');
+  const d = pathOf('admin', 'notifications', '', 'stats', 'fr', nav).map(p => p.label).join(' > ');
+  ok(a === 'Gestion Pro > Missions > À valider' && b === 'Gestion Pro > Actualités' && /^Gestion Pro > Argent > Finances$/.test(c) && d === 'Gestion Pro > Notifications', 'chemin du header : Gestion Pro › entrée › onglet (' + [a, b, c, d].join(' | ') + ')');
+  const tb = readFileSync('src/components/TopBar.tsx', 'utf8');
+  ok(/<HeaderPath/.test(tb) && /min-\[1400px\]:absolute/.test(tb), 'header : chemin à gauche, recherche centrée sur grand écran'); }
 console.log(fails ? `\n${fails} échec(s)` : '\nTout est bon.'); process.exit(fails ? 1 : 0);
