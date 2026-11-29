@@ -17,7 +17,7 @@ export const HeaderPath: React.FC<{ role: unknown; activeView?: string; onNaviga
   const parts = pathOf(role, activeView || 'feed', hidden, getStatsTab(), lang === 'en' ? 'en' : 'fr', onNavigate);
   const txt = L ? 'text-slate-600 hover:text-slate-900' : 'text-slate-300 hover:text-white';
   return (
-    <div className="hidden min-[1400px]:flex items-center gap-1 min-w-0 flex-1 min-[1400px]:max-w-[calc(36%-1.5rem)]" data-header-path>
+    <div className="hidden xl:flex items-center gap-1 min-w-0 shrink-0 max-w-[40%] min-[1400px]:shrink min-[1400px]:flex-1 min-[1400px]:max-w-[calc(36%-1.5rem)]" data-header-path>
       {onToggleSidebar && <button type="button" onClick={onToggleSidebar} title={lang === 'en' ? 'Menu' : 'Menu'} aria-label={lang === 'en' ? 'Open or close the side menu' : 'Ouvrir ou fermer le menu de côté'} data-header-menu-toggle className={`shrink-0 w-10 h-10 flex items-center justify-center rounded-full border cursor-pointer ${L ? 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100' : 'border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700'}`}><Menu className="w-5 h-5" /></button>}
       <nav aria-label={lang === 'en' ? 'Path' : 'Chemin'} className="flex items-center gap-0.5 min-w-0 overflow-hidden ml-1 text-sm font-semibold" data-header-crumbs>
         {parts.map((p, i) => {
