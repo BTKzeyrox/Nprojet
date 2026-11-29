@@ -1283,3 +1283,12 @@ html[data-kb="1"] { --bnh: 0px !important; }
 
 /* Stories : barre de progression de la story en cours (5 s). Le minuteur réel est en JavaScript ; ceci n'est que le dessin. */
 @keyframes df-story-bar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+/* Guide et aide de page : fenêtres à couleurs FIXES. En thème sombre, les règles générales « bg-[# » et « rounded-2xl border » les repeignaient en bleu foncé (texte foncé illisible, BTK 2026-11-29). */
+html.theme-dark body [data-guide-ui] [class*="bg-[#f8fafc]"] { background-color: #f8fafc !important; }
+html.theme-dark body [data-guide-ui] [class*="bg-[#047857]"] { background-color: #047857 !important; }
+html.theme-dark body [data-guide-ui] [class*="bg-[#059669]"] { background-color: #059669 !important; }
+html.theme-dark body [data-guide-ui] [class*="bg-[#d1fae5]"] { background-color: #d1fae5 !important; }
+html.theme-dark body [data-guide-ui] [class*="bg-[#ecfdf5]"] { background-color: #ecfdf5 !important; }
+html.theme-dark body [data-guide-ui] [class*="bg-[#f1f5f9]"] { background-color: #f1f5f9 !important; }
+html.theme-dark body [data-guide-ui] [class*="bg-[#fef3c7]"] { background-color: #fef3c7 !important; }

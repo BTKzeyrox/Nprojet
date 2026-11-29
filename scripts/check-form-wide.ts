@@ -24,4 +24,6 @@ ok(/xl:grid-cols-2/.test(readFileSync('src/views/hr/LeavesSection.tsx', 'utf8'))
 ok(/df-cards-2/.test(readFileSync('src/views/admin/PerformanceScores.tsx', 'utf8')) && /xl:grid-cols-2/.test(readFileSync('src/views/hr/ReviewsSection.tsx', 'utf8')) && /\.df-cards-2 \{ display: grid/.test(css), 'performance (scores) et évaluations : cartes côte à côte sur très grand écran');
 { const w = readFileSync('src/views/WorksheetView.tsx', 'utf8');
   ok(/lg:max-w-none/.test(w) && /data-worksheet-people/.test(w) && /lg:grid-cols-2 2xl:grid-cols-3/.test(w) && /lg:w-auto lg:min-w-\[320px\]/.test(w), 'feuille du jour : pleine largeur, personnes en colonnes, bouton enregistrer non étiré sur grand écran'); }
+{ const css = readFileSync('src/index.css', 'utf8');
+  ok(['f8fafc', '047857', 'd1fae5'].every(c => css.includes(`html.theme-dark body [data-guide-ui] [class*="bg-[#${c}]"]`)), 'guide et aide : fenêtres gardent leurs couleurs en thème sombre'); }
 console.log(fails ? `\n${fails} échec(s)` : '\nTout est bon.'); process.exit(fails ? 1 : 0);
