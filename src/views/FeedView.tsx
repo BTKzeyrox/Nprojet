@@ -6,7 +6,8 @@ import { useDraft } from '../utils/useDraft';
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { saveFeedScroll, feedScrollFor, pinnedFeedScroll, FEED_TOP_EVENT } from '../utils/feedScroll';
 import { flushSync } from 'react-dom';
-import { Heart, MessageCircle, Share2, Pin, Trash2, Send, Newspaper, Paperclip, X, FileText, Clock, Ban, Loader2, Check, ChevronUp, Pencil, Eye, MoreVertical } from 'lucide-react';
+import { Heart, MessageCircle, Share2, Pin, Trash2, Send, Newspaper, Paperclip, X, FileText, Clock, Ban, Loader2, Check, ChevronUp, Pencil, Eye, MoreVertical, Bookmark } from 'lucide-react';
+import { useSavedPosts } from '../utils/savedPosts';
 import { db } from '../db/store';
 import { useApp } from '../context/AppContext';
 import { useConfirm } from '../components/ConfirmModal';
@@ -194,6 +195,7 @@ const PostCard: React.FC<{ post: NewsPost; me: User; isAdmin: boolean; light: bo
   useDraft(me.id, `comment:${post.id}`, text, setText); // commentaire en cours, gardé par publication
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState('');
+  const { isSaved, toggle: toggleSave } = useSavedPosts(me.id); // favoris (bouton Enregistrer)
   const [lb, setLb] = useState<{ url: string; gallery: string[]; names: string[] } | null>(null);
   const [fv, setFv] = useState<NewsAttachment | null>(null);
   const [cItems, setCItems] = useState<DraftAttachment[]>([]);
@@ -396,17 +398,13 @@ const PostCard: React.FC<{ post: NewsPost; me: User; isAdmin: boolean; light: bo
       )}
 
       {published && (<>
-      <div className={`flex items-center justify-between text-xs pt-1 ${muted}`}>
-        <span>{post.loves.length > 0 ? `${post.loves.length} J’adore` : ''}</span>
-        <span>{[post.comments.length ? `${post.comments.length} commentaire${post.comments.length > 1 ? 's' : ''}` : '', post.shares ? `${post.shares} partage${post.shares > 1 ? 's' : ''}` : ''].filter(Boolean).join(' · ')}</span>
-      </div>
-
       <div className={`flex flex-nowrap items-center gap-0.5 border-t pt-2 ${light ? 'border-slate-200' : 'border-slate-700'}`}>
         <button type="button" disabled={busy} onClick={() => { if (!loved) playUiSound('like'); void run(() => db.toggleLoveNews(post.id)); }} className={`${btn} ${loved ? 'text-red-500' : ''}`} aria-pressed={loved}>
-          <Heart className="w-3.5 h-3.5 shrink-0" fill={loved ? 'currentColor' : 'none'} />J’adore
+          <Heart className="w-3.5 h-3.5 shrink-0" fill={loved ? 'currentColor' : 'none'} />J’adore{post.loves.length > 0 && <span data-count="loves" className="tabular-nums">{post.loves.length}</span>}
         </button>
-        <button type="button" data-comment-toggle aria-expanded={open} onClick={() => { if (open) setReply(null); setOpen(v => !v); }} className={btn}><MessageCircle className="w-3.5 h-3.5 shrink-0" />Commenter</button>
-        <button type="button" onClick={fb('share', share)} data-share-open className={btn}><Share2 className="w-3.5 h-3.5 shrink-0" />Partager</button>
+        <button type="button" data-comment-toggle aria-expanded={open} onClick={() => { if (open) setReply(null); setOpen(v => !v); }} className={btn}><MessageCircle className="w-3.5 h-3.5 shrink-0" />Commenter{post.comments.length > 0 && <span data-count="comments" className="tabular-nums">{post.comments.length}</span>}</button>
+        <button type="button" onClick={fb('share', share)} data-share-open className={btn}><Share2 className="w-3.5 h-3.5 shrink-0" />Partager{post.shares > 0 && <span data-count="shares" className="tabular-nums">{post.shares}</span>}</button>
+        <button type="button" onClick={() => { void toggleSave(post.id).then(e => { if (e) setMsg(e); }); }} data-save-toggle aria-pressed={isSaved(post.id)} aria-label={isSaved(post.id) ? 'Retirer des favoris' : 'Enregistrer'} title={isSaved(post.id) ? 'Retirer des favoris' : 'Enregistrer'} className={`${btn} !flex-none !px-3 ${isSaved(post.id) ? 'text-amber-500' : ''}`}><Bookmark className="w-3.5 h-3.5 shrink-0" fill={isSaved(post.id) ? 'currentColor' : 'none'} /></button>
       </div>
       </>)}
 
@@ -737,7 +735,9 @@ export const FeedView: React.FC<{ currentUser: User; onOpenProfile?: (u: User) =
   const all = db.getNews();
   const queue = isAdmin ? all.filter(p => p.status === 'pending').sort((a, b) => String(a.submitted_at || a.created_at).localeCompare(String(b.submitted_at || b.created_at))) : [];
   const visible = listOf();
-  const posts = visible.filter(p => known.has(p.id));
+  const { saved } = useSavedPosts(currentUser.id);
+  const [onlySaved, setOnlySaved] = useState(false);
+  const posts = visible.filter(p => known.has(p.id) && (!onlySaved || saved.includes(p.id)));
   const held = visible.length - posts.length;
 
   const showHeld = () => {
@@ -773,6 +773,13 @@ export const FeedView: React.FC<{ currentUser: User; onOpenProfile?: (u: User) =
       )}
 
       <StoriesBar me={currentUser} light={light} />
+      {(saved.length > 0 || onlySaved) && (
+        <div className="flex gap-2" data-feed-filter>
+          {([[false, 'Toutes'], [true, `Enregistrées (${saved.length})`]] as const).map(([v, label]) => (
+            <button key={label} type="button" aria-pressed={onlySaved === v} onClick={() => setOnlySaved(v)} className={`min-h-[40px] px-4 rounded-xl border text-xs font-semibold cursor-pointer ${onlySaved === v ? 'bg-emerald-600 text-white border-emerald-600' : light ? 'border-slate-300 text-slate-700 bg-white' : 'border-slate-600 text-slate-200'}`}>{label}</button>
+          ))}
+        </div>
+      )}
       {pubMode !== 'off' && <Composer isAdmin={isAdmin} mode={pubMode === 'direct' ? 'direct' : 'review'} light={light} />}
 
       {queue.length > 0 && (
@@ -785,7 +792,7 @@ export const FeedView: React.FC<{ currentUser: User; onOpenProfile?: (u: User) =
       )}
 
       {posts.length === 0 && queue.length === 0 && held === 0 && (
-        <div className={`text-center text-sm py-10 ${light ? 'text-slate-500' : 'text-slate-400'}`}>Aucune publication pour le moment.</div>
+        <div className={`text-center text-sm py-10 ${light ? 'text-slate-500' : 'text-slate-400'}`}>{onlySaved ? 'Aucune publication enregistrée. Touche le marque-page sous une publication.' : 'Aucune publication pour le moment.'}</div>
       )}
       {posts.map(p => <PostCard key={p.id} post={p} me={currentUser} isAdmin={isAdmin} light={light} onAsk={ask} onOpenProfile={onOpenProfile} />)}
       {node}

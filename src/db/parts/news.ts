@@ -8,7 +8,21 @@ import { canEditNews, canSeeNews, pickAudience, cleanNewsPolicy, type NewsPolicy
 import { NewsPost, NewsAttachment } from '../../types';
 import { SORTERS } from '../storeShared';
 
+let demoSaved: string[] = []; // démonstration : favoris en mémoire seulement
+
 export const newsMethods = defineMethods({
+  // Favoris (« Enregistrer ») : liste privée de la personne, gardée par le serveur (routes save-list / save-toggle)
+  async savesFetch(): Promise<string[] | null> {
+    if (this.demo) return [...demoSaved];
+    if (!this.token || !this.getCurrentUser()) return null;
+    const r = await this.api('save-list');
+    return r.ok && r.data && Array.isArray(r.data.ids) ? r.data.ids : null;
+  },
+  async savesToggle(id: string): Promise<{ ok: boolean; ids?: string[]; error?: string }> {
+    if (this.demo) { demoSaved = demoSaved.includes(id) ? demoSaved.filter(x => x !== id) : [...demoSaved, id]; return { ok: true, ids: [...demoSaved] }; }
+    const r = await this.api('save-toggle', { method: 'POST', body: JSON.stringify({ id }) });
+    return r.ok && r.data && Array.isArray(r.data.ids) ? { ok: true, ids: r.data.ids } : { ok: false, error: r.data?.error || 'Impossible d’enregistrer. Réessaie.' };
+  },
 
   getNews(): NewsPost[] {
     return this.news.filter(n => canSeeNews(n, this.currentUser)); // même tri que le serveur : seulement les publications de son public

@@ -5669,6 +5669,30 @@ async function newsDelete(req: any, res: any, me: any) {
 
 // ===== Stories (24 h) : table df_stories, hors de T (jamais écrite par la synchro). Photo ou texte sur fond de couleur. Public : mêmes règles que les publications (canSeeNews). Seuls l'auteur et le responsable voient QUI l'a vue. =====
 const STORIES = "df_stories";
+const SAVES = "df_post_saves"; // favoris des Actualités : une fiche par personne { ids: [...] } (privé)
+const SAVES_MAX = 300;
+async function saveIds(uid: string): Promise<string[]> {
+  const { data: row } = await sb.from(SAVES).select('data').eq('id', uid).maybeSingle();
+  return Array.isArray(row?.data?.ids) ? row.data.ids.filter((x: any) => typeof x === 'string') : [];
+}
+async function saveList(_req: any, res: any, me: any) {
+  const ids = await saveIds(String(me.id));
+  const { data: rows } = ids.length ? await sb.from(T.news).select('id').in('id', ids) : { data: [] as any[] };
+  const alive = new Set((rows || []).map((r: any) => r.id));
+  return res.json({ ok: true, ids: ids.filter(x => alive.has(x)) }); // une publication supprimée disparaît des favoris
+}
+async function saveToggle(req: any, res: any, me: any) {
+  const id = String((req.body || {}).id || '');
+  if (!id) return res.status(400).json({ error: 'Publication inconnue.' });
+  const { data: row } = await sb.from(T.news).select('data').eq('id', id).maybeSingle();
+  if (!row || !canSeeNews(row.data, me)) return res.status(404).json({ error: 'Publication introuvable.' });
+  let ids = await saveIds(String(me.id));
+  if (ids.includes(id)) ids = ids.filter(x => x !== id);
+  else { if (ids.length >= SAVES_MAX) return res.status(400).json({ error: `Tu as déjà ${SAVES_MAX} favoris. Retire-en un d’abord.` }); ids = [...ids, id]; }
+  await sb.from(SAVES).upsert({ id: String(me.id), data: { ids }, updated_at: new Date().toISOString() });
+  return res.json({ ok: true, ids });
+}
+
 const STORY_TTL_MS = 24 * 3600 * 1000;
 const STORY_MAX_TEXT = 280;
 const STORY_MAX_ACTIVE = 10; // stories actives par personne
@@ -6820,6 +6844,8 @@ Deno.serve(async (request: Request) => {
     if (action === "news-withdraw" && req.method === "POST") return await newsWithdraw(req, res, me);
     if (action === "news-edit" && req.method === "POST") return await newsEdit(req, res, me);
     if (action === "news-delete" && req.method === "POST") return await newsDelete(req, res, me);
+    if (action === "save-list" && req.method === "GET") return await saveList(req, res, me);
+    if (action === "save-toggle" && req.method === "POST") return await saveToggle(req, res, me);
     if (action === "story-list" && req.method === "GET") return await storyList(req, res, me);
     if (action === "story-create" && req.method === "POST") return await storyCreate(req, res, me);
     if (action === "story-seen" && req.method === "POST") return await storySeen(req, res, me);
