@@ -37,5 +37,5 @@ ok(/df-cards-2/.test(readFileSync('src/views/admin/PerformanceScores.tsx', 'utf8
   const d = pathOf('admin', 'notifications', '', 'stats', 'fr', nav).map(p => p.label).join(' > ');
   ok(a === 'Gestion Pro > Missions > À valider' && b === 'Gestion Pro > Actualités' && /^Gestion Pro > Argent > Finances$/.test(c) && d === 'Gestion Pro > Notifications', 'chemin du header : Gestion Pro › entrée › onglet (' + [a, b, c, d].join(' | ') + ')');
   const tb = readFileSync('src/components/TopBar.tsx', 'utf8');
-  ok(/<HeaderPath/.test(tb) && /min-\[1400px\]:absolute/.test(tb), 'header : chemin à gauche, recherche centrée sur grand écran'); }
+  ok(/<HeaderPath/.test(tb) && /xl:absolute/.test(tb), 'header : chemin à gauche, recherche centrée sur grand écran'); }
 console.log(fails ? `\n${fails} échec(s)` : '\nTout est bon.'); process.exit(fails ? 1 : 0);

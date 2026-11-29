@@ -259,7 +259,7 @@ export const TopBar: React.FC<TopBarProps> = ({ currentUser, onOpenMenu, onNavig
           <Search className="w-5 h-5" />
         </button>
         <HeaderPath role={currentUser.role} activeView={activeView} onNavigate={onNavigate} onToggleSidebar={onToggleSidebar} />
-        <div ref={box} data-header-searchbox className="hidden md:block relative flex-1 min-w-0 min-[1400px]:flex-none min-[1400px]:absolute min-[1400px]:left-1/2 min-[1400px]:top-1/2 min-[1400px]:-translate-x-1/2 min-[1400px]:-translate-y-1/2 min-[1400px]:w-[min(26rem,28%)]">
+        <div ref={box} data-header-searchbox className="hidden md:block relative flex-1 min-w-0 xl:flex-none xl:absolute xl:left-1/2 xl:top-1/2 xl:-translate-x-1/2 xl:-translate-y-1/2 xl:w-[22%] min-[1400px]:w-[min(26rem,28%)]">
           <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             value={q}

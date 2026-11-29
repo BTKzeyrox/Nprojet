@@ -1108,6 +1108,9 @@ html, body { touch-action: pan-x pan-y; }
   header.df-topbar [data-header-help] button { width: 38px; height: 38px; border-radius: 9px; }
   header.df-topbar [data-header-shortcut] svg, header.df-topbar [data-header-bell] svg { width: 18px; height: 18px; }
 }
+@media (min-width: 1280px) and (max-width: 1399px) {
+  header.df-topbar [data-header-searchbox] { flex-basis: 250px !important; width: 250px; max-width: 250px; margin-right: 0; }
+}
 
 /* ===== Équilibrage final du header desktop ===== */
 @media (min-width: 1024px) {
