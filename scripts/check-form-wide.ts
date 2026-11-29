@@ -38,4 +38,6 @@ ok(/df-cards-2/.test(readFileSync('src/views/admin/PerformanceScores.tsx', 'utf8
   ok(a === 'Gestion Pro > Missions > À valider' && b === 'Gestion Pro > Actualités' && /^Gestion Pro > Argent > Finances$/.test(c) && d === 'Gestion Pro > Notifications', 'chemin du header : Gestion Pro › entrée › onglet (' + [a, b, c, d].join(' | ') + ')');
   const tb = readFileSync('src/components/TopBar.tsx', 'utf8');
   ok(/<HeaderPath/.test(tb) && /xl:absolute/.test(tb), 'header : chemin à gauche, recherche centrée sur grand écran'); }
+{ const css = readFileSync('src/index.css', 'utf8');
+  ok(/\* \{ scrollbar-width: thin; scrollbar-color: transparent transparent; \}/.test(css) && /\*:hover \{ scrollbar-color: var\(--df-sb-thumb\) transparent; \}/.test(css), 'barre de défilement modèle C : fine, invisible au repos, visible au survol'); }
 console.log(fails ? `\n${fails} échec(s)` : '\nTout est bon.'); process.exit(fails ? 1 : 0);
