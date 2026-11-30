@@ -20,5 +20,6 @@ t('clés : (company_id, id) dans la migration', /add primary key \(company_id, i
 t('upsert : plus de onConflict sur id seul', !/onConflict:\s*['"]id['"]/.test(srv));
 t('sauvegarde et restauration : réservées au maître dès 2 entreprises', /BACKUP_ROUTES/.test(srv) && /backupAllowed\(action, me\)/.test(srv) && /count \?\? 1\) > 1\) return null/.test(r('supabase/functions/df-restore/index.ts')));
 t('maître : jamais visible ni modifiable par les autres', /recs\.filter\(\(u: any\) => u && u\.id !== SUPER_ID\)/.test(srv));
+t('connexion : la suite se fait dans l\'entreprise du compte (sinon sa ligne est recréée dans c1)', /const ownerCo = String\(ownerRow\.data\?\.\[0\]\?\.company_id \|\| 'c1'\);\s*return await ALS\.run\(\{ company: ownerCo \}/.test(srv));
 console.log(`${ok}/${ok + bad} contrôles OK`);
 process.exit(bad ? 1 : 0);

@@ -3295,36 +3295,41 @@ async function login(req: any, res: any) {
     const notice = await authNotice(uname, password);
     return res.status(401).json({ error: notice || 'Pseudo ou mot de passe incorrect.' });
   }
-  try { if (isEntryOnly(await getUserRow(cred.user_id))) return res.status(403).json({ error: 'Ce compte est suivi par saisie : il ne se connecte pas.' }); } catch { /* ligne illisible : le reste du contrôle décide */ }
-  // M16.4 : double étape (facultative). Mot de passe bon + code absent = on le demande (pas compté comme un essai raté) ; code faux = compté comme un raté.
-  let totpRow: TotpRow | null = null;
-  try { totpRow = await totpGet(cred.user_id); }
-  catch (e) { console.error(e); return res.status(503).json({ error: 'Vérification impossible pour le moment, réessaie dans un instant.' }); } // jamais « on laisse passer » : le compte est protégé
-  if (totpRow?.enabled) {
-    if (!String(req.body?.code ?? '').trim()) return res.status(401).json({ error: 'Entre le code à 6 chiffres de ton application (ou un code de secours).', code: 'totp_required' });
-    const chk = await totpCheck(cred.user_id, totpRow, req.body?.code);
-    if (!chk.ok) {
-      await sleep(500);
-      await guardFail(uname, ip, (await getUserRow(cred.user_id))?.role === 'admin');
-      return res.status(401).json({ error: 'Code incorrect.', code: 'totp_required' });
+  // Dès que le compte est connu, tout ce qui suit (état en ligne, présence, double étape) se fait DANS son entreprise : sans cela, la ligne du compte serait recréée dans « c1 ».
+  const ownerRow = await sbRaw.from(T.users).select('company_id').eq('id', cred.user_id).limit(1);
+  const ownerCo = String(ownerRow.data?.[0]?.company_id || 'c1');
+  return await ALS.run({ company: ownerCo }, async () => {
+    try { if (isEntryOnly(await getUserRow(cred.user_id))) return res.status(403).json({ error: 'Ce compte est suivi par saisie : il ne se connecte pas.' }); } catch { /* ligne illisible : le reste du contrôle décide */ }
+    // M16.4 : double étape (facultative). Mot de passe bon + code absent = on le demande (pas compté comme un essai raté) ; code faux = compté comme un raté.
+    let totpRow: TotpRow | null = null;
+    try { totpRow = await totpGet(cred.user_id); }
+    catch (e) { console.error(e); return res.status(503).json({ error: 'Vérification impossible pour le moment, réessaie dans un instant.' }); } // jamais « on laisse passer » : le compte est protégé
+    if (totpRow?.enabled) {
+      if (!String(req.body?.code ?? '').trim()) return res.status(401).json({ error: 'Entre le code à 6 chiffres de ton application (ou un code de secours).', code: 'totp_required' });
+      const chk = await totpCheck(cred.user_id, totpRow, req.body?.code);
+      if (!chk.ok) {
+        await sleep(500);
+        await guardFail(uname, ip, (await getUserRow(cred.user_id))?.role === 'admin');
+        return res.status(401).json({ error: 'Code incorrect.', code: 'totp_required' });
+      }
+      try { await totpPut(cred.user_id, chk.row); } catch (e) { console.error(e); return res.status(503).json({ error: 'Vérification impossible pour le moment, réessaie dans un instant.' }); }
     }
-    try { await totpPut(cred.user_id, chk.row); } catch (e) { console.error(e); return res.status(503).json({ error: 'Vérification impossible pour le moment, réessaie dans un instant.' }); }
-  }
-  await guardClear(uname);
-  const user = await getUserRow(cred.user_id);
-  if (!user) return res.status(401).json({ error: 'Compte introuvable.' });
-  if (user.status === 'blocked') return res.status(403).json({ error: 'Compte bloqué par l\'administrateur.' });
-  const mm = await maintenanceMessage(user);
-  if (mm) return res.status(503).json({ error: mm, code: 'maintenance' });
-  if (forcePassed(user)) { delete user.force_logout_at; delete user.access_until; await sb.from(T.users).upsert({ id: user.id, data: user, updated_at: new Date().toISOString() }); } // déconnexion forcée déjà exécutée : l'autorisation hors horaires est finie aussi
-  const acc = await shiftAccess(user);
-  if (!acc.ok) return res.status(403).json({ error: acc.message, code: 'shift', can_request: !acc.block, request: acc.block ? null : await myAccessRequest(user.id) });
+    await guardClear(uname);
+    const user = await getUserRow(cred.user_id);
+    if (!user) return res.status(401).json({ error: 'Compte introuvable.' });
+    if (user.status === 'blocked') return res.status(403).json({ error: 'Compte bloqué par l\'administrateur.' });
+    const mm = await maintenanceMessage(user);
+    if (mm) return res.status(503).json({ error: mm, code: 'maintenance' });
+    if (forcePassed(user)) { delete user.force_logout_at; delete user.access_until; await sb.from(T.users).upsert({ id: user.id, data: user, updated_at: new Date().toISOString() }); } // déconnexion forcée déjà exécutée : l'autorisation hors horaires est finie aussi
+    const acc = await shiftAccess(user);
+    if (!acc.ok) return res.status(403).json({ error: acc.message, code: 'shift', can_request: !acc.block, request: acc.block ? null : await myAccessRequest(user.id) });
 
-  user.is_online = true;
-  await sb.from(T.users).upsert({ id: user.id, data: user, updated_at: new Date().toISOString() });
-  if (isTrackedRole(user.role)) await touchPresence(user);
-  const token = sign({ uid: user.id, exp: Date.now() + 30 * 24 * 3600 * 1000 });
-  return res.json({ token, user });
+    user.is_online = true;
+    await sb.from(T.users).upsert({ id: user.id, data: user, updated_at: new Date().toISOString() });
+    if (isTrackedRole(user.role)) await touchPresence(user);
+    const token = sign({ uid: user.id, exp: Date.now() + 30 * 24 * 3600 * 1000 });
+    return res.json({ token, user });
+  });
 }
 
 // ---------- messagerie : groupes, discussions 1 à 1, règles comme WhatsApp ----------
