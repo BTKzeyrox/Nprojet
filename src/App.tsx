@@ -2,6 +2,7 @@
 // Utilisé par : main.tsx.
 // Pour modifier : les pages sont chargées à la demande (lazy) en haut du fichier ; ajouter une page = un lazy() puis une branche dans le bloc de pages de son rôle.
 import { clearAllDrafts } from './utils/drafts';
+import { installEnterNext } from './utils/enterNext';
 import { readResume, noteResume, clearResume, setBootChat } from './utils/resumeState';
 import { saveFeedScroll } from './utils/feedScroll';
 import { clearImageCache } from './utils/imageCache';
@@ -143,6 +144,7 @@ export default function App() {
       previousView.current = activeView;
     }
   }, [activeView]);
+  useEffect(() => installEnterNext(), []); // ordinateur : Entrée = champ suivant / envoyer
   // Glissement « Retour » (téléphone) : la page ne bouge pas, une bulle à flèche sort du bord gauche (utils/backBubble.ts) ; règles dans utils/pageSwipe.ts
   useEffect(() => {
     const onStart = (e: TouchEvent) => {

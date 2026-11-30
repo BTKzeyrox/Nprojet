@@ -108,6 +108,7 @@ export const PosPage: React.FC = () => {
   });
 
   const onSearchKey = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Enter') e.preventDefault();
     if (e.key === 'Enter') { const first = hits.find(h => !h.empty); if (first) { add(first.product.id); setQuery(''); } else if (query.trim()) setMsg(t('Aucun produit disponible pour cette recherche.', 'No available product for this search.')); }
     else if (e.key === 'Escape') setQuery('');
   };
