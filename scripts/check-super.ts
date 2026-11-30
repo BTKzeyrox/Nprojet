@@ -1,0 +1,20 @@
+// Contrôle du maître de contrôle : règles pures + garde-fous du serveur et de l'écran (sans réseau). Lancer : npm run check:super
+import fs from 'node:fs';
+import { cleanSuperCompanies, hiddenCount } from '../src/utils/superCompany';
+const r = (p: string) => fs.readFileSync(new URL('../' + p, import.meta.url), 'utf8');
+let ok = 0, bad = 0;
+const t = (n: string, c: boolean) => { if (c) ok++; else { bad++; console.log('ECHEC ' + n); } };
+const srv = r('supabase/functions/df-api/index.ts');
+t('entreprises : lignes fausses ignorées', cleanSuperCompanies([null, 5, { id: 'c1', name: 'A', users: '3', status: 'zzz', hidden: 7 }]).length === 1 && cleanSuperCompanies([{ id: 'c1', status: 'zzz', users: -4 }])[0].status === 'active' && cleanSuperCompanies([{ id: 'c1', users: -4 }])[0].users === 0);
+t('entreprises : pas une liste = vide', cleanSuperCompanies('x').length === 0);
+t('pages cachées comptées', hiddenCount('a,b@employee,') === 2 && hiddenCount('') === 0);
+t('serveur : toutes les routes super- réservées au compte maître', /action\.startsWith\("super-"\)\) \{ if \(!isSuperUser\(me\)\) return res\.status\(403\)/.test(srv));
+t('serveur : le maître = id fixe + marqueur', /isSuperUser = \(u: any\): boolean => !!u && u\.super === true && u\.id === SUPER_ID/.test(srv));
+t('serveur : le compte maître est caché des autres (state)', /col === 'users' && !isSuperUser\(me\)\) \{ recs = recs\.filter/.test(srv));
+t('serveur : table privée', /df_companies/.test(r('supabase/migrations/20261130_create_df_companies.sql')) && /revoke all on public\.df_companies from anon, authenticated/.test(r('supabase/migrations/20261130_create_df_companies.sql')));
+t('serveur : aucun mot de passe écrit dans le dépôt', !/superadmin123/.test(srv) && !/superadmin123/.test(r('src/views/super/ControlView.tsx')) && !/superadmin123/.test(r('src/App.tsx')));
+t('serveur : texte des pages refusé s\'il sort du format', /\^\[a-z0-9_,@\+-\]\{0,900\}\$/.test(srv));
+t('écran : arrivée directe sur Contrôle, rien d\'autre', /if \(currentUser\.super\) return/.test(r('src/App.tsx')));
+t('écran : 4 onglets', ['companies', 'bugs', 'health', 'activity'].every(k => r('src/views/super/ControlView.tsx').includes(`'${k}'`)));
+console.log(`${ok}/${ok + bad} contrôles OK`);
+process.exit(bad ? 1 : 0);

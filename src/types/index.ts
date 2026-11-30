@@ -146,6 +146,7 @@ export type ShiftType = 'day' | 'night';
 
 export interface User {
   id: string;
+  super?: boolean; // maître de contrôle (un seul compte, créé dans la base) : arrive sur la page Contrôle
   username: string;
   name: string;
   role: UserRole;

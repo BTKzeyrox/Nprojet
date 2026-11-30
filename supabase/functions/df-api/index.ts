@@ -2602,7 +2602,7 @@ const cleanSettingsRecord = (rec, existing, me, now) => {
 // ===== END COMPANY =====
 
 // ===== BEGIN AUDIT (journal d'audit : qui a fait quoi et quand ; lecture réservée à l'administrateur ; ce bloc est contrôlé par scripts/check-audit.ts) =====
-const AUDIT_ACTIONS = ["invoice_issue", "invoice_cancel", "invoice_pay", "delete", "tariff_change", "settings_change", "company_change", "cash_change", "invoice_void_payment", "user_create", "user_password", "signup_decision", "profile_decision", "reset_decision", "payroll_close", "payroll_reopen", "payroll_pay", "backup_now", "backup_restore", "mission_decision", "login_locked", "totp_on", "totp_off", "totp_reset", "backup_import", "accounting_sync", "accounting_post", "accounting_reverse", "accounting_close", "accounting_reopen", "access_request", "access_approved", "access_refused", "access_changed", "force_logout", "chat_mark", "chat_ephemeral"];
+const AUDIT_ACTIONS = ["super_company_save", "super_company_create", "invoice_issue", "invoice_cancel", "invoice_pay", "delete", "tariff_change", "settings_change", "company_change", "cash_change", "invoice_void_payment", "user_create", "user_password", "signup_decision", "profile_decision", "reset_decision", "payroll_close", "payroll_reopen", "payroll_pay", "backup_now", "backup_restore", "mission_decision", "login_locked", "totp_on", "totp_off", "totp_reset", "backup_import", "accounting_sync", "accounting_post", "accounting_reverse", "accounting_close", "accounting_reopen", "access_request", "access_approved", "access_refused", "access_changed", "force_logout", "chat_mark", "chat_ephemeral"];
 const AUDIT_KEEP_DAYS = 365;
 const AUDIT_TARIFF_KEYS = ["price_per_million", "client_price_default_ar", "client_prices_by_type"];
 const AUDIT_SETTINGS_SKIP = ["company", "company_log", "budgets", "mission_templates", "health_acks", "stock_categories", "stock_spaces"];
@@ -3655,6 +3655,60 @@ async function chatRead(req: any, res: any, me: any) {
   return res.json({ ok: true });
 }
 
+// ===== BEGIN SUPER (maître de contrôle : un seul compte, créé à la main dans la base ; toutes ces routes lui sont réservées) =====
+const SUPER_ID = "u-superadmin";
+const isSuperUser = (u: any): boolean => !!u && u.super === true && u.id === SUPER_ID;
+const COMPANIES = "df_companies";
+const cleanCoName = (v: unknown): string => String(v ?? "").replace(/[\u0000-\u001f\u007f<>]/g, " ").replace(/\s{2,}/g, " ").trim();
+/** Pages cachées (mêmes règles que modules.hidden : « clients,pos@employee+accountant »). Texte refusé = null. */
+const cleanHiddenCsv = (v: unknown): string | null => { const s = typeof v === "string" ? v.trim() : ""; return /^[a-z0-9_,@+-]{0,900}$/.test(s) ? s : null; };
+async function companiesAll(): Promise<any[]> {
+  const { data, error } = await sb.from(COMPANIES).select("data").order("id");
+  if (error) throw new Error(error.message);
+  const list = (data || []).map((r: any) => r.data).filter((c: any) => c && typeof c.id === "string");
+  if (list.length === 0) { // la 1re entreprise = celle qui existe déjà
+    const at = new Date().toISOString();
+    const first = { id: "c1", name: "Entreprise 1", status: "active", hidden: "", created_at: at };
+    await sb.from(COMPANIES).upsert({ id: "c1", data: first, updated_at: at });
+    return [first];
+  }
+  return list;
+}
+async function superRoute(action: string, req: any, res: any, me: any) {
+  try {
+    if (action === "super-companies" && req.method === "GET") {
+      const [list, { data: urows }] = await Promise.all([companiesAll(), sb.from(T.users).select("data")]);
+      const counts: Record<string, number> = {};
+      for (const r of urows || []) { const u: any = r.data; if (!u || u.id === SUPER_ID) continue; const k = typeof u.company_id === "string" && u.company_id ? u.company_id : "c1"; counts[k] = (counts[k] || 0) + 1; }
+      return res.json({ rows: list.map((c: any) => ({ ...c, users: counts[c.id] || 0 })) });
+    }
+    if (action === "super-company-save" && req.method === "POST") {
+      const b = req.body || {};
+      const list = await companiesAll();
+      const old = typeof b.id === "string" ? list.find((c: any) => c.id === b.id) : undefined;
+      if (b.id && !old) return res.status(404).json({ error: "Entreprise introuvable." });
+      const name = b.name === undefined && old ? old.name : cleanCoName(b.name);
+      if (name.length < 2 || name.length > 80) return res.status(400).json({ error: "Nom : 2 à 80 caractères." });
+      const status = b.status === undefined && old ? old.status : b.status;
+      if (status !== "active" && status !== "suspended") return res.status(400).json({ error: "État inconnu." });
+      const hidden = b.hidden === undefined && old ? old.hidden : cleanHiddenCsv(b.hidden);
+      if (hidden === null) return res.status(400).json({ error: "Liste de pages refusée." });
+      if (list.some((c: any) => c.id !== old?.id && String(c.name).toLowerCase() === name.toLowerCase())) return res.status(409).json({ error: "Ce nom existe déjà." });
+      const now = new Date().toISOString();
+      const rec = old ? { ...old, name, status, hidden, updated_at: now } : { id: `c${Date.now()}`, name, status, hidden, created_at: now };
+      const { error } = await sb.from(COMPANIES).upsert({ id: rec.id, data: rec, updated_at: now });
+      if (error) return res.status(500).json({ error: "Enregistrement impossible." });
+      await auditLog(me, old ? "super_company_save" : "super_company_create", { type: "company", id: rec.id, label: name }, old ? `État : ${status}` : "Entreprise créée");
+      return res.json({ ok: true, company: rec });
+    }
+    return res.status(404).json({ error: "Route inconnue." });
+  } catch (err) {
+    console.error("super:", err);
+    return res.status(500).json({ error: "Les entreprises ne sont pas disponibles (table df_companies absente ?)." });
+  }
+}
+// ===== END SUPER =====
+
 // ---------- state (lecture) ----------
 const stripUser = (u: any, me: any) => (me.role === 'admin' || u.id === me.id ? u : { ...u, phone: undefined, cv_url: undefined, cv_data: undefined, hr: undefined }); // `hr` (dossier du salarié, M5.1) : admin et salarié concerné seulement
 const stripPost = (p: any, me: any, mates?: Set<string>) =>
@@ -3721,6 +3775,7 @@ async function state(req: any, res: any, me: any) {
       ]);
     }
     let recs = (changed || []).map((r: any) => r.data);
+    if (col === 'users' && !isSuperUser(me)) { recs = recs.filter((u: any) => u && u.id !== SUPER_ID); ids = (ids || []).filter((r: any) => r.id !== SUPER_ID); } // le compte du maître de contrôle n'existe pour personne d'autre
     if (col === 'users') recs = recs.map((u: any) => stripUser(u, me));
     if (col === 'news' && !admin) recs = recs.map((r: any) => viewNews(r, me)); // sondage : comptes et son vote seulement
     if (col === 'messages') recs = recs.filter((r: any) => !isExpired(r, Date.now())); // éphémère : plus jamais envoyé une fois expiré (le balayage l'efface ensuite)
@@ -6797,6 +6852,7 @@ Deno.serve(async (request: Request) => {
       if (!acc.ok) return res.status(401).json({ error: acc.message, code: 'shift' });
     }
     if (req.method === "POST" && req.headers.actionId && ONCE_ROUTES.includes(action)) return await onceRoute(action, req, res, me); // même numéro = même réponse, jamais deux fois
+    if (action.startsWith("super-")) { if (!isSuperUser(me)) return res.status(403).json({ error: "Réservé." }); return await superRoute(action, req, res, me); }
     if (action === "state" && req.method === "GET") return await state(req, res, me);
     if (action === "attendance" && req.method === "GET") return await attendanceRoute(req, res, me);
     if (action === "errors" && req.method === "GET") return await errorsList(req, res, me);

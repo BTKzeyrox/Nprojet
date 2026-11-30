@@ -97,6 +97,7 @@ import { ShortcutsHelp } from './components/ShortcutsHelp';
 import { isTypingElement, resolveShortcut } from './utils/shortcuts';
 import { FOCUS_SEARCH_EVENT } from './utils/shortcutEvents';
 const TreasuryPage = lazy(() => import('./views/admin/TreasuryPage').then(m => ({ default: m.TreasuryPage })));
+const ControlView = lazy(() => import('./views/super/ControlView').then(m => ({ default: m.ControlView })));
 const ErrorsLog = lazy(() => import('./views/admin/ErrorsLog').then(m => ({ default: m.ErrorsLog })));
 const SettingsView = lazy(() => import('./views/admin/SettingsView').then(m => ({ default: m.SettingsView })));
 const EmployeeDashboard = lazy(() => import('./views/employee/EmployeeDashboard').then(m => ({ default: m.EmployeeDashboard })));
@@ -580,6 +581,13 @@ export default function App() {
     else if (t.kind === 'page') { if (t.view !== previousView.current) skipViewHistory.current = true; viewHistory.current.pop(); if (t.statsTab) setStatsTab(t.statsTab); setFocusOperatorId(null); setActiveView(t.view); }
   };
   // 3. LOGGED IN -> MODERN SIDEBAR LAYOUT
+  // Maître de contrôle : une seule page, rien d'autre (le serveur refuse aussi tout le reste)
+  if (currentUser.super) return (
+    <div className={`df-bg-app min-h-screen font-sans ${isLight ? 'text-slate-900' : 'text-slate-100'}`}>
+      <ErrorBoundary scope="page"><Suspense fallback={<PageSkeleton />}><ControlView onLogout={handleLogout} /></Suspense></ErrorBoundary>
+    </div>
+  );
+
   return (
     <div className={`df-bg-app min-h-screen flex flex-col font-sans transition-colors duration-200 ${
       isLight

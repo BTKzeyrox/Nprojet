@@ -1,0 +1,101 @@
+// Page « Contrôle » du maître de contrôle (compte `superadmin`) : Entreprises, Bugs, Santé, Activité.
+// Utilisé par : App.tsx (le compte super arrive ici et nulle part ailleurs). Le serveur refuse ces routes à tout autre compte.
+// Bugs / Santé / Activité reprennent les pages existantes (journal des erreurs, santé du site, journal d'audit). Pour l'instant elles montrent ce site (Entreprise 1).
+import React, { Suspense, lazy, useCallback, useEffect, useState } from 'react';
+import { ShieldCheck, Building2, Bug, Activity, ScrollText, LogOut, Plus, ChevronDown, RefreshCw } from 'lucide-react';
+import { db } from '../../db/store';
+import { useApp } from '../../context/AppContext';
+import { PagesPicker } from '../../components/PagesPicker';
+import { AuditSection } from '../../components/AuditSection';
+import { hiddenCount, type SuperCompany } from '../../utils/superCompany';
+
+const ErrorsLog = lazy(() => import('../admin/ErrorsLog').then(m => ({ default: m.ErrorsLog })));
+const HealthPage = lazy(() => import('../admin/HealthPage').then(m => ({ default: m.HealthPage })));
+
+type Tab = 'companies' | 'bugs' | 'health' | 'activity';
+const box = 'rounded-2xl border border-slate-700 bg-[#0f1722]';
+
+const Companies: React.FC<{ lang: 'fr' | 'en' }> = ({ lang }) => {
+  const t = (fr: string, en: string) => (lang === 'en' ? en : fr);
+  const [rows, setRows] = useState<SuperCompany[] | null>(null);
+  const [err, setErr] = useState('');
+  const [name, setName] = useState('');
+  const [open, setOpen] = useState('');
+  const [busy, setBusy] = useState(false);
+  const load = useCallback(async () => {
+    const r = await db.superCompanies();
+    if (r.ok) { setRows(r.rows); setErr(''); } else { setRows([]); setErr(r.error || t('Erreur.', 'Error.')); }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  useEffect(() => { void load(); }, [load]);
+  const save = async (b: Parameters<typeof db.superCompanySave>[0]): Promise<boolean> => {
+    setBusy(true); const r = await db.superCompanySave(b); setBusy(false);
+    if (!r.ok) { setErr(r.error || t('Enregistrement impossible.', 'Could not save.')); return false; }
+    setErr(''); await load(); return true;
+  };
+  const create = async () => { if (name.trim().length < 2) { setErr(t('Écris le nom de l\'entreprise.', 'Type the company name.')); return; } if (await save({ name: name.trim(), status: 'active', hidden: '' })) setName(''); };
+
+  return (
+    <div className="space-y-4" data-super-companies>
+      <section className={`${box} p-4 space-y-3`}>
+        <h3 className="font-bold text-white flex items-center gap-2"><Plus className="w-4 h-4 text-emerald-400" />{t('Créer une entreprise', 'Create a company')}</h3>
+        <div className="flex gap-2">
+          <input value={name} maxLength={80} onChange={e => setName(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); void create(); } }} placeholder={t('Nom de l\'entreprise', 'Company name')} aria-label={t('Nom de l\'entreprise', 'Company name')} data-super-new-name className="flex-1 min-w-0 h-11 px-3 rounded-xl bg-white/5 border border-slate-600 text-sm text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-emerald-500" />
+          <button type="button" disabled={busy} onClick={() => void create()} data-super-create className="h-11 px-4 rounded-xl bg-emerald-600 text-white text-sm font-bold cursor-pointer disabled:opacity-50">{t('Créer', 'Create')}</button>
+        </div>
+        <p className="text-[11px] text-slate-400">{t('Pour l\'instant, les données ne sont pas encore séparées par entreprise : la création ne donne accès à personne. Les comptes et la séparation viennent à l\'étape suivante.', 'For now, data is not yet separated by company: creating one gives nobody access. Accounts and separation come in the next step.')}</p>
+      </section>
+      {err && <p className="text-sm text-rose-300" role="alert">{err}</p>}
+      {rows === null && <p className="text-sm text-slate-400">{t('Chargement…', 'Loading…')}</p>}
+      {rows?.map(c => (
+        <section key={c.id} data-super-company={c.id} data-status={c.status} className={`${box} p-4 space-y-3 ${c.status === 'suspended' ? 'opacity-80 border-amber-500/40' : ''}`}>
+          <div className="flex items-center gap-3">
+            <span className="shrink-0 w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center"><Building2 className="w-5 h-5" /></span>
+            <div className="min-w-0 flex-1">
+              <div className="font-bold text-slate-100 truncate">{c.name}</div>
+              <div className="text-[11px] font-mono text-slate-400">{c.users} {t('comptes', 'accounts')} · {hiddenCount(c.hidden)} {t('pages cachées', 'hidden pages')}{c.status === 'suspended' ? ` · ${t('Suspendue', 'Suspended')}` : ''}</div>
+            </div>
+            <button type="button" role="switch" aria-checked={c.status === 'active'} aria-label={t('Active', 'Active')} data-super-status={c.id} disabled={busy} onClick={() => void save({ id: c.id, status: c.status === 'active' ? 'suspended' : 'active' })} className={`relative shrink-0 w-14 h-8 rounded-full transition-colors cursor-pointer ${c.status === 'active' ? 'bg-emerald-500' : 'bg-slate-600'}`}>
+              <span className={`absolute top-1 left-1 w-6 h-6 rounded-full bg-white shadow transition-transform ${c.status === 'active' ? 'translate-x-6' : ''}`} />
+            </button>
+          </div>
+          <button type="button" aria-expanded={open === c.id} data-super-pages-toggle={c.id} onClick={() => setOpen(open === c.id ? '' : c.id)} className="w-full min-h-[44px] px-3 rounded-lg bg-white/5 border border-slate-600 text-sm font-semibold text-slate-200 flex items-center justify-between cursor-pointer">
+            {t('Pages de cette entreprise', 'Pages of this company')}<ChevronDown className={`w-4 h-4 transition-transform ${open === c.id ? 'rotate-180' : ''}`} />
+          </button>
+          {open === c.id && <PagesPicker csv={c.hidden} lang={lang} onChange={next => { void save({ id: c.id, hidden: next }); }} />}
+        </section>
+      ))}
+    </div>
+  );
+};
+
+export const ControlView: React.FC<{ onLogout: () => void }> = ({ onLogout }) => {
+  const { lang } = useApp();
+  const l = lang === 'en' ? 'en' : 'fr';
+  const t = (fr: string, en: string) => (l === 'en' ? en : fr);
+  const [tab, setTab] = useState<Tab>('companies');
+  const tabs: [Tab, string, React.ElementType][] = [['companies', t('Entreprises', 'Companies'), Building2], ['bugs', 'Bugs', Bug], ['health', t('Santé', 'Health'), Activity], ['activity', t('Activité', 'Activity'), ScrollText]];
+  return (
+    <div className="min-h-screen" data-super-page>
+      <header className="sticky top-0 z-30 bg-[#0b121b] border-b border-slate-700 px-3 sm:px-6 py-3 flex items-center gap-3">
+        <span className="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0"><ShieldCheck className="w-5 h-5" /></span>
+        <div className="min-w-0 flex-1"><div className="font-extrabold text-white leading-tight">{t('Contrôle', 'Control')}</div><div className="text-[11px] text-slate-400">{t('Maître de contrôle', 'Master control')}</div></div>
+        <button type="button" onClick={() => window.location.reload()} title={t('Actualiser', 'Refresh')} aria-label={t('Actualiser', 'Refresh')} className="w-10 h-10 rounded-full border border-slate-600 text-slate-300 flex items-center justify-center cursor-pointer"><RefreshCw className="w-4 h-4" /></button>
+        <button type="button" onClick={onLogout} data-super-logout className="h-10 px-3 rounded-full border border-slate-600 text-slate-200 text-sm font-semibold flex items-center gap-2 cursor-pointer"><LogOut className="w-4 h-4" />{t('Quitter', 'Log out')}</button>
+      </header>
+      <nav className="px-3 sm:px-6 pt-4 flex gap-2 overflow-x-auto" role="tablist" data-super-tabs>
+        {tabs.map(([id, label, Icon]) => (
+          <button key={id} type="button" role="tab" aria-selected={tab === id} data-super-tab={id} onClick={() => setTab(id)} className={`shrink-0 min-h-[44px] px-4 rounded-xl text-sm font-semibold border flex items-center gap-2 cursor-pointer ${tab === id ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white/5 text-slate-200 border-slate-600'}`}><Icon className="w-4 h-4" />{label}</button>
+        ))}
+      </nav>
+      <main className="px-3 sm:px-6 py-4 max-w-5xl mx-auto">
+        <Suspense fallback={<p className="text-sm text-slate-400">…</p>}>
+          {tab === 'companies' ? <Companies lang={l} />
+            : tab === 'bugs' ? <ErrorsLog />
+            : tab === 'health' ? <HealthPage />
+            : <AuditSection lang={l} />}
+        </Suspense>
+      </main>
+    </div>
+  );
+};
