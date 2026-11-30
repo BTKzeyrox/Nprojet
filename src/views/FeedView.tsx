@@ -273,7 +273,7 @@ const PostCard: React.FC<{ post: NewsPost; me: User; isAdmin: boolean; light: bo
     setBusy(false);
   };
 
-  const btn = `flex-1 min-w-0 flex items-center justify-center gap-1 px-1.5 py-2 text-xs font-semibold whitespace-nowrap rounded-lg transition-colors disabled:opacity-50 ${light ? 'hover:bg-slate-100' : 'hover:bg-white/5'}`;
+  const btn = `flex-1 min-w-0 flex items-center justify-center gap-1.5 px-1.5 py-2 text-sm font-semibold whitespace-nowrap rounded-lg transition-colors disabled:opacity-50 ${light ? 'hover:bg-slate-100' : 'hover:bg-white/5'}`;
 
   // Un commentaire (ou une réponse) : « Répondre » ouvre la zone d'écriture avec le nom de la personne
   const renderComment = (c: NewsComment, isReply: boolean) => {
@@ -328,6 +328,7 @@ const PostCard: React.FC<{ post: NewsPost; me: User; isAdmin: boolean; light: bo
           <div className={`text-xs ${muted}`}>{timeAgo(post.created_at)}{post.edited_at ? ' · modifiée' : ''}</div>
         </div>
         {post.pinned && <span className="flex flex-col items-center text-amber-500 px-1"><Pin className="w-4 h-4" fill="currentColor" /><span className="text-[11px] leading-none font-bold">Épinglée</span></span>}
+        {published && <button type="button" onClick={() => { void toggleSave(post.id).then(e => { if (e) setMsg(e); }); }} data-save-toggle aria-pressed={isSaved(post.id)} aria-label={isSaved(post.id) ? 'Retirer des favoris' : 'Enregistrer'} title={isSaved(post.id) ? 'Retirer des favoris' : 'Enregistrer'} className={`shrink-0 w-8 h-8 flex items-center justify-center rounded-full cursor-pointer ${isSaved(post.id) ? 'text-amber-500' : muted} ${light ? 'hover:bg-slate-100' : 'hover:bg-slate-800'}`}><Bookmark className="w-4 h-4" fill={isSaved(post.id) ? 'currentColor' : 'none'} /></button>}
         <PostMenu light={light} busy={busy} items={[
           ...(canEdit && !editing ? [{ key: 'edit', label: 'Modifier', icon: <Pencil className="w-4 h-4" />, onClick: () => setEditing(true) }] : []),
           ...(isAdmin && published && post.poll ? [{ key: 'poll', label: post.poll.closed ? 'Rouvrir le sondage' : 'Clore le sondage', icon: <Ban className="w-4 h-4" />, onClick: () => { void run(() => db.closePollNews(post.id, !post.poll?.closed)); } }] : []),
@@ -399,12 +400,11 @@ const PostCard: React.FC<{ post: NewsPost; me: User; isAdmin: boolean; light: bo
 
       {published && (<>
       <div className={`flex flex-nowrap items-center gap-0.5 border-t pt-2 ${light ? 'border-slate-200' : 'border-slate-700'}`}>
-        <button type="button" disabled={busy} onClick={() => { if (!loved) playUiSound('like'); void run(() => db.toggleLoveNews(post.id)); }} className={`${btn} ${loved ? 'text-red-500' : ''}`} aria-pressed={loved}>
-          <Heart className="w-3.5 h-3.5 shrink-0" fill={loved ? 'currentColor' : 'none'} />J’adore{post.loves.length > 0 && <span data-count="loves" className="tabular-nums">{post.loves.length}</span>}
+        <button type="button" disabled={busy} onClick={() => { if (!loved) playUiSound('like'); void run(() => db.toggleLoveNews(post.id)); }} className={`${btn} ${loved ? 'text-red-500' : ''}`} aria-pressed={loved} aria-label="J’adore" title="J’adore">
+          <Heart className="w-4 h-4 shrink-0" fill={loved ? 'currentColor' : 'none'} />{post.loves.length > 0 && <span data-count="loves" className="tabular-nums">{post.loves.length}</span>}
         </button>
-        <button type="button" data-comment-toggle aria-expanded={open} onClick={() => { if (open) setReply(null); setOpen(v => !v); }} className={btn}><MessageCircle className="w-3.5 h-3.5 shrink-0" />Commenter{post.comments.length > 0 && <span data-count="comments" className="tabular-nums">{post.comments.length}</span>}</button>
-        <button type="button" onClick={fb('share', share)} data-share-open className={btn}><Share2 className="w-3.5 h-3.5 shrink-0" />Partager{post.shares > 0 && <span data-count="shares" className="tabular-nums">{post.shares}</span>}</button>
-        <button type="button" onClick={() => { void toggleSave(post.id).then(e => { if (e) setMsg(e); }); }} data-save-toggle aria-pressed={isSaved(post.id)} aria-label={isSaved(post.id) ? 'Retirer des favoris' : 'Enregistrer'} title={isSaved(post.id) ? 'Retirer des favoris' : 'Enregistrer'} className={`${btn} !flex-none !px-3 ${isSaved(post.id) ? 'text-amber-500' : ''}`}><Bookmark className="w-3.5 h-3.5 shrink-0" fill={isSaved(post.id) ? 'currentColor' : 'none'} /></button>
+        <button type="button" data-comment-toggle aria-expanded={open} aria-label="Commenter" title="Commenter" onClick={() => { if (open) setReply(null); setOpen(v => !v); }} className={btn}><MessageCircle className="w-4 h-4 shrink-0" />{post.comments.length > 0 && <span data-count="comments" className="tabular-nums">{post.comments.length}</span>}</button>
+        <button type="button" onClick={fb('share', share)} data-share-open aria-label="Partager" title="Partager" className={btn}><Share2 className="w-4 h-4 shrink-0" />{post.shares > 0 && <span data-count="shares" className="tabular-nums">{post.shares}</span>}</button>
       </div>
       </>)}
 
