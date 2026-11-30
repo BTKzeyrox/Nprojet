@@ -18,8 +18,8 @@ t('un opérateur reçoit la liste (sans argent)', companyForEmployee(c.value).mo
 const side = r('src/components/Sidebar.tsx'), app = r('src/App.tsx'), cc = r('src/components/CompanyConditions.tsx');
 t('menu : les pages cachées disparaissent', /!isViewHidden\(readCompany\(db\.getSettings\(\)\.company\)\.modules\.hidden, it\.id, currentUser\.role\)/.test(side));
 t('page cachée ouverte = retour aux Actualités', /isViewHidden\(hiddenPages, activeView, currentUser\?\.role\)\) setActiveView\('feed'\)/.test(app));
-const mp = r('src/components/MenuPagesCard.tsx'), sv = r('src/views/admin/SettingsView.tsx');
-t('réglages : « Pages du menu » dans Général, interrupteurs rangés comme le menu, effet immédiat', /<MenuPagesCard \/>/.test(sv) && /ADMIN_GROUPS\.map/.test(r('src/utils/menuPages.ts')) && /MENU_ROWS\.map/.test(mp) && /role="switch"/.test(mp) && /db\.updateSettings\(\{ company: r\.value \}\)/.test(mp));
+const mp = r('src/components/PagesPicker.tsx'), mc = r('src/components/MenuPagesCard.tsx'), sv = r('src/views/admin/SettingsView.tsx');
+t('réglages : « Pages du menu » dans Général, interrupteurs rangés comme le menu, effet immédiat', /<MenuPagesCard \/>/.test(sv) && /ADMIN_GROUPS\.map/.test(r('src/utils/menuPages.ts')) && /MENU_ROWS\.map/.test(mp) && /role="switch"/.test(mp) && /db\.updateSettings\(\{ company: r\.value \}\)/.test(mc) && /<PagesPicker/.test(mc));
 t('conditions : la copie des pages cachées ne remplace jamais la valeur enregistrée', /hidden: readCompany\(db\.getSettings\(\)\.company\)\.modules\.hidden/.test(cc) && !/sec\.id === 'modules'/.test(cc));
 t('serveur : même champ modules.hidden et envoyé aux opérateurs', /modules: \{ hidden: \{ t: "text", max: 900 \} \}/.test(r('supabase/functions/df-api/index.ts')) && /modules: full\.modules \}/.test(r('supabase/functions/df-api/index.ts')));
 

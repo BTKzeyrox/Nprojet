@@ -1,4 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { AsyncLocalStorage } from "node:async_hooks";
 import { randomBytes, scryptSync, timingSafeEqual, createHmac, createHash } from "node:crypto";
 import { Buffer } from "node:buffer";
 import { TOTP, canUseTotp, secretFromBytes, verifyTotp, otpauthUri, backupCodeFromBytes, cleanBackupCode, backupHash } from "./totp.ts"; // règles de la double étape (copie de src/utils/totp.ts)
@@ -1218,7 +1219,7 @@ async function accountingClose(req: any, res: any, me: any) {
   const save = async (through: string, entry: any) => {
     const log = [...cur.log, entry].slice(-100);
     const { error } = await sb.from(T.settings).update({ data: { ...cur.rec, acct_close: { through, log } }, updated_at: now }).eq('id', 'general');
-    stCache = null;
+    stCache.delete(curCompany() || "c1");
     return error;
   };
   const { data: rows, error: rerr } = await sb.from(T.entries).select('id, data').order('id', { ascending: true });
@@ -2602,7 +2603,7 @@ const cleanSettingsRecord = (rec, existing, me, now) => {
 // ===== END COMPANY =====
 
 // ===== BEGIN AUDIT (journal d'audit : qui a fait quoi et quand ; lecture réservée à l'administrateur ; ce bloc est contrôlé par scripts/check-audit.ts) =====
-const AUDIT_ACTIONS = ["super_company_save", "super_company_create", "invoice_issue", "invoice_cancel", "invoice_pay", "delete", "tariff_change", "settings_change", "company_change", "cash_change", "invoice_void_payment", "user_create", "user_password", "signup_decision", "profile_decision", "reset_decision", "payroll_close", "payroll_reopen", "payroll_pay", "backup_now", "backup_restore", "mission_decision", "login_locked", "totp_on", "totp_off", "totp_reset", "backup_import", "accounting_sync", "accounting_post", "accounting_reverse", "accounting_close", "accounting_reopen", "access_request", "access_approved", "access_refused", "access_changed", "force_logout", "chat_mark", "chat_ephemeral"];
+const AUDIT_ACTIONS = ["invoice_issue", "invoice_cancel", "invoice_pay", "delete", "tariff_change", "settings_change", "company_change", "cash_change", "invoice_void_payment", "user_create", "user_password", "signup_decision", "profile_decision", "reset_decision", "payroll_close", "payroll_reopen", "payroll_pay", "backup_now", "backup_restore", "mission_decision", "login_locked", "totp_on", "totp_off", "totp_reset", "backup_import", "accounting_sync", "accounting_post", "accounting_reverse", "accounting_close", "accounting_reopen", "access_request", "access_approved", "access_refused", "access_changed", "force_logout", "chat_mark", "chat_ephemeral", "super_company_create", "super_company_save"];
 const AUDIT_KEEP_DAYS = 365;
 const AUDIT_TARIFF_KEYS = ["price_per_million", "client_price_default_ar", "client_prices_by_type"];
 const AUDIT_SETTINGS_SKIP = ["company", "company_log", "budgets", "mission_templates", "health_acks", "stock_categories", "stock_spaces"];
@@ -2643,7 +2644,41 @@ const auditCutoffMs = (nowMs: number) => nowMs - AUDIT_KEEP_DAYS * 86400_000;
 
 const SB_URL = Deno.env.get("SUPABASE_URL") || "";
 const SB_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
-const sb = createClient(SB_URL, SB_KEY, { auth: { persistSession: false } });
+const sbRaw = createClient(SB_URL, SB_KEY, { auth: { persistSession: false } });
+// ===== BEGIN TENANT (séparation par entreprise : UN seul endroit filtre toutes les requêtes du serveur) =====
+// Après l'authentification, `ALS.enterWith({company})` fixe l'entreprise de la requête. Dès lors `sb.from(table)` ajoute
+// company_id = <entreprise> à chaque lecture, modification et suppression, et le pose à chaque écriture (un company_id venu du client est écrasé).
+// Les fonctions SQL reçoivent p_company. Sans entreprise fixée (connexion, inscription, tâches planifiées) : aucun filtre, c'est voulu et limité à ces routes.
+const ALS = new AsyncLocalStorage<{ company: string }>();
+const GLOBAL_TABLES = new Set(["df_companies", "df_backups", "df_restore", "df_login_attempts", "df_credentials"]);
+const COMPANY_RPCS = new Set(["df_next_counter", "df_invoice_paid", "df_invoice_ref_check", "df_issue_invoice", "df_cancel_invoice", "df_pay_invoice", "df_post_entries", "df_reverse_entry", "df_void_invoice_payment", "df_rename_employee"]);
+const curCompany = (): string | undefined => ALS.getStore()?.company;
+const stampRows = (v: any, co: string) => Array.isArray(v) ? v.map((x: any) => ({ ...x, company_id: co })) : { ...v, company_id: co };
+const sb: any = {
+  from(table: string) {
+    const q: any = sbRaw.from(table);
+    const co = curCompany();
+    if (!co || GLOBAL_TABLES.has(table)) return q;
+    return new Proxy(q, {
+      get(t: any, prop: string) {
+        if (prop === "select") return (...a: any[]) => t.select(...a).eq("company_id", co);
+        if (prop === "delete") return (...a: any[]) => t.delete(...a).eq("company_id", co);
+        if (prop === "update") return (v: any, ...a: any[]) => t.update(stampRows(v, co), ...a).eq("company_id", co);
+        if (prop === "insert") return (v: any, ...a: any[]) => t.insert(stampRows(v, co), ...a);
+        if (prop === "upsert") return (v: any, ...a: any[]) => t.upsert(stampRows(v, co), ...a);
+        const x = t[prop];
+        return typeof x === "function" ? x.bind(t) : x;
+      },
+    });
+  },
+  rpc(fn: string, args?: any, opts?: any) {
+    const co = curCompany();
+    return sbRaw.rpc(fn, co && COMPANY_RPCS.has(fn) ? { ...(args || {}), p_company: co } : args, opts);
+  },
+  storage: sbRaw.storage,
+};
+// ===== END TENANT =====
+
 const SECRET = createHash("sha256").update("df-session:" + SB_KEY).digest("hex");
 const RESETS = "df_resets";
 const ACCESS_REQ = "df_access_requests"; // demandes de connexion hors horaires (une ligne par personne)
@@ -2707,8 +2742,8 @@ const sleep = (ms: number) => new Promise(r => setTimeout(r, ms));
 const reasonOf = (b: any) => String(b?.reason || '').trim().slice(0, 300);
 const REASON_ERR = 'Écris un motif de refus (3 caractères minimum).';
 const getUserRow = async (id: string) => {
-  const { data } = await sb.from(T.users).select('data').eq('id', id).maybeSingle();
-  return data?.data as any | null;
+  const { data } = await sb.from(T.users).select('data, company_id').eq('id', id).maybeSingle();
+  return data ? ({ ...data.data, company_id: data.company_id || 'c1' } as any) : null; // l'entreprise vient de la colonne, jamais du client
 };
 const authenticate = async (req: any) => {
   const h = String(req.headers.authorization || '');
@@ -2720,12 +2755,15 @@ const authenticate = async (req: any) => {
 };
 
 // ---------- accès selon l'heure du shift (heure de Madagascar, UTC+3) ----------
-let stCache: { at: number; data: any } | null = null;
+const stCache = new Map<string, { at: number; data: any }>(); // un cache par entreprise
 const getSettings = async () => {
-  if (stCache && Date.now() - stCache.at < 60_000) return stCache.data;
+  const key = curCompany() || 'c1';
+  const hit = stCache.get(key);
+  if (hit && Date.now() - hit.at < 60_000) return hit.data;
   const { data } = await sb.from(T.settings).select('data').eq('id', 'general').maybeSingle();
-  stCache = { at: Date.now(), data: data?.data || {} };
-  return stCache.data;
+  const out = data?.data || {};
+  stCache.set(key, { at: Date.now(), data: out });
+  return out;
 };
 const toMin = (s: unknown, dflt: number) => {
   const m = /^(\d{1,2}):(\d{2})$/.exec(String(s || ''));
@@ -3677,9 +3715,9 @@ async function companiesAll(): Promise<any[]> {
 async function superRoute(action: string, req: any, res: any, me: any) {
   try {
     if (action === "super-companies" && req.method === "GET") {
-      const [list, { data: urows }] = await Promise.all([companiesAll(), sb.from(T.users).select("data")]);
+      const [list, { data: urows }] = await Promise.all([companiesAll(), sbRaw.from(T.users).select("data, company_id")]);
       const counts: Record<string, number> = {};
-      for (const r of urows || []) { const u: any = r.data; if (!u || u.id === SUPER_ID) continue; const k = typeof u.company_id === "string" && u.company_id ? u.company_id : "c1"; counts[k] = (counts[k] || 0) + 1; }
+      for (const r of urows || []) { const u: any = r.data; if (!u || u.id === SUPER_ID) continue; const k = r.company_id || "c1"; counts[k] = (counts[k] || 0) + 1; }
       return res.json({ rows: list.map((c: any) => ({ ...c, users: counts[c.id] || 0 })) });
     }
     if (action === "super-company-save" && req.method === "POST") {
@@ -3709,6 +3747,18 @@ async function superRoute(action: string, req: any, res: any, me: any) {
 }
 // ===== END SUPER =====
 
+// Les sauvegardes et la restauration copient TOUTE la base (toutes les entreprises) : réservées au maître de contrôle dès qu'il y a plus d'une entreprise.
+const BACKUP_ROUTES = new Set(["backups", "backup-get", "backup-import", "backup-now"]);
+let tenantCount: { at: number; n: number } | null = null;
+async function backupAllowed(action: string, me: any): Promise<boolean> {
+  if (!BACKUP_ROUTES.has(action) && !action.startsWith("restore")) return true;
+  if (isSuperUser(me)) return true;
+  if (!tenantCount || Date.now() - tenantCount.at > 30_000) {
+    const { count } = await sbRaw.from("df_companies").select("id", { count: "exact", head: true });
+    tenantCount = { at: Date.now(), n: count ?? 1 };
+  }
+  return tenantCount.n <= 1;
+}
 // ---------- state (lecture) ----------
 const stripUser = (u: any, me: any) => (me.role === 'admin' || u.id === me.id ? u : { ...u, phone: undefined, cv_url: undefined, cv_data: undefined, hr: undefined }); // `hr` (dossier du salarié, M5.1) : admin et salarié concerné seulement
 const stripPost = (p: any, me: any, mates?: Set<string>) =>
@@ -6075,7 +6125,7 @@ async function recurringDue(request: Request, res: any) {
     if (existingIds.has(o.id)) continue;
     let n = 1; while (used.has(n)) n++;
     const rec = buildContract(o.rule, o.date, n, reward);
-    const { error } = await sb.from(T.contracts).upsert({ id: o.id, data: rec, updated_at: new Date().toISOString() }, { onConflict: 'id', ignoreDuplicates: true });
+    const { error } = await sb.from(T.contracts).upsert({ id: o.id, data: rec, updated_at: new Date().toISOString() }, { ignoreDuplicates: true });
     if (error) { failed++; continue; }
     existingIds.add(o.id); used.add(n); created++;
   }
@@ -6562,7 +6612,7 @@ async function releaseScheduledMessages(): Promise<number> {
       const ts = new Date(nowMs + 3 * 3600000).toISOString();
       const out: any = { ...rest, sent_ms: nowMs, timestamp: `${ts.slice(0, 10)} ${ts.slice(11, 19)}` };
       if (EPHEMERAL_CHOICES.includes(Number(out.ephemeral_ms))) out.expires_ms = nowMs + Number(out.ephemeral_ms);
-      const { error } = await sb.from(T.messages).upsert({ id: r.id, data: out, updated_at: new Date().toISOString() }, { onConflict: 'id' });
+      const { error } = await sb.from(T.messages).upsert({ id: r.id, data: out, updated_at: new Date().toISOString() });
       if (error) continue;
       n++;
       if (!d.deleted_at) await pushMessage(out);
@@ -6760,7 +6810,7 @@ async function runOnce(store: ActionStore, key: string, route: string, deviceTim
 const ACTIONS = "df_actions";
 const actionStore: ActionStore = {
   async claim(key, rec) {
-    const { data, error } = await sb.from(ACTIONS).upsert({ id: key, data: rec, updated_at: new Date().toISOString() }, { onConflict: "id", ignoreDuplicates: true }).select("id");
+    const { data, error } = await sb.from(ACTIONS).upsert({ id: key, data: rec, updated_at: new Date().toISOString() }, { ignoreDuplicates: true }).select("id");
     if (error) throw new Error(error.message);
     return Array.isArray(data) && data.length > 0;
   },
@@ -6840,6 +6890,8 @@ Deno.serve(async (request: Request) => {
     if (action === "report-due" && req.method === "POST") return await reportDue(request, res);
     const me = await authenticate(req);
     if (!me) return res.status(401).json({ error: "Session expirée. Reconnectez-vous." });
+    ALS.enterWith({ company: String(me.company_id || "c1") }); // dès ici, tout ce que le serveur lit ou écrit est celui de SON entreprise
+    if (!(await backupAllowed(action, me))) return res.status(403).json({ error: "Réservé au maître de contrôle." });
     if (action !== "logout") {
       const mm = await maintenanceMessage(me);
       if (mm) return res.status(503).json({ error: mm, code: 'maintenance' });

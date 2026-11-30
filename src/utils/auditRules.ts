@@ -4,7 +4,7 @@ export const AUDIT_ACTIONS = [
   'user_create', 'user_password', 'signup_decision', 'profile_decision', 'reset_decision',
   'payroll_close', 'payroll_reopen', 'payroll_pay', 'backup_now', 'backup_restore', 'mission_decision', 'login_locked', 'totp_on', 'totp_off', 'totp_reset', 'backup_import',
   'accounting_sync', 'accounting_post', 'accounting_reverse', 'accounting_close', 'accounting_reopen',
-  'access_request', 'access_approved', 'access_refused', 'access_changed', 'force_logout', 'chat_mark', 'chat_ephemeral',
+  'access_request', 'access_approved', 'access_refused', 'access_changed', 'force_logout', 'chat_mark', 'chat_ephemeral', 'super_company_create', 'super_company_save',
 ] as const;
 export type AuditAction = typeof AUDIT_ACTIONS[number];
 export interface AuditEntry { id: string; at: string; by: string; by_name: string; action: AuditAction; target_type: string; target_id: string; target_label: string; detail: string }
@@ -58,6 +58,7 @@ export const auditCutoffMs = (nowMs: number) => nowMs - AUDIT_KEEP_DAYS * 86400_
 
 // ---------- Site seulement : libellés, filtre, regroupement ----------
 const LABELS: Record<AuditAction, [string, string]> = {
+  super_company_create: ['Entreprise créée', 'Company created'], super_company_save: ['Entreprise modifiée', 'Company changed'],
   invoice_issue: ['Facture émise', 'Invoice issued'], invoice_cancel: ['Facture annulée (avoir)', 'Invoice cancelled (credit note)'], invoice_void_payment: ['Paiement annulé', 'Payment cancelled'], invoice_pay: ['Paiement de facture', 'Invoice payment'],
   delete: ['Suppression', 'Deletion'], tariff_change: ['Changement de tarif', 'Price change'], settings_change: ['Changement de réglage', 'Setting change'], company_change: ['Conditions de l\'entreprise modifiées', 'Company conditions changed'], cash_change: ['Ligne de caisse modifiée', 'Cash line changed'],
   user_create: ['Compte créé', 'Account created'], user_password: ['Mot de passe changé', 'Password changed'], signup_decision: ['Inscription traitée', 'Sign-up handled'], profile_decision: ['Modification de profil traitée', 'Profile change handled'], reset_decision: ['Mot de passe oublié traité', 'Password reset handled'],
