@@ -2646,7 +2646,7 @@ const SB_URL = Deno.env.get("SUPABASE_URL") || "";
 const SB_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
 const sbRaw = createClient(SB_URL, SB_KEY, { auth: { persistSession: false } });
 // ===== BEGIN TENANT (séparation par entreprise : UN seul endroit filtre toutes les requêtes du serveur) =====
-// Après l'authentification, `ALS.enterWith({company})` fixe l'entreprise de la requête. Dès lors `sb.from(table)` ajoute
+// Après l'authentification, `ALS.run({company}, …)` fixe l'entreprise de cette requête seulement (jamais enterWith : il fuit d'une requête à l'autre). Dès lors `sb.from(table)` ajoute
 // company_id = <entreprise> à chaque lecture, modification et suppression, et le pose à chaque écriture (un company_id venu du client est écrasé).
 // Les fonctions SQL reçoivent p_company. Sans entreprise fixée (connexion, inscription, tâches planifiées) : aucun filtre, c'est voulu et limité à ces routes.
 const ALS = new AsyncLocalStorage<{ company: string }>();
@@ -6849,48 +6849,8 @@ async function onceRoute(action: string, req: any, res: any, me: any): Promise<R
   return new Response(out.body, { status: out.status, headers: { ...CORS, "Content-Type": "application/json", "Cache-Control": "no-store", ...(out.kind === "replay" ? { "x-df-replayed": "1" } : {}) } });
 }
 
-Deno.serve(async (request: Request) => {
-  if (request.method === "OPTIONS") return new Response("ok", { headers: CORS });
-  const url = new URL(request.url);
-  const action = url.pathname.split("/").filter(Boolean).pop() || "";
-  const res: any = {
-    _s: 200,
-    status(n: number) { this._s = n; return this; },
-    json(b: unknown) {
-      return new Response(JSON.stringify(b), {
-        status: this._s,
-        headers: { ...CORS, "Content-Type": "application/json", "Cache-Control": "no-store" },
-      });
-    },
-  };
-  let body: any = {};
-  if (request.method === "POST") { try { body = await request.json(); } catch { body = {}; } }
-  const req: any = {
-    method: request.method,
-    body,
-    query: { since: url.searchParams.get("since") || "", day: url.searchParams.get("day") || "", status: url.searchParams.get("status") || "" },
-    headers: {
-      authorization: request.headers.get("authorization") || "",
-      ip: (request.headers.get("x-forwarded-for") || "").split(",")[0].trim(),
-      actionId: request.headers.get("x-df-action-id") || "", // numéro d'action (appels envoyés après une coupure)
-      deviceTime: request.headers.get("x-df-device-time") || "", // heure du téléphone quand l'action a été faite
-    },
-  };
-  try {
-    if (action === "login" && req.method === "POST") return await login(req, res);
-    if (action === "forgot" && req.method === "POST") return await forgot(req, res);
-    if (action === "access-request" && req.method === "POST") return await accessRequest(req, res);
-    if (action === "signup" && req.method === "POST") return await signup(req, res);
-    if (action === "signup-info" && req.method === "GET") return await signupInfo(res);
-    if (action === "report-error" && req.method === "POST" && req.headers.actionId) return await onceRoute(action, req, res, null);
-    if (action === "report-error" && req.method === "POST") return await reportError(req, res);
-    if (action === "push-due" && req.method === "POST") return await pushDue(request, res);
-    if (action === "recurring-due" && req.method === "POST") return await recurringDue(request, res);
-    if (action === "reminders-due" && req.method === "POST") return await remindersDue(request, res);
-    if (action === "report-due" && req.method === "POST") return await reportDue(request, res);
-    const me = await authenticate(req);
-    if (!me) return res.status(401).json({ error: "Session expirée. Reconnectez-vous." });
-    ALS.enterWith({ company: String(me.company_id || "c1") }); // dès ici, tout ce que le serveur lit ou écrit est celui de SON entreprise
+// Toutes les routes qui suivent l'authentification : exécutées DANS le contexte de l'entreprise de l'utilisateur (ALS.run : jamais partagé avec une autre requête).
+async function routesFor(action: string, req: any, res: any, me: any, request: Request): Promise<Response> {
     if (!(await backupAllowed(action, me))) return res.status(403).json({ error: "Réservé au maître de contrôle." });
     if (action !== "logout") {
       const mm = await maintenanceMessage(me);
@@ -6993,6 +6953,50 @@ Deno.serve(async (request: Request) => {
     if (action === "profile-request" && req.method === "POST") return await profileRequest(req, res, me);
     if (action === "profile-decision" && req.method === "POST") return await profileDecision(req, res, me);
     return res.status(404).json({ error: "Route inconnue." });
+}
+
+Deno.serve(async (request: Request) => {
+  if (request.method === "OPTIONS") return new Response("ok", { headers: CORS });
+  const url = new URL(request.url);
+  const action = url.pathname.split("/").filter(Boolean).pop() || "";
+  const res: any = {
+    _s: 200,
+    status(n: number) { this._s = n; return this; },
+    json(b: unknown) {
+      return new Response(JSON.stringify(b), {
+        status: this._s,
+        headers: { ...CORS, "Content-Type": "application/json", "Cache-Control": "no-store" },
+      });
+    },
+  };
+  let body: any = {};
+  if (request.method === "POST") { try { body = await request.json(); } catch { body = {}; } }
+  const req: any = {
+    method: request.method,
+    body,
+    query: { since: url.searchParams.get("since") || "", day: url.searchParams.get("day") || "", status: url.searchParams.get("status") || "" },
+    headers: {
+      authorization: request.headers.get("authorization") || "",
+      ip: (request.headers.get("x-forwarded-for") || "").split(",")[0].trim(),
+      actionId: request.headers.get("x-df-action-id") || "", // numéro d'action (appels envoyés après une coupure)
+      deviceTime: request.headers.get("x-df-device-time") || "", // heure du téléphone quand l'action a été faite
+    },
+  };
+  try {
+    if (action === "login" && req.method === "POST") return await login(req, res);
+    if (action === "forgot" && req.method === "POST") return await forgot(req, res);
+    if (action === "access-request" && req.method === "POST") return await accessRequest(req, res);
+    if (action === "signup" && req.method === "POST") return await signup(req, res);
+    if (action === "signup-info" && req.method === "GET") return await signupInfo(res);
+    if (action === "report-error" && req.method === "POST" && req.headers.actionId) return await onceRoute(action, req, res, null);
+    if (action === "report-error" && req.method === "POST") return await reportError(req, res);
+    if (action === "push-due" && req.method === "POST") return await pushDue(request, res);
+    if (action === "recurring-due" && req.method === "POST") return await recurringDue(request, res);
+    if (action === "reminders-due" && req.method === "POST") return await remindersDue(request, res);
+    if (action === "report-due" && req.method === "POST") return await reportDue(request, res);
+    const me = await authenticate(req);
+    if (!me) return res.status(401).json({ error: "Session expirée. Reconnectez-vous." });
+    return await ALS.run({ company: String(me.company_id || "c1") }, () => routesFor(action, req, res, me, request));
   } catch (e) {
     console.error("API error:", e);
     return res.status(500).json({ error: "Erreur serveur." });

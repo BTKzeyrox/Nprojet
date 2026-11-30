@@ -8,7 +8,7 @@ const mig = r('supabase/migrations/20261130_company_scoped_keys_and_functions.sq
 const set = srv.match(/const COMPANY_RPCS = new Set\(\[([^\]]*)\]/)?.[1].match(/"[a-z_]+"/g)?.map(x => x.replace(/"/g, '')) || [];
 t('filtre : lecture, modification et suppression filtrées par entreprise', /prop === "select"\) return \(\.\.\.a: any\[\]\) => t\.select\(\.\.\.a\)\.eq\("company_id", co\)/.test(srv) && /prop === "update"[^\n]*\.eq\("company_id", co\)/.test(srv) && /prop === "delete"[^\n]*\.eq\("company_id", co\)/.test(srv));
 t('filtre : insertion et upsert posent l\'entreprise (celle du client est écrasée)', /prop === "insert"[^\n]*stampRows/.test(srv) && /prop === "upsert"[^\n]*stampRows/.test(srv) && /\{ \.\.\.x, company_id: co \}/.test(srv));
-t('filtre : fixé juste après l\'authentification', /if \(!me\) return res\.status\(401\)[^\n]*\n\s*ALS\.enterWith\(\{ company: String\(me\.company_id/.test(srv));
+t('filtre : fixé juste après l\'authentification, par requête (ALS.run, jamais enterWith)', /if \(!me\) return res\.status\(401\)[^\n]*\n\s*return await ALS\.run\(\{ company: String\(me\.company_id/.test(srv) && !/ALS\.enterWith\(\{/.test(srv));
 t('filtre : l\'entreprise vient de la colonne de la base', /select\('data, company_id'\)[\s\S]{0,200}company_id: data\.company_id/.test(srv));
 t('filtre : tables communes = celles exclues de la migration', ['df_companies', 'df_backups', 'df_restore', 'df_login_attempts', 'df_credentials'].every(x => srv.includes(`"${x}"`) && mig.includes(`'${x}'`)));
 // chaque fonction SQL du serveur qui touche des données d'entreprise doit recevoir p_company
