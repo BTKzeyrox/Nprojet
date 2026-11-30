@@ -1,7 +1,7 @@
 // Contrôle de l'interrupteur de modules (pages cachées), sans réseau.
 // Lancer : npm run check:modules
 import fs from 'node:fs';
-import { HIDEABLE_MODULES, parseHidden, hiddenToCsv, isViewHidden } from '../src/utils/moduleSwitch';
+import { HIDEABLE_MODULES, parseHidden, hiddenToCsv, isViewHidden, parseRules, rulesToCsv } from '../src/utils/moduleSwitch';
 import { cleanCompany, companyForEmployee, COMPANY_DEFAULTS } from '../src/utils/companyRules';
 const r = (p: string) => fs.readFileSync(new URL('../' + p, import.meta.url), 'utf8');
 let ok = 0, bad = 0;
@@ -13,14 +13,23 @@ t('valeur étrangère ignorée', parseHidden(undefined).length === 0 && parseHid
 t('page cachée / visible', isViewHidden('chat,stats', 'chat') && !isViewHidden('chat,stats', 'feed') && !isViewHidden('', 'chat'));
 const c = cleanCompany({ modules: { hidden: 'chat,stats' } });
 t('les Conditions gardent la liste', c.errors.length === 0 && c.value.modules.hidden === 'chat,stats');
-t('liste trop longue refusée', cleanCompany({ modules: { hidden: 'a'.repeat(401) } }).errors.includes('modules.hidden'));
+t('liste trop longue refusée', cleanCompany({ modules: { hidden: 'a'.repeat(901) } }).errors.includes('modules.hidden'));
 t('un opérateur reçoit la liste (sans argent)', companyForEmployee(c.value).modules?.hidden === 'chat,stats');
 const side = r('src/components/Sidebar.tsx'), app = r('src/App.tsx'), cc = r('src/components/CompanyConditions.tsx');
-t('menu : les pages cachées disparaissent', /!isViewHidden\(readCompany\(db\.getSettings\(\)\.company\)\.modules\.hidden, it\.id\)/.test(side));
-t('page cachée ouverte = retour aux Actualités', /if \(isViewHidden\(hiddenPages, activeView\)\) setActiveView\('feed'\)/.test(app));
+t('menu : les pages cachées disparaissent', /!isViewHidden\(readCompany\(db\.getSettings\(\)\.company\)\.modules\.hidden, it\.id, currentUser\.role\)/.test(side));
+t('page cachée ouverte = retour aux Actualités', /isViewHidden\(hiddenPages, activeView, currentUser\?\.role\)\) setActiveView\('feed'\)/.test(app));
 const mp = r('src/components/MenuPagesCard.tsx'), sv = r('src/views/admin/SettingsView.tsx');
 t('réglages : « Pages du menu » dans Général, interrupteurs rangés comme le menu, effet immédiat', /<MenuPagesCard \/>/.test(sv) && /ADMIN_GROUPS\.map/.test(r('src/utils/menuPages.ts')) && /MENU_ROWS\.map/.test(mp) && /role="switch"/.test(mp) && /db\.updateSettings\(\{ company: r\.value \}\)/.test(mp));
 t('conditions : la copie des pages cachées ne remplace jamais la valeur enregistrée', /hidden: readCompany\(db\.getSettings\(\)\.company\)\.modules\.hidden/.test(cc) && !/sec\.id === 'modules'/.test(cc));
-t('serveur : même champ modules.hidden et envoyé aux opérateurs', /modules: \{ hidden: \{ t: "text", max: 400 \} \}/.test(r('supabase/functions/df-api/index.ts')) && /modules: full\.modules \}/.test(r('supabase/functions/df-api/index.ts')));
+t('serveur : même champ modules.hidden et envoyé aux opérateurs', /modules: \{ hidden: \{ t: "text", max: 900 \} \}/.test(r('supabase/functions/df-api/index.ts')) && /modules: full\.modules \}/.test(r('supabase/functions/df-api/index.ts')));
+
+// Cachée seulement pour certains rôles : « id@role+role »
+t('rôle : cachée pour l\'opérateur seulement', isViewHidden('clients@employee', 'clients', 'employee') && !isViewHidden('clients@employee', 'clients', 'accountant') && !isViewHidden('clients@employee', 'clients'));
+t('rôle : l\'admin voit tout sauf « pour tous »', !isViewHidden('clients@employee+accountant', 'clients', 'admin') && isViewHidden('clients', 'clients', 'admin'));
+t('rôle : aller-retour du texte', rulesToCsv(parseRules('pos,clients@employee+accountant,hr@team_lead')) === 'pos,clients@employee+accountant,hr@team_lead');
+t('rôle : « pour tous » l\'emporte', rulesToCsv(parseRules('clients,clients@employee')) === 'clients');
+t('rôle : rôle ou page inconnus ignorés', rulesToCsv(parseRules('clients@boss,zzz@employee,pos@employee')) === 'pos@employee');
+t('rôle : ancien format inchangé', parseHidden('clients,pos').join() === 'clients,pos' && parseHidden('clients@employee').length === 0);
+t('rôle : texte accepté par la validation', cleanCompany({ modules: { hidden: 'clients@employee+accountant,pos' } }).errors.length === 0);
 console.log(`${ok}/${ok + bad} contrôles OK`);
 process.exit(bad ? 1 : 0);

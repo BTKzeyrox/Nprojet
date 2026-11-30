@@ -14,5 +14,5 @@ export function itemsFor(role: string | undefined, chatUnread: number, hiddenPag
     { id: 'calendar', label: 'Calendrier', icon: Calendar },
   ];
   const keep = role === 'accountant' || role === 'team_lead' ? all.filter(i => i.id !== 'calendar') : all;
-  return keep.filter(i => !isViewHidden(hiddenPages, i.id));
+  return keep.filter(i => !isViewHidden(hiddenPages, i.id, role));
 }

@@ -43,9 +43,9 @@ const clone = (g: MenuGroup, tabs: MenuTab[]): MenuGroup => ({ ...g, tabs });
 /** Le menu d'un rôle : entrées et onglets visibles, pages cachées par le responsable retirées. Une entrée sans onglet disparaît. Rôle inconnu = opérateur. */
 export function menuFor(role: unknown, hiddenCsv: unknown = ''): MenuGroup[] {
   if (role !== 'admin' && role !== 'accountant' && role !== 'team_lead') {
-    return EMPLOYEE_VIEWS.filter(v => !parseHidden(hiddenCsv).includes(v)).map(v => ({ id: v, fr: EMPLOYEE_LABELS[v][0], en: EMPLOYEE_LABELS[v][1], tabs: [tab(v, EMPLOYEE_LABELS[v][0], EMPLOYEE_LABELS[v][1])] }));
+    return EMPLOYEE_VIEWS.filter(v => !parseHidden(hiddenCsv, role).includes(v)).map(v => ({ id: v, fr: EMPLOYEE_LABELS[v][0], en: EMPLOYEE_LABELS[v][1], tabs: [tab(v, EMPLOYEE_LABELS[v][0], EMPLOYEE_LABELS[v][1])] }));
   }
-  const hidden = parseHidden(hiddenCsv); // comme aujourd'hui : une page cachée par le responsable l'est pour tous les rôles
+  const hidden = parseHidden(hiddenCsv, role); // cachée pour tous, ou seulement pour ce rôle
   return ADMIN_GROUPS
     .map(g => clone(g, g.tabs.filter(t => (WORK_SETTINGS_LIVE || t.view !== 'worksheet') && viewAllowedFor(role, t.view) && !(t.hide && hidden.includes(t.hide)) && !(t.hideIfAll && t.hideIfAll.every(h => hidden.includes(h))))))
     .filter(g => g.tabs.length > 0);

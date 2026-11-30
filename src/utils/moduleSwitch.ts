@@ -28,16 +28,41 @@ export const HIDEABLE_MODULES: HideableModule[] = [
 
 const IDS = new Set(HIDEABLE_MODULES.map(m => m.id));
 
-/** « a,b,c » → liste d'identifiants connus, sans doublon (tout le reste est ignoré). */
-export const parseHidden = (csv: unknown): string[] => {
-  if (typeof csv !== 'string') return [];
-  const out: string[] = [];
-  for (const raw of csv.split(',')) { const id = raw.trim(); if (IDS.has(id) && !out.includes(id)) out.push(id); }
+/** Rôles pour lesquels une page peut être cachée « seulement pour eux » (l'administrateur voit toujours tout, sauf page cachée pour tous). */
+export const SCOPE_ROLES = ['team_lead', 'employee', 'accountant'] as const;
+export type ScopeRole = typeof SCOPE_ROLES[number];
+
+/** Règles complètes : `all` = cachées pour tous ; `roles[id]` = cachées seulement pour ces rôles. Format texte : « clients,pos@employee+accountant ». */
+export interface HideRules { all: string[]; roles: Record<string, ScopeRole[]> }
+export const parseRules = (csv: unknown): HideRules => {
+  const out: HideRules = { all: [], roles: {} };
+  if (typeof csv !== 'string') return out;
+  for (const raw of csv.split(',')) {
+    const [idRaw, rolesRaw] = raw.trim().split('@');
+    const id = (idRaw || '').trim();
+    if (!IDS.has(id)) continue;
+    if (rolesRaw === undefined) { if (!out.all.includes(id)) out.all.push(id); continue; }
+    const rs = rolesRaw.split('+').map(r => r.trim()).filter((r): r is ScopeRole => (SCOPE_ROLES as readonly string[]).includes(r));
+    if (rs.length) out.roles[id] = [...new Set([...(out.roles[id] || []), ...rs])];
+  }
+  out.roles = Object.fromEntries(Object.entries(out.roles).filter(([id]) => !out.all.includes(id))); // « pour tous » l'emporte
   return out;
 };
-export const hiddenToCsv = (ids: string[]): string => parseHidden(ids.join(',')).join(',');
+export const rulesToCsv = (r: HideRules): string => {
+  const all = r.all.filter(id => IDS.has(id));
+  const roles = Object.entries(r.roles).filter(([id, rs]) => IDS.has(id) && !all.includes(id) && rs.length).map(([id, rs]) => `${id}@${SCOPE_ROLES.filter(x => rs.includes(x)).join('+')}`);
+  return [...new Set(all), ...roles].join(',');
+};
+
+/** « a,b,c » → pages cachées. Sans rôle : seulement celles cachées pour tous. Avec un rôle : + celles cachées pour ce rôle. */
+export const parseHidden = (csv: unknown, role?: unknown): string[] => {
+  const r = parseRules(csv);
+  const extra = typeof role === 'string' ? Object.entries(r.roles).filter(([, rs]) => (rs as string[]).includes(role)).map(([id]) => id) : [];
+  return [...r.all, ...extra];
+};
+export const hiddenToCsv = (ids: string[]): string => parseRules(ids.join(',')).all.join(',');
 /** Cette page est-elle cachée par le responsable ? (feed, settings… : toujours visibles) */
-export const isViewHidden = (csv: unknown, view: string): boolean => parseHidden(csv).includes(view);
+export const isViewHidden = (csv: unknown, view: string, role?: unknown): boolean => parseHidden(csv, role).includes(view);
 
 // Préréglage « Boutique » (M22.9) : un petit commerce garde Stock, Clients, Argent, Messages ; le reste est caché (rien n'est supprimé).
 // Toujours visibles quand même : Actualités, Équipe (Opérateurs), Argent > Trésorerie / Comptabilité, Contrôle (réglages, santé).
