@@ -76,7 +76,7 @@ Chaque fiche ci-dessous est la même que celle que l'assistant du site utilise (
   - Connexion hors horaires : la personne écrit une raison ; tu autorises (fin de vacation, 1 à 12 h ou heure précise) ou tu refuses avec un motif.
   - Un refus demande un motif si le réglage « motif de refus obligatoire » est activé.
   - Le prix de la mission est figé au moment de la validation.
-  - Chef d'équipe (E9) : sous ses validations, la page « Validations de mon équipe » montre la fiche de suivi de SON équipe seulement (présents, absences, retards, heures ou quantités, validations en attente). Jamais de salaire ni de montant de paie ; sans équipe, un message l'invite à en demander une au responsable.
+  - Chef d'équipe (E9) : « Validations de mon équipe » montre le suivi de SON équipe seulement (présents, absences, retards, heures ou quantités, validations en attente). Jamais de salaire ni de paie.
   - La Santé du site signale une mission en attente depuis plus de 24 h (réglable).
   - « Feuilles du jour à valider » : « Tout valider » valide en une fois les lignes d'un chef d'équipe (2 touches). Le refus reste ligne par ligne, avec un motif.
 - **Chiffres et formules** :
@@ -323,8 +323,8 @@ Chaque fiche ci-dessous est la même que celle que l'assistant du site utilise (
   - Un clic sur un jour (calendrier global ou d'un seul employé) ouvre une fenêtre avec le détail de ce jour (flèches jour précédent / suivant) ; on reste sur le mois.
   - Dans cette fenêtre : heures d'arrivée et de départ, temps en ligne, et chaque mission (heures, durée, score, paie).
   - Filtre Congés : « Acceptés » ou « En attente » ne garde que les employés concernés ce mois-ci. Les demandes refusées ne comptent jamais.
-  - Onglet « Suivi » (E9) du calendrier global : une fiche par employé (les filtres s'appliquent) avec présents, absences, retards, congés, missions, validations en attente (tous mois confondus, la feuille du jour à part), heures / quantités / refusées / montant vendu des lignes de feuille VALIDÉES type par type, dernier envoi et dernière validation. Le responsable y voit aussi la paie du mois.
-  - Mot du statut (E3) : « Objectif atteint » seulement pour une personne payée à la mission ; pour les autres types de paie (heure, jour, pièce, commission, fixe) la légende, le filtre et les pastilles du calendrier personnel disent « Présent » ; types mélangés : « Présent / objectif atteint ». « Objectif » reste écrit là où il s'agit du score cible d'une mission.
+  - Onglet « Suivi » (E9) : une fiche par employé (filtres appliqués) : présents, absences, retards, congés, missions, validations en attente. Paie du mois : responsable seulement.
+  - Statut (E3) : « Objectif atteint » seulement pour la paie à la mission ; les autres types (heure, jour, pièce, commission, fixe) disent « Présent ». « Objectif » = score cible d'une mission.
   - Le résumé du mois additionne jours travaillés, absences, retards, congés (sans les dimanches), missions et paie de tous les employés affichés.
   - Vue du jour : une ligne par employé avec son statut, sa 1re mission, sa dernière fin, son arrivée et son départ. Le retard se mesure sur la 1re mission.
   - Arrivée = 1re connexion du jour. Départ = déconnexion, ou « estimé » (dernier signe de vie) si l'appli est fermée. Chef d'équipe et comptable sont suivis aussi.
@@ -687,6 +687,7 @@ Versions du serveur en ligne : voir `AI_STUDIO.md` (chaque déploiement note la 
 | `drafts.ts` | Brouillons de texte (BTK, 2026-11-12) : ce qu'on tape sans l'avoir envoyé est gardé sur l'appareil et remis au retour (changement d'application, rechargement, réseau coupé). |
 | `empTracking.ts` | Fiche de suivi par employé (E9) : règles pures, sans écran ni réseau. |
 | `enTranslate.ts` | Traduit l'interface française en anglais en remplaçant les textes de la page (dictionnaire enDict.json) ; agit sur la page du navigateur. |
+| `enterNext.ts` | Ordinateur : « Entrée » dans un champ de formulaire = champ suivant ; dans le dernier = envoyer. |
 | `entryOnly.ts` | Employé « suivi par saisie seulement » (module 26, M26.7) : règles pures, sans écran, sans serveur. |
 | `errorReport.ts` | Rapports d'erreur : construction, mémoire locale (20 derniers), envoi limité au journal, texte à copier. |
 | `exportDoc.ts` | Télécharger un document (bulletin, facture, reçu, rapport) en PDF ou en Excel, en plus d'« Imprimer ». |
@@ -720,6 +721,7 @@ Versions du serveur en ligne : voir `AI_STUDIO.md` (chaque déploiement note la 
 | `invoices.ts` | Facturation : règles pures (sans écran, sans serveur). Utilisées par l'écran « Facturation » et par `npm run check:invoices`. |
 | `keyboard.ts` | Clavier virtuel ouvert ? (iPhone : la vue visible rétrécit et la page est poussée vers le haut) |
 | `leaves.ts` | Congés et absences (module 5, M5.2) : règles pures, sans écran ni serveur. |
+| `listNav.ts` | Navigation au clavier dans une liste de suggestions (recherche de l'en-tête). |
 | `loginGuard.ts` | Blocage après trop d'essais de connexion (module 16, M16.3) : règles pures, sans écran, sans serveur, sans réseau. |
 | `longPress.ts` | Appui long (messages et discussions du chat) — règles pures (2026-11-13). Utilisé par ChatView.tsx. |
 | `menuGroups.ts` | Menu fusionné (module 22, M22.5) : règles PURES, sans écran ni serveur. 25 entrées d'avant → 12 entrées (Calendrier et Réglages ont leur propre entrée) avec onglets. |
@@ -1166,6 +1168,7 @@ Un fichier nouveau ou changé de rôle met son en-tête à jour dans le même co
 | `npm run check:page-swipe` | Glissement « Retour » (comme iOS) : droite = onglet d'avant, sinon page d'avant, sinon rien ; gauche ne fait rien. Lancer : npm run check:page-swipe |
 | `npm run check:form-wide` | Formulaires en fenêtre : sur grand écran, sections / colonnes (pas une longue colonne étroite comme sur mobile). Lancer : npm run check:form-wide |
 | `npm run check:notif-page` | Page Notifications : pas de défilement de côté, groupes par jour ; sons au choix. Lancer : npm run check:notif-page |
+| `npm run check:keyboard` | (voir `scripts/check-keyboard.ts`) |
 | `npm run check:saves` | Favoris (Enregistrer) + compteurs dans les boutons des publications. Lancer : npm run check:saves |
 | `npm run check:stories` | Stories (24 h) : règles du site et du serveur, réglage « qui peut publier », écrans. Lancer : npm run check:stories |
 | `npm run check:page-zoom-lock` | Zoom de la page bloqué sur ordinateur (pincement, Ctrl + molette, Ctrl +/−/0), zoom des photos gardé. Lancer : npm run check:page-zoom-lock |
