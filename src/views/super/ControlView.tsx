@@ -1,6 +1,6 @@
 // Page « Contrôle » du maître de contrôle (compte `superadmin`) : Entreprises, Bugs, Santé, Activité.
 // Utilisé par : App.tsx (le compte super arrive ici et nulle part ailleurs). Le serveur refuse ces routes à tout autre compte.
-// Bugs / Santé / Activité reprennent les pages existantes (journal des erreurs, santé du site, journal d'audit). Pour l'instant elles montrent ce site (Entreprise 1).
+// Bugs / Santé / Activité reprennent les pages existantes (journal des erreurs, santé du site, journal d'audit) ; la liste « Entreprise regardée » choisit laquelle (lecture, via l'en-tête x-df-company).
 import React, { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import { ShieldCheck, Building2, Bug, Activity, ScrollText, LogOut, Plus, ChevronDown, RefreshCw, UserPlus, Copy } from 'lucide-react';
 import { db } from '../../db/store';
@@ -97,6 +97,12 @@ export const ControlView: React.FC<{ onLogout: () => void }> = ({ onLogout }) =>
   const l = lang === 'en' ? 'en' : 'fr';
   const t = (fr: string, en: string) => (l === 'en' ? en : fr);
   const [tab, setTab] = useState<Tab>('companies');
+  const [cos, setCos] = useState<SuperCompany[]>([]);
+  const [viewCo, setViewCo] = useState('');
+  const [switching, setSwitching] = useState(false);
+  useEffect(() => { void db.superCompanies().then(r => { if (r.ok) setCos(r.rows); }); }, [tab]);
+  useEffect(() => () => { void db.setViewCompany(''); }, []);
+  const pick = async (id: string) => { setSwitching(true); setViewCo(id); await db.setViewCompany(id === (cos[0]?.id || 'c1') ? '' : id); setSwitching(false); };
   const tabs: [Tab, string, React.ElementType][] = [['companies', t('Entreprises', 'Companies'), Building2], ['bugs', 'Bugs', Bug], ['health', t('Santé', 'Health'), Activity], ['activity', t('Activité', 'Activity'), ScrollText]];
   return (
     <div className="min-h-screen" data-super-page>
@@ -112,11 +118,20 @@ export const ControlView: React.FC<{ onLogout: () => void }> = ({ onLogout }) =>
         ))}
       </nav>
       <main className="px-3 sm:px-6 py-4 max-w-5xl mx-auto">
+        {tab !== 'companies' && cos.length > 0 && (
+          <label className="mb-3 flex items-center gap-2 text-sm text-slate-300" data-super-view-company>
+            <Building2 className="w-4 h-4 text-emerald-400 shrink-0" />{t('Entreprise regardée', 'Company viewed')}
+            <select value={viewCo || cos[0].id} disabled={switching} onChange={e => void pick(e.target.value)} aria-label={t('Entreprise regardée', 'Company viewed')} className="flex-1 min-w-0 h-11 px-3 rounded-xl bg-[#0f1722] border border-slate-600 text-sm text-slate-100 focus:outline-none focus:border-emerald-500">
+              {cos.map(c => <option key={c.id} value={c.id}>{c.name}{c.status === 'suspended' ? ` (${t('suspendue', 'suspended')})` : ''}</option>)}
+            </select>
+          </label>
+        )}
         <Suspense fallback={<p className="text-sm text-slate-400">…</p>}>
           {tab === 'companies' ? <Companies lang={l} />
-            : tab === 'bugs' ? <ErrorsLog />
-            : tab === 'health' ? <HealthPage />
-            : <AuditSection lang={l} />}
+            : switching ? <p className="text-sm text-slate-400">…</p>
+            : tab === 'bugs' ? <ErrorsLog key={viewCo} />
+            : tab === 'health' ? <HealthPage key={viewCo} />
+            : <AuditSection key={viewCo} lang={l} />}
         </Suspense>
       </main>
     </div>

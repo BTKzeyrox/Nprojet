@@ -79,6 +79,8 @@ export class AppStore {
   listeners: Set<() => void> = new Set();
   token: string | null = null;
   since = '';
+  /** Maître de contrôle seulement : entreprise regardée ('' = la sienne). Envoyée à chaque appel. */
+  viewCompany = '';
   synced: Record<Col, Map<string, string>> = this.emptySynced();
   dirty = false;
   syncing = false;
@@ -185,6 +187,17 @@ export class AppStore {
     }
   }
 
+  /** Maître de contrôle : regarder une autre entreprise. On vide les données gardées puis on recharge tout (rien ne se mélange). */
+  async setViewCompany(id: string): Promise<void> {
+    if (!this.currentUser?.super || this.viewCompany === id) return;
+    const me = this.currentUser;
+    this.viewCompany = id;
+    this.resetLocal();
+    this.currentUser = me; // resetLocal() l'efface : le maître reste connecté
+    this.emit();
+    await this.pull(true);
+  }
+
   resetLocal() {
     COLS.forEach(c => this.setArr(c, []));
     this.synced = this.emptySynced();
@@ -252,6 +265,7 @@ export class AppStore {
         headers: {
           'Content-Type': 'application/json',
           ...(this.token ? { Authorization: `Bearer ${this.token}` } : {}),
+          ...(this.viewCompany ? { 'x-df-company': this.viewCompany } : {}),
           ...((init?.headers as Record<string, string> | undefined) || {}), // numéro d'action et heure du téléphone (feuille envoyée après une coupure, M27.9)
         },
       });
@@ -281,6 +295,7 @@ export class AppStore {
     this.token = null;
     try { localStorage.removeItem(TOKEN_KEY); } catch { /* ignore */ }
     this.stopPolling();
+    this.viewCompany = '';
     this.resetLocal();
     this.emit();
   }
@@ -698,6 +713,7 @@ export class AppStore {
     this.token = null;
     try { localStorage.removeItem(TOKEN_KEY); } catch { /* ignore */ }
     this.stopPolling();
+    this.viewCompany = '';
     this.resetLocal();
     this.emit();
   }

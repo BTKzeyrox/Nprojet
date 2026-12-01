@@ -2731,7 +2731,7 @@ async function hasOpenMission(userId: string): Promise<boolean> {
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, content-type, x-client-info, apikey, x-df-action-id, x-df-device-time",
+  "Access-Control-Allow-Headers": "authorization, content-type, x-client-info, apikey, x-df-action-id, x-df-device-time, x-df-company",
   "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
 };
 
@@ -3734,6 +3734,7 @@ async function chatRead(req: any, res: any, me: any) {
 const SUPER_ID = "u-superadmin";
 const isSuperUser = (u: any): boolean => !!u && u.super === true && u.id === SUPER_ID;
 const COMPANIES = "df_companies";
+const SUPER_VIEW_ROUTES = new Set(["state", "errors", "error-update", "audit-list", "backups"]);
 const cleanCoName = (v: unknown): string => String(v ?? "").replace(/[\u0000-\u001f\u007f<>]/g, " ").replace(/\s{2,}/g, " ").trim();
 /** Pages cachées (mêmes règles que modules.hidden : « clients,pos@employee+accountant »). Texte refusé = null. */
 const cleanHiddenCsv = (v: unknown): string | null => { const s = typeof v === "string" ? v.trim() : ""; return /^[a-z0-9_,@+-]{0,900}$/.test(s) ? s : null; };
@@ -7070,6 +7071,7 @@ Deno.serve(async (request: Request) => {
       authorization: request.headers.get("authorization") || "",
       ip: (request.headers.get("x-forwarded-for") || "").split(",")[0].trim(),
       actionId: request.headers.get("x-df-action-id") || "", // numéro d'action (appels envoyés après une coupure)
+      company: request.headers.get("x-df-company") || "", // maître de contrôle seulement : entreprise regardée (lecture)
       deviceTime: request.headers.get("x-df-device-time") || "", // heure du téléphone quand l'action a été faite
     },
   };
@@ -7087,7 +7089,11 @@ Deno.serve(async (request: Request) => {
     if (action === "report-due" && req.method === "POST") return await eachCompany(request, res, reportDue);
     const me = await authenticate(req);
     if (!me) return res.status(401).json({ error: "Session expirée. Reconnectez-vous." });
-    return await ALS.run({ company: String(me.company_id || "c1") }, () => routesFor(action, req, res, me, request));
+    let co = String(me.company_id || "c1");
+    const want = String(req.headers.company || "");
+    // Le maître de contrôle peut REGARDER une autre entreprise, seulement sur ces routes (jamais écrire ailleurs que le suivi des bugs).
+    if (want && want !== co && isSuperUser(me) && SUPER_VIEW_ROUTES.has(action) && /^c[0-9a-z]{0,30}$/.test(want) && (await companiesAll()).some((c: any) => c.id === want)) co = want;
+    return await ALS.run({ company: co }, () => routesFor(action, req, res, me, request));
   } catch (e) {
     console.error("API error:", e);
     return res.status(500).json({ error: "Erreur serveur." });
