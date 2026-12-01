@@ -111,6 +111,10 @@ export const adminToolsMethods = defineMethods({
     const r = await this.api('super-company-save', { method: 'POST', body: JSON.stringify(b) });
     return r.ok ? { ok: true } : { ok: false, error: r.data?.error || 'Enregistrement impossible.' };
   },
+  async superCompanyAdmin(b: { companyId: string; username: string; name?: string }): Promise<{ ok: boolean; error?: string; username?: string; password?: string }> {
+    const r = await this.api('super-company-admin', { method: 'POST', body: JSON.stringify(b) });
+    return r.ok && typeof r.data?.password === 'string' ? { ok: true, username: String(r.data.username || ''), password: r.data.password } : { ok: false, error: r.data?.error || 'Création impossible.' };
+  },
   async listAudit(): Promise<{ ok: boolean; error?: string; rows: AuditEntry[] }> {
     const r = await this.api('audit-list?limit=1000');
     if (!r.ok) return { ok: false, error: r.data?.error || 'Erreur.', rows: [] };

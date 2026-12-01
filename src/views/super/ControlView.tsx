@@ -2,7 +2,7 @@
 // Utilisé par : App.tsx (le compte super arrive ici et nulle part ailleurs). Le serveur refuse ces routes à tout autre compte.
 // Bugs / Santé / Activité reprennent les pages existantes (journal des erreurs, santé du site, journal d'audit). Pour l'instant elles montrent ce site (Entreprise 1).
 import React, { Suspense, lazy, useCallback, useEffect, useState } from 'react';
-import { ShieldCheck, Building2, Bug, Activity, ScrollText, LogOut, Plus, ChevronDown, RefreshCw } from 'lucide-react';
+import { ShieldCheck, Building2, Bug, Activity, ScrollText, LogOut, Plus, ChevronDown, RefreshCw, UserPlus, Copy } from 'lucide-react';
 import { db } from '../../db/store';
 import { useApp } from '../../context/AppContext';
 import { PagesPicker } from '../../components/PagesPicker';
@@ -22,6 +22,8 @@ const Companies: React.FC<{ lang: 'fr' | 'en' }> = ({ lang }) => {
   const [name, setName] = useState('');
   const [open, setOpen] = useState('');
   const [busy, setBusy] = useState(false);
+  const [adm, setAdm] = useState<{ id: string; user: string; name: string } | null>(null);
+  const [made, setMade] = useState<{ id: string; username: string; password: string } | null>(null);
   const load = useCallback(async () => {
     const r = await db.superCompanies();
     if (r.ok) { setRows(r.rows); setErr(''); } else { setRows([]); setErr(r.error || t('Erreur.', 'Error.')); }
@@ -33,6 +35,12 @@ const Companies: React.FC<{ lang: 'fr' | 'en' }> = ({ lang }) => {
     if (!r.ok) { setErr(r.error || t('Enregistrement impossible.', 'Could not save.')); return false; }
     setErr(''); await load(); return true;
   };
+  const makeAdmin = async () => {
+    if (!adm) return;
+    setBusy(true); const r = await db.superCompanyAdmin({ companyId: adm.id, username: adm.user.trim(), name: adm.name.trim() }); setBusy(false);
+    if (!r.ok || !r.password) { setErr(r.error || t('Création impossible.', 'Could not create.')); return; }
+    setErr(''); setMade({ id: adm.id, username: r.username || adm.user, password: r.password }); setAdm(null); await load();
+  };
   const create = async () => { if (name.trim().length < 2) { setErr(t('Écris le nom de l\'entreprise.', 'Type the company name.')); return; } if (await save({ name: name.trim(), status: 'active', hidden: '' })) setName(''); };
 
   return (
@@ -43,7 +51,7 @@ const Companies: React.FC<{ lang: 'fr' | 'en' }> = ({ lang }) => {
           <input value={name} maxLength={80} onChange={e => setName(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); void create(); } }} placeholder={t('Nom de l\'entreprise', 'Company name')} aria-label={t('Nom de l\'entreprise', 'Company name')} data-super-new-name className="flex-1 min-w-0 h-11 px-3 rounded-xl bg-white/5 border border-slate-600 text-sm text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-emerald-500" />
           <button type="button" disabled={busy} onClick={() => void create()} data-super-create className="h-11 px-4 rounded-xl bg-emerald-600 text-white text-sm font-bold cursor-pointer disabled:opacity-50">{t('Créer', 'Create')}</button>
         </div>
-        <p className="text-[11px] text-slate-400">{t('Pour l\'instant, les données ne sont pas encore séparées par entreprise : la création ne donne accès à personne. Les comptes et la séparation viennent à l\'étape suivante.', 'For now, data is not yet separated by company: creating one gives nobody access. Accounts and separation come in the next step.')}</p>
+        <p className="text-[11px] text-slate-400">{t('Après la création, ajoute son responsable (bouton « Créer l\'admin »). Chaque entreprise ne voit que ses propres données.', 'After creating it, add its manager ("Create admin" button). Each company only sees its own data.')}</p>
       </section>
       {err && <p className="text-sm text-rose-300" role="alert">{err}</p>}
       {rows === null && <p className="text-sm text-slate-400">{t('Chargement…', 'Loading…')}</p>}
@@ -62,6 +70,21 @@ const Companies: React.FC<{ lang: 'fr' | 'en' }> = ({ lang }) => {
           <button type="button" aria-expanded={open === c.id} data-super-pages-toggle={c.id} onClick={() => setOpen(open === c.id ? '' : c.id)} className="w-full min-h-[44px] px-3 rounded-lg bg-white/5 border border-slate-600 text-sm font-semibold text-slate-200 flex items-center justify-between cursor-pointer">
             {t('Pages de cette entreprise', 'Pages of this company')}<ChevronDown className={`w-4 h-4 transition-transform ${open === c.id ? 'rotate-180' : ''}`} />
           </button>
+          <button type="button" data-super-admin-open={c.id} onClick={() => { setMade(null); setAdm(adm?.id === c.id ? null : { id: c.id, user: '', name: '' }); }} className="w-full min-h-[44px] px-3 rounded-lg bg-white/5 border border-slate-600 text-sm font-semibold text-slate-200 flex items-center gap-2 cursor-pointer"><UserPlus className="w-4 h-4 text-emerald-400" />{t('Créer l\'admin', 'Create admin')}</button>
+          {adm?.id === c.id && (
+            <div className="space-y-2" data-super-admin-form>
+              <input value={adm.user} maxLength={30} autoCapitalize="none" autoCorrect="off" onChange={e => setAdm({ ...adm, user: e.target.value })} placeholder={t('Pseudo de l\'admin (ex. marie)', 'Admin username (e.g. marie)')} aria-label={t('Pseudo', 'Username')} data-super-admin-user className="w-full h-11 px-3 rounded-xl bg-white/5 border border-slate-600 text-sm text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-emerald-500" />
+              <input value={adm.name} maxLength={80} onChange={e => setAdm({ ...adm, name: e.target.value })} onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); void makeAdmin(); } }} placeholder={t('Nom complet (facultatif)', 'Full name (optional)')} aria-label={t('Nom complet', 'Full name')} className="w-full h-11 px-3 rounded-xl bg-white/5 border border-slate-600 text-sm text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-emerald-500" />
+              <button type="button" disabled={busy} onClick={() => void makeAdmin()} data-super-admin-create className="h-11 px-4 rounded-xl bg-emerald-600 text-white text-sm font-bold cursor-pointer disabled:opacity-50">{t('Créer', 'Create')}</button>
+            </div>
+          )}
+          {made?.id === c.id && (
+            <div className="rounded-xl border border-emerald-500/50 bg-emerald-950/40 p-3 space-y-1" role="status" data-super-admin-made>
+              <p className="text-xs text-emerald-200 font-bold">{t('Admin créé. Note ce mot de passe : il ne sera plus montré.', 'Admin created. Write this password down: it will not be shown again.')}</p>
+              <div className="font-mono text-sm text-white break-all">{made.username} / <span data-super-admin-pw>{made.password}</span></div>
+              <button type="button" onClick={() => { try { void navigator.clipboard.writeText(`${made.username} / ${made.password}`); } catch { /* ignore */ } }} className="h-9 px-3 rounded-lg border border-emerald-500/50 text-emerald-100 text-xs font-semibold inline-flex items-center gap-2 cursor-pointer"><Copy className="w-3.5 h-3.5" />{t('Copier', 'Copy')}</button>
+            </div>
+          )}
           {open === c.id && <PagesPicker csv={c.hidden} lang={lang} onChange={next => { void save({ id: c.id, hidden: next }); }} />}
         </section>
       ))}

@@ -266,7 +266,7 @@ export class AppStore {
       }
       if (res.status === 401 && this.token && path !== 'login') {
         // Déconnecté parce que le shift est fini (ou accès bloqué) : on garde le message pour la page de connexion
-        if ((data?.code === 'shift' || data?.code === 'forced') && data.error) { try { sessionStorage.setItem('df_login_notice', String(data.error)); } catch { /* ignore */ } }
+        if ((data?.code === 'shift' || data?.code === 'forced' || data?.code === 'suspended') && data.error) { try { sessionStorage.setItem('df_login_notice', String(data.error)); } catch { /* ignore */ } }
         this.expireSession();
       }
       return { ok: res.ok, status: res.status, data };

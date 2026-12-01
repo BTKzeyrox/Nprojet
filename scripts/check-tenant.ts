@@ -20,11 +20,14 @@ t('clés : (company_id, id) dans la migration', /add primary key \(company_id, i
 t('upsert : plus de onConflict sur id seul', !/onConflict:\s*['"]id['"]/.test(srv));
 t('sauvegarde et restauration : réservées au maître dès 2 entreprises', /BACKUP_ROUTES/.test(srv) && /backupAllowed\(action, me\)/.test(srv) && /count \?\? 1\) > 1\) return null/.test(r('supabase/functions/df-restore/index.ts')));
 t('maître : jamais visible ni modifiable par les autres', /recs\.filter\(\(u: any\) => u && u\.id !== SUPER_ID\)/.test(srv));
-t('connexion : la suite se fait dans l\'entreprise du compte (sinon sa ligne est recréée dans c1)', /const ownerCo = String\(ownerRow\.data\?\.\[0\]\?\.company_id \|\| 'c1'\);\s*return await ALS\.run\(\{ company: ownerCo \}/.test(srv));
+t('connexion : la suite se fait dans l\'entreprise du compte (sinon sa ligne est recréée dans c1)', /const ownerCo = String\(ownerRow\.data\?\.\[0\]\?\.company_id \|\| 'c1'\);\s*(?:if \(cred[^\n]*\n\s*)?return await ALS\.run\(\{ company: ownerCo \}/.test(srv));
 t('sans entreprise fixée = c1, jamais « toutes »', /const co = curCompany\(\) \?\? "c1"/.test(srv));
 t('tâches planifiées : une fois par entreprise active', ['pushDue', 'recurringDue', 'remindersDue', 'reportDue'].every(f => new RegExp(`eachCompany\\(request, res, ${f}\\)`).test(srv)) && /c\.status !== "suspended"/.test(srv));
 t('mot de passe oublié et demande hors horaires : dans l\'entreprise du compte', (srv.match(/companyOfUser\(/g) || []).length >= 3);
 t('rapport d\'erreur : rangé dans l\'entreprise du compte connecté', /async function reportError\(req: any, res: any\) \{\s*const me = await authenticate\(req\);[\s\S]{0,200}ALS\.run/.test(srv));
 t('recherche d\'un compte : toutes les entreprises seulement avant connexion', /\(curCompany\(\) \? sb : sbRaw\)\.from\(T\.users\)/.test(srv));
+t('étape 4 : entreprise suspendue = connexion refusée ET sessions coupées (sauf le maître)', /cred\.user_id !== SUPER_ID && \(await companyStatus\(ownerCo\)\) === 'suspended'/.test(srv) && /!isSuperUser\(me\) && \(await companyStatus\(curCompany\(\) \|\| "c1"\)\) === "suspended"/.test(srv));
+t('étape 4 : admin d\'entreprise créé dans SON entreprise, mot de passe aléatoire montré une fois, jamais écrit dans le journal', /action === "super-company-admin"/.test(srv) && /company_id: co\.id, id, data: rec/.test(srv) && /hashPw\(pw\)/.test(srv) && !/auditLog\(me, "super_company_admin"[^\n]*\bpw\b/.test(srv));
+t('étape 4 : pages cachées écrites dans les réglages de l\'entreprise choisie', /async function applyHiddenToCompany[\s\S]{0,300}ALS\.run\(\{ company: co \}/.test(srv) && /applyHiddenToCompany\(rec\.id, hidden\)/.test(srv));
 console.log(`${ok}/${ok + bad} contrôles OK`);
 process.exit(bad ? 1 : 0);

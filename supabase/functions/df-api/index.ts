@@ -2603,7 +2603,7 @@ const cleanSettingsRecord = (rec, existing, me, now) => {
 // ===== END COMPANY =====
 
 // ===== BEGIN AUDIT (journal d'audit : qui a fait quoi et quand ; lecture réservée à l'administrateur ; ce bloc est contrôlé par scripts/check-audit.ts) =====
-const AUDIT_ACTIONS = ["invoice_issue", "invoice_cancel", "invoice_pay", "delete", "tariff_change", "settings_change", "company_change", "cash_change", "invoice_void_payment", "user_create", "user_password", "signup_decision", "profile_decision", "reset_decision", "payroll_close", "payroll_reopen", "payroll_pay", "backup_now", "backup_restore", "mission_decision", "login_locked", "totp_on", "totp_off", "totp_reset", "backup_import", "accounting_sync", "accounting_post", "accounting_reverse", "accounting_close", "accounting_reopen", "access_request", "access_approved", "access_refused", "access_changed", "force_logout", "chat_mark", "chat_ephemeral", "super_company_create", "super_company_save"];
+const AUDIT_ACTIONS = ["invoice_issue", "invoice_cancel", "invoice_pay", "delete", "tariff_change", "settings_change", "company_change", "cash_change", "invoice_void_payment", "user_create", "user_password", "signup_decision", "profile_decision", "reset_decision", "payroll_close", "payroll_reopen", "payroll_pay", "backup_now", "backup_restore", "mission_decision", "login_locked", "totp_on", "totp_off", "totp_reset", "backup_import", "accounting_sync", "accounting_post", "accounting_reverse", "accounting_close", "accounting_reopen", "access_request", "access_approved", "access_refused", "access_changed", "force_logout", "chat_mark", "chat_ephemeral", "super_company_create", "super_company_save", "super_company_admin"];
 const AUDIT_KEEP_DAYS = 365;
 const AUDIT_TARIFF_KEYS = ["price_per_million", "client_price_default_ar", "client_prices_by_type"];
 const AUDIT_SETTINGS_SKIP = ["company", "company_log", "budgets", "mission_templates", "health_acks", "stock_categories", "stock_spaces"];
@@ -3329,6 +3329,7 @@ async function login(req: any, res: any) {
   // Dès que le compte est connu, tout ce qui suit (état en ligne, présence, double étape) se fait DANS son entreprise : sans cela, la ligne du compte serait recréée dans « c1 ».
   const ownerRow = await sbRaw.from(T.users).select('company_id').eq('id', cred.user_id).limit(1);
   const ownerCo = String(ownerRow.data?.[0]?.company_id || 'c1');
+  if (cred.user_id !== SUPER_ID && (await companyStatus(ownerCo)) === 'suspended') return res.status(403).json({ error: SUSPENDED_MSG, code: 'suspended' });
   return await ALS.run({ company: ownerCo }, async () => {
     try { if (isEntryOnly(await getUserRow(cred.user_id))) return res.status(403).json({ error: 'Ce compte est suivi par saisie : il ne se connecte pas.' }); } catch { /* ligne illisible : le reste du contrôle décide */ }
     // M16.4 : double étape (facultative). Mot de passe bon + code absent = on le demande (pas compté comme un essai raté) ; code faux = compté comme un raté.
@@ -3736,6 +3737,30 @@ const COMPANIES = "df_companies";
 const cleanCoName = (v: unknown): string => String(v ?? "").replace(/[\u0000-\u001f\u007f<>]/g, " ").replace(/\s{2,}/g, " ").trim();
 /** Pages cachées (mêmes règles que modules.hidden : « clients,pos@employee+accountant »). Texte refusé = null. */
 const cleanHiddenCsv = (v: unknown): string | null => { const s = typeof v === "string" ? v.trim() : ""; return /^[a-z0-9_,@+-]{0,900}$/.test(s) ? s : null; };
+const coStatusCache = new Map<string, { at: number; st: string }>();
+const SUSPENDED_MSG = "Cette entreprise est suspendue. Contacte l'administrateur du site.";
+/** « active » ou « suspended » (court cache de 15 s : une suspension coupe les sessions presque tout de suite). */
+async function companyStatus(co: string): Promise<string> {
+  const hit = coStatusCache.get(co);
+  if (hit && Date.now() - hit.at < 15_000) return hit.st;
+  const { data } = await sbRaw.from("df_companies").select("data").eq("id", co).maybeSingle();
+  const st = (data?.data as any)?.status === "suspended" ? "suspended" : "active";
+  coStatusCache.set(co, { at: Date.now(), st });
+  return st;
+}
+/** Mot de passe à usage unique : 12 signes lisibles (sans 0/O/1/l/I). */
+const oneTimePw = (): string => { const A = "abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789"; const b = randomBytes(12); let o = ""; for (let i = 0; i < 12; i++) o += A[b[i] % A.length]; return o; };
+/** Écrit la liste des pages cachées dans les réglages DE cette entreprise (ce que verront ses utilisateurs). */
+async function applyHiddenToCompany(co: string, hidden: string): Promise<void> {
+  await ALS.run({ company: co }, async () => {
+    const { data: row } = await sb.from(T.settings).select("data").eq("id", "general").maybeSingle();
+    const rec: any = (row as any)?.data || {};
+    const base = cleanCompany(rec.company).value;
+    const value = cleanCompany({ ...(rec.company || {}), modules: { ...((rec.company && rec.company.modules) || {}), hidden } }, base).value;
+    await sb.from(T.settings).upsert({ id: "general", data: { ...rec, company: value }, updated_at: new Date().toISOString() });
+    stCache.delete(co);
+  });
+}
 async function companiesAll(): Promise<any[]> {
   const { data, error } = await sb.from(COMPANIES).select("data").order("id");
   if (error) throw new Error(error.message);
@@ -3772,8 +3797,31 @@ async function superRoute(action: string, req: any, res: any, me: any) {
       const rec = old ? { ...old, name, status, hidden, updated_at: now } : { id: `c${Date.now()}`, name, status, hidden, created_at: now };
       const { error } = await sb.from(COMPANIES).upsert({ id: rec.id, data: rec, updated_at: now });
       if (error) return res.status(500).json({ error: "Enregistrement impossible." });
+      coStatusCache.delete(rec.id);
+      if (!old || hidden !== old.hidden) { try { await applyHiddenToCompany(rec.id, hidden); } catch (e) { console.error("applyHidden", e); return res.status(500).json({ error: "Entreprise enregistrée, mais les pages cachées n'ont pas pu être appliquées. Réessaie." }); } }
       await auditLog(me, old ? "super_company_save" : "super_company_create", { type: "company", id: rec.id, label: name }, old ? `État : ${status}` : "Entreprise créée");
       return res.json({ ok: true, company: rec });
+    }
+    if (action === "super-company-admin" && req.method === "POST") {
+      const b = req.body || {};
+      const list = await companiesAll();
+      const co = list.find((c: any) => c.id === b.companyId);
+      if (!co) return res.status(404).json({ error: "Entreprise introuvable." });
+      const uname = String(b.username || "").trim().toLowerCase();
+      if (!/^[a-z0-9_.-]{3,30}$/.test(uname)) return res.status(400).json({ error: "Pseudo invalide (3 à 30 lettres/chiffres)." });
+      const name = cleanCoName(b.name) || uname;
+      const { data: dup } = await sbRaw.from("df_credentials").select("user_id").eq("username", uname).maybeSingle();
+      if (dup) return res.status(409).json({ error: "Ce pseudo existe déjà." });
+      const pw = oneTimePw();
+      const id = `user-adm-${Date.now()}`;
+      const rec = { id, username: uname, name, role: "admin", status: "active", is_online: false, team: "", total_score_boosted: 0, total_earnings_ar: 0, pending_advance_ar: 0 };
+      const now = new Date().toISOString();
+      const { error: e1 } = await sbRaw.from(T.users).upsert({ company_id: co.id, id, data: rec, updated_at: now });
+      if (e1) return res.status(500).json({ error: "Création impossible." });
+      const { error: e2 } = await sbRaw.from("df_credentials").insert({ user_id: id, username: uname, password_hash: hashPw(pw) });
+      if (e2) { await sbRaw.from(T.users).delete().eq("company_id", co.id).eq("id", id); return res.status(500).json({ error: "Création impossible." }); }
+      await auditLog(me, "super_company_admin", { type: "company", id: co.id, label: co.name }, `Admin créé : ${uname}`);
+      return res.json({ ok: true, username: uname, password: pw });
     }
     return res.status(404).json({ error: "Route inconnue." });
   } catch (err) {
@@ -6893,6 +6941,7 @@ async function onceRoute(action: string, req: any, res: any, me: any): Promise<R
 
 // Toutes les routes qui suivent l'authentification : exécutées DANS le contexte de l'entreprise de l'utilisateur (ALS.run : jamais partagé avec une autre requête).
 async function routesFor(action: string, req: any, res: any, me: any, request: Request): Promise<Response> {
+    if (!isSuperUser(me) && (await companyStatus(curCompany() || "c1")) === "suspended") return res.status(401).json({ error: SUSPENDED_MSG, code: "suspended" });
     if (!(await backupAllowed(action, me))) return res.status(403).json({ error: "Réservé au maître de contrôle." });
     if (action !== "logout") {
       const mm = await maintenanceMessage(me);
