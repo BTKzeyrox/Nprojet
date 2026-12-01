@@ -4340,7 +4340,8 @@ async function sync(req: any, res: any, me: any) {
       }
       if (col === 'users') {
         const u = await getUserRow(id);
-        if (u?.role === 'admin') { rejected.push({ col, id, reason: 'admin' }); continue; }
+        if (!u) { rejected.push({ col, id, reason: 'forbidden' }); continue; } // compte absent de CETTE entreprise : on ne touche ni à ses accès ni à ses données
+        if (u.role === 'admin') { rejected.push({ col, id, reason: 'admin' }); continue; }
         await purgeEmployee(id); // efface aussi toutes ses données (missions, messages, publications, fichiers…)
         await sb.from('df_credentials').delete().eq('user_id', id);
         await sb.from('df_totp').delete().eq('id', id);
@@ -4615,7 +4616,9 @@ async function setPassword(req: any, res: any, me: any) {
   const { userId, password, currentPassword } = req.body || {};
   if (typeof password !== 'string' || password.length < 6) return res.status(400).json({ error: 'Mot de passe : 6 caractères minimum.' });
   const target = me.role === 'admin' && userId ? userId : me.id;
-  if (isEntryOnly(await getUserRow(target))) return res.status(400).json({ error: 'Cet employé est suivi par saisie : pas de mot de passe.' });
+  const targetRow = await getUserRow(target);
+  if (!targetRow) return res.status(404).json({ error: 'Compte introuvable.' }); // jamais le mot de passe d'un compte d'une autre entreprise
+  if (isEntryOnly(targetRow)) return res.status(400).json({ error: 'Cet employé est suivi par saisie : pas de mot de passe.' });
   if (me.role !== 'admin') {
     const { data: c } = await sb.from('df_credentials').select('password_hash').eq('user_id', me.id).maybeSingle();
     if (!c || !checkPw(String(currentPassword || ''), c.password_hash)) return res.status(401).json({ error: 'Mot de passe actuel incorrect.' });

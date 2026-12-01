@@ -31,5 +31,6 @@ t('étape 4 : admin d\'entreprise créé dans SON entreprise, mot de passe aléa
 t('étape 4 : pages cachées écrites dans les réglages de l\'entreprise choisie', /async function applyHiddenToCompany[\s\S]{0,300}ALS\.run\(\{ company: co \}/.test(srv) && /applyHiddenToCompany\(rec\.id, hidden\)/.test(srv));
 t('étape 5 : le maître regarde une autre entreprise seulement sur les routes de lecture/bugs, entreprise vérifiée', /SUPER_VIEW_ROUTES = new Set\(\["state", "errors", "error-update", "audit-list", "backups"\]\)/.test(srv) && /want !== co && isSuperUser\(me\) && SUPER_VIEW_ROUTES\.has\(action\)/.test(srv) && /x-df-company/.test(srv));
 t('étape 5 : côté écran, en-tête x-df-company seulement si une entreprise est choisie, données vidées au changement', /viewCompany \? \{ 'x-df-company'/.test(r('src/db/store.ts')) && /async setViewCompany/.test(r('src/db/store.ts')));
+t('espion : mot de passe et suppression de compte refusés pour un compte d\'une autre entreprise', /if \(!targetRow\) return res\.status\(404\)/.test(srv) && /if \(!u\) \{ rejected\.push\(\{ col, id, reason: 'forbidden' \}\); continue; \}/.test(srv));
 console.log(`${ok}/${ok + bad} contrôles OK`);
 process.exit(bad ? 1 : 0);
