@@ -2648,7 +2648,7 @@ const sbRaw = createClient(SB_URL, SB_KEY, { auth: { persistSession: false } });
 // ===== BEGIN TENANT (séparation par entreprise : UN seul endroit filtre toutes les requêtes du serveur) =====
 // Après l'authentification, `ALS.run({company}, …)` fixe l'entreprise de cette requête seulement (jamais enterWith : il fuit d'une requête à l'autre). Dès lors `sb.from(table)` ajoute
 // company_id = <entreprise> à chaque lecture, modification et suppression, et le pose à chaque écriture (un company_id venu du client est écrasé).
-// Les fonctions SQL reçoivent p_company. Sans entreprise fixée (connexion, inscription, tâches planifiées) : aucun filtre, c'est voulu et limité à ces routes.
+// Les fonctions SQL reçoivent p_company. Sans entreprise fixée (inscription, erreurs avant connexion) : « c1 », jamais « toutes les entreprises ». Les tâches planifiées passent par eachCompany ; chercher un compte avant connexion passe par sbRaw (voir getUserRow, companyOfUser).
 const ALS = new AsyncLocalStorage<{ company: string }>();
 const GLOBAL_TABLES = new Set(["df_companies", "df_backups", "df_restore", "df_login_attempts", "df_credentials"]);
 const COMPANY_RPCS = new Set(["df_next_counter", "df_invoice_paid", "df_invoice_ref_check", "df_issue_invoice", "df_cancel_invoice", "df_pay_invoice", "df_post_entries", "df_reverse_entry", "df_void_invoice_payment", "df_rename_employee"]);
@@ -2657,8 +2657,8 @@ const stampRows = (v: any, co: string) => Array.isArray(v) ? v.map((x: any) => (
 const sb: any = {
   from(table: string) {
     const q: any = sbRaw.from(table);
-    const co = curCompany();
-    if (!co || GLOBAL_TABLES.has(table)) return q;
+    if (GLOBAL_TABLES.has(table)) return q;
+    const co = curCompany() ?? "c1"; // sans entreprise fixée (inscription, erreurs avant connexion) : « c1 », jamais « toutes »
     return new Proxy(q, {
       get(t: any, prop: string) {
         if (prop === "select") return (...a: any[]) => t.select(...a).eq("company_id", co);
@@ -2678,6 +2678,34 @@ const sb: any = {
   storage: sbRaw.storage,
 };
 // ===== END TENANT =====
+// ===== BEGIN TENANTJOBS (routes sans session et tâches planifiées : elles doivent, elles aussi, travailler DANS une entreprise) =====
+const companyOfUser = async (uid: string): Promise<string> => {
+  const r = await sbRaw.from(T.users).select("company_id").eq("id", uid).limit(1);
+  return String(r.data?.[0]?.company_id || "c1");
+};
+const jobRes = (): any => ({
+  _s: 200,
+  status(n: number) { this._s = n; return this; },
+  json(b: unknown) { return new Response(JSON.stringify(b), { status: this._s, headers: { ...CORS, "Content-Type": "application/json", "Cache-Control": "no-store" } }); },
+});
+/** Une tâche planifiée tourne une fois PAR entreprise active (une entreprise suspendue est sautée) ; une panne chez l'une ne bloque pas les autres. */
+async function eachCompany(request: Request, res: any, job: (request: Request, res: any) => Promise<Response>): Promise<Response> {
+  const { data: rows } = await sbRaw.from("df_companies").select("data");
+  const ids = (rows || []).map((r: any) => r.data).filter((c: any) => c && typeof c.id === "string" && c.status !== "suspended").map((c: any) => String(c.id));
+  if (!ids.length) ids.push("c1");
+  const results: any[] = [];
+  for (const id of ids) {
+    try {
+      const r = await ALS.run({ company: id }, () => job(request, jobRes()));
+      if (r.status === 401) return r; // mauvais code secret : on s'arrête, rien n'est fait
+      let body: any = {}; try { body = await r.clone().json(); } catch { /* corps vide */ }
+      results.push({ company: id, status: r.status, ...body });
+    } catch (e) { console.error("job", id, e); results.push({ company: id, status: 500, error: "échec" }); }
+  }
+  return res.json({ ok: true, companies: results.length, results });
+}
+// ===== END TENANTJOBS =====
+
 
 const SECRET = createHash("sha256").update("df-session:" + SB_KEY).digest("hex");
 const RESETS = "df_resets";
@@ -2742,7 +2770,8 @@ const sleep = (ms: number) => new Promise(r => setTimeout(r, ms));
 const reasonOf = (b: any) => String(b?.reason || '').trim().slice(0, 300);
 const REASON_ERR = 'Écris un motif de refus (3 caractères minimum).';
 const getUserRow = async (id: string) => {
-  const { data } = await sb.from(T.users).select('data, company_id').eq('id', id).maybeSingle();
+  // Avant la connexion (aucune entreprise fixée) on cherche le compte dans toutes les entreprises ; ensuite, seulement dans la sienne.
+  const { data } = await (curCompany() ? sb : sbRaw).from(T.users).select('data, company_id').eq('id', id).maybeSingle();
   return data ? ({ ...data.data, company_id: data.company_id || 'c1' } as any) : null; // l'entreprise vient de la colonne, jamais du client
 };
 const authenticate = async (req: any) => {
@@ -2970,7 +2999,7 @@ const authNotice = async (uname: string, password: string): Promise<string | nul
     }
     const { data: c } = await sb.from('df_credentials').select('user_id').eq('username', uname).maybeSingle();
     if (c) {
-      const { data: rs } = await sb.from(RESETS).select('data').eq('id', `reset-${c.user_id}`).maybeSingle();
+      const { data: rs } = await ALS.run({ company: await companyOfUser(c.user_id) }, () => sb.from(RESETS).select('data').eq('id', `reset-${c.user_id}`).maybeSingle());
       const r = rs?.data;
       if (r && r.password_hash && checkPw(password, r.password_hash)) {
         if (r.status === 'pending') return 'Ton changement de mot de passe est en attente de validation. En attendant, utilise ton ancien mot de passe.';
@@ -3200,21 +3229,23 @@ async function accessRequest(req: any, res: any) {
     await guardFail(uname, String(req.headers?.ip || ''), false);
     return res.status(401).json({ error: 'Pseudo ou mot de passe incorrect.' });
   }
-  const user = await getUserRow(cred.user_id);
-  if (!user || user.status === 'blocked') return res.status(403).json({ error: 'Compte bloqué par l\'administrateur.' });
-  if (!ACCESS_ROLES.includes(user.role)) return res.status(400).json({ error: 'Cette demande ne concerne pas ce compte.' });
-  const acc = await shiftAccess(user);
-  if (acc.ok) return res.status(400).json({ error: 'Tu peux déjà te connecter.', code: 'allowed' });
-  if (acc.block) return res.status(403).json({ error: acc.message });
-  const id = `acc-${user.id}`;
-  const stReq = await getSettings();
-  const { data: ex } = await sb.from(ACCESS_REQ).select('data').eq('id', id).maybeSingle();
-  if (ex?.data?.status === 'pending') return res.status(409).json({ error: 'Ta demande est déjà en attente. Le responsable doit la valider.', code: 'pending', request: await myAccessRequest(user.id) });
-  const now = new Date().toISOString();
-  await sb.from(ACCESS_REQ).upsert({ id, data: { id, user_id: user.id, name: user.name, username: uname, role: user.role, shift: accessShiftOf(user, stReq), reason: why, status: 'pending', created_at: now }, updated_at: now });
-  await auditLog(user, 'access_request', { type: 'users', id: user.id, label: auditLabelOf(user) }, `Demande hors horaires : ${why}`);
-  await later(pushAdmins('validations', notifyText('access', { name: user.name }), `access:${id}`.slice(0, 60), { go: 'validations', filter: 'access', nav: `val-acc-${id}` }));
-  return res.json({ ok: true, request: await myAccessRequest(user.id) });
+  return await ALS.run({ company: await companyOfUser(cred.user_id) }, async () => { // la demande et son audit restent dans l'entreprise du compte
+    const user = await getUserRow(cred.user_id);
+    if (!user || user.status === 'blocked') return res.status(403).json({ error: 'Compte bloqué par l\'administrateur.' });
+    if (!ACCESS_ROLES.includes(user.role)) return res.status(400).json({ error: 'Cette demande ne concerne pas ce compte.' });
+    const acc = await shiftAccess(user);
+    if (acc.ok) return res.status(400).json({ error: 'Tu peux déjà te connecter.', code: 'allowed' });
+    if (acc.block) return res.status(403).json({ error: acc.message });
+    const id = `acc-${user.id}`;
+    const stReq = await getSettings();
+    const { data: ex } = await sb.from(ACCESS_REQ).select('data').eq('id', id).maybeSingle();
+    if (ex?.data?.status === 'pending') return res.status(409).json({ error: 'Ta demande est déjà en attente. Le responsable doit la valider.', code: 'pending', request: await myAccessRequest(user.id) });
+    const now = new Date().toISOString();
+    await sb.from(ACCESS_REQ).upsert({ id, data: { id, user_id: user.id, name: user.name, username: uname, role: user.role, shift: accessShiftOf(user, stReq), reason: why, status: 'pending', created_at: now }, updated_at: now });
+    await auditLog(user, 'access_request', { type: 'users', id: user.id, label: auditLabelOf(user) }, `Demande hors horaires : ${why}`);
+    await later(pushAdmins('validations', notifyText('access', { name: user.name }), `access:${id}`.slice(0, 60), { go: 'validations', filter: 'access', nav: `val-acc-${id}` }));
+    return res.json({ ok: true, request: await myAccessRequest(user.id) });
+  });
 }
 /** Le responsable décide : approve (fin de vacation, 1/2/4/8/12 h ou heure précise), refuse (motif), change (nouvelle heure de fin d'une autorisation donnée). */
 async function accessDecide(req: any, res: any, me: any) {
@@ -4636,7 +4667,7 @@ async function forgot(req: any, res: any) {
   await sleep(400);
   const { data: cred } = await sb.from('df_credentials').select('user_id').eq('username', uname).maybeSingle();
   const user = cred ? await getUserRow(cred.user_id) : null;
-  if (user && user.role === 'employee' && user.status !== 'blocked') {
+  if (user && user.role === 'employee' && user.status !== 'blocked') await ALS.run({ company: await companyOfUser(user.id) }, async () => { // la demande est rangée dans l'entreprise du compte
     const id = `reset-${user.id}`;
     const { data: ex } = await sb.from(RESETS).select('data').eq('id', id).maybeSingle();
     if (!ex || ex.data.status !== 'pending') {
@@ -4650,7 +4681,7 @@ async function forgot(req: any, res: any) {
       });
       await later(pushAdmins('validations', notifyText('reset', { name: user.name }), `reset:${id}`.slice(0, 60), { go: 'validations', filter: 'resets', nav: `val-rst-${id}` }));
     }
-  }
+  });
   // Même réponse dans tous les cas : on ne révèle pas quels pseudos existent
   return res.json({ ok: true });
 }
@@ -5275,7 +5306,13 @@ async function maybePurge() {
 const ERRORS = "df_errors";
 const errRate = new Map<string, number[]>(); // 30 rapports par heure et par adresse (compteur propre à chaque instance)
 const cutTxt = (v: unknown, n: number) => String(v ?? '').slice(0, n);
+/** Le rapport d'erreur d'un compte connecté est rangé dans SON entreprise (le maître de contrôle voit ainsi les bugs de chacune) ; sans session : « c1 ». */
 async function reportError(req: any, res: any) {
+  const me = await authenticate(req);
+  if (!me) return await reportErrorIn(req, res);
+  return await ALS.run({ company: String(me.company_id || "c1") }, () => reportErrorIn(req, res));
+}
+async function reportErrorIn(req: any, res: any) {
   const b = req.body || {};
   const kind = ['crash', 'error', 'server', 'report'].includes(b.kind) ? String(b.kind) : 'error';
   const me = await authenticate(req); // facultatif : la page de connexion peut planter aussi
@@ -6995,10 +7032,10 @@ Deno.serve(async (request: Request) => {
     if (action === "signup-info" && req.method === "GET") return await signupInfo(res);
     if (action === "report-error" && req.method === "POST" && req.headers.actionId) return await onceRoute(action, req, res, null);
     if (action === "report-error" && req.method === "POST") return await reportError(req, res);
-    if (action === "push-due" && req.method === "POST") return await pushDue(request, res);
-    if (action === "recurring-due" && req.method === "POST") return await recurringDue(request, res);
-    if (action === "reminders-due" && req.method === "POST") return await remindersDue(request, res);
-    if (action === "report-due" && req.method === "POST") return await reportDue(request, res);
+    if (action === "push-due" && req.method === "POST") return await eachCompany(request, res, pushDue);
+    if (action === "recurring-due" && req.method === "POST") return await eachCompany(request, res, recurringDue);
+    if (action === "reminders-due" && req.method === "POST") return await eachCompany(request, res, remindersDue);
+    if (action === "report-due" && req.method === "POST") return await eachCompany(request, res, reportDue);
     const me = await authenticate(req);
     if (!me) return res.status(401).json({ error: "Session expirée. Reconnectez-vous." });
     return await ALS.run({ company: String(me.company_id || "c1") }, () => routesFor(action, req, res, me, request));
