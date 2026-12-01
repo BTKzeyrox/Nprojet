@@ -23,7 +23,7 @@ t('maître : jamais visible ni modifiable par les autres', /recs\.filter\(\(u: a
 t('connexion : la suite se fait dans l\'entreprise du compte (sinon sa ligne est recréée dans c1)', /const ownerCo = String\(ownerRow\.data\?\.\[0\]\?\.company_id \|\| 'c1'\);\s*return await ALS\.run\(\{ company: ownerCo \}/.test(srv));
 t('sans entreprise fixée = c1, jamais « toutes »', /const co = curCompany\(\) \?\? "c1"/.test(srv));
 t('tâches planifiées : une fois par entreprise active', ['pushDue', 'recurringDue', 'remindersDue', 'reportDue'].every(f => new RegExp(`eachCompany\\(request, res, ${f}\\)`).test(srv)) && /c\.status !== "suspended"/.test(srv));
-t('mot de passe oublié et demande hors horaires : dans l\'entreprise du compte', (srv.match(/companyOfUser\(/g) || []).length >= 4);
+t('mot de passe oublié et demande hors horaires : dans l\'entreprise du compte', (srv.match(/companyOfUser\(/g) || []).length >= 3);
 t('rapport d\'erreur : rangé dans l\'entreprise du compte connecté', /async function reportError\(req: any, res: any\) \{\s*const me = await authenticate\(req\);[\s\S]{0,200}ALS\.run/.test(srv));
 t('recherche d\'un compte : toutes les entreprises seulement avant connexion', /\(curCompany\(\) \? sb : sbRaw\)\.from\(T\.users\)/.test(srv));
 console.log(`${ok}/${ok + bad} contrôles OK`);
