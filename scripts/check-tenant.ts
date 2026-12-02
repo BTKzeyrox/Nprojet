@@ -32,9 +32,8 @@ t('étape 4 : pages cachées écrites dans les réglages de l\'entreprise choisi
 t('étape 5 : le maître regarde une autre entreprise seulement sur les routes de lecture/bugs, entreprise vérifiée', /SUPER_VIEW_ROUTES = new Set\(\["state", "errors", "error-update", "audit-list", "backups"\]\)/.test(srv) && /want !== co && isSuperUser\(me\) && SUPER_VIEW_ROUTES\.has\(action\)/.test(srv) && /x-df-company/.test(srv));
 t('étape 5 : côté écran, en-tête x-df-company seulement si une entreprise est choisie, données vidées au changement', /viewCompany \? \{ 'x-df-company'/.test(r('src/db/store.ts')) && /async setViewCompany/.test(r('src/db/store.ts')));
 t('espion : mot de passe et suppression de compte refusés pour un compte d\'une autre entreprise', /if \(!targetRow\) return res\.status\(404\)/.test(srv) && /if \(!u\) \{ rejected\.push\(\{ col, id, reason: 'forbidden' \}\); continue; \}/.test(srv));
-t('inscription par code : sans code = Entreprise 1, code inconnu refusé, demande rangée chez l\'entreprise visée, entreprise suspendue refusée', /async function signupCompany[\s\S]{0,700}return f \? \{ co: f\.id/.test(srv) && /Code d'entreprise inconnu\. Demande-le/.test(srv) && /ALS\.run\(\{ company: target\.co \}, \(\) => signupIn\(/.test(srv) && /companyStatus\(target\.co\)\) === "suspended"/.test(srv));
+t('inscription : seulement l\'Entreprise 1 ; les autres entreprises refusent toute inscription (l\'admin crée les comptes)', /target\.co !== "c1"\) return res\.status\(403\)/.test(srv) && /!target \|\| target\.co !== "c1"/.test(srv));
 t('inscription par code : le code du lien est bien lu par le serveur (query.code)', /code: url\.searchParams\.get\("code"\)/.test(srv));
-t('inscription par code : le code se renouvelle et ne montre aucun mot de passe', /b\.regenCode !== true/.test(srv) && /signup-info/.test(srv));
 t('nouvelle entreprise : inscription fermée au départ (l\'admin crée ses comptes)', /old \? \{\} : \{ signup_open: false \}/.test(srv));
 console.log(`${ok}/${ok + bad} contrôles OK`);
 process.exit(bad ? 1 : 0);

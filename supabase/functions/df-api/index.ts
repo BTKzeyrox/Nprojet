@@ -4775,7 +4775,7 @@ async function resetDecision(req: any, res: any, me: any) {
 // Le formulaire d'inscription s'affiche avant la connexion : il demande seulement le mode des horaires (Réglages) pour savoir s'il doit proposer Jour / Nuit.
 async function signupInfo(req: any, res: any) {
   const target = await signupCompany(req.query?.code);
-  if (!target) return res.status(404).json({ error: "Code d'entreprise inconnu.", unknown: true });
+  if (!target || target.co !== "c1") return res.status(404).json({ error: "Code d'entreprise inconnu.", unknown: true });
   return await ALS.run({ company: target.co }, async () => {
     const st = await getSettings();
     return res.json({ shift_mode: cleanShiftMode(st.shift_mode), company: target.name });
@@ -4786,6 +4786,8 @@ async function signupInfo(req: any, res: any) {
 async function signup(req: any, res: any) {
   const target = await signupCompany(req.body?.code);
   if (!target) return res.status(404).json({ error: "Code d'entreprise inconnu. Demande-le à ton administrateur." });
+  // Seule l'Entreprise 1 a une inscription (et seulement si son admin l'ouvre). Les autres entreprises : l'admin crée lui-même ses comptes.
+  if (target.co !== "c1") return res.status(403).json({ error: "L'inscription n'existe pas pour cette entreprise. Ton administrateur crée ton compte.", closed: true });
   if ((await companyStatus(target.co)) === "suspended") return res.status(403).json({ error: SUSPENDED_MSG });
   return await ALS.run({ company: target.co }, () => signupIn(req, res, target.name)); // la demande est rangée chez l'entreprise visée
 }

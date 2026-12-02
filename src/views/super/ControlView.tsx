@@ -70,16 +70,6 @@ const Companies: React.FC<{ lang: 'fr' | 'en' }> = ({ lang }) => {
           <button type="button" aria-expanded={open === c.id} data-super-pages-toggle={c.id} onClick={() => setOpen(open === c.id ? '' : c.id)} className="w-full min-h-[44px] px-3 rounded-lg bg-white/5 border border-slate-600 text-sm font-semibold text-slate-200 flex items-center justify-between cursor-pointer">
             {t('Pages de cette entreprise', 'Pages of this company')}<ChevronDown className={`w-4 h-4 transition-transform ${open === c.id ? 'rotate-180' : ''}`} />
           </button>
-          {c.code && (
-            <div className="rounded-xl border border-slate-600 bg-white/5 p-3 space-y-2" data-super-code={c.id}>
-              <p className="text-xs text-slate-400">{t('Code d\'inscription (à donner à l\'admin de cette entreprise)', 'Signup code (give it to this company\'s admin)')}</p>
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="font-mono text-base font-bold text-white tracking-widest">{c.code}</span>
-                <button type="button" onClick={() => { try { void navigator.clipboard.writeText(`${window.location.origin}/?code=${c.code}`); } catch { /* ignore */ } }} className="h-9 px-3 rounded-lg border border-slate-600 text-slate-200 text-xs font-semibold inline-flex items-center gap-2 cursor-pointer"><Copy className="w-3.5 h-3.5" />{t('Copier le lien', 'Copy link')}</button>
-                <button type="button" disabled={busy} onClick={() => { if (window.confirm(t('Créer un nouveau code ? L\'ancien code ne marchera plus.', 'Create a new code? The old one will stop working.'))) void save({ id: c.id, regenCode: true }); }} className="h-9 px-3 rounded-lg border border-slate-600 text-slate-200 text-xs font-semibold inline-flex items-center gap-2 cursor-pointer disabled:opacity-50"><RefreshCw className="w-3.5 h-3.5" />{t('Nouveau code', 'New code')}</button>
-              </div>
-            </div>
-          )}
           <button type="button" data-super-admin-open={c.id} onClick={() => { setMade(null); setAdm(adm?.id === c.id ? null : { id: c.id, user: '', name: '' }); }} className="w-full min-h-[44px] px-3 rounded-lg bg-white/5 border border-slate-600 text-sm font-semibold text-slate-200 flex items-center gap-2 cursor-pointer"><UserPlus className="w-4 h-4 text-emerald-400" />{t('Créer l\'admin', 'Create admin')}</button>
           {adm?.id === c.id && (
             <div className="space-y-2" data-super-admin-form>

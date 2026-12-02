@@ -85,9 +85,7 @@ export const LoginView: React.FC<LoginViewProps> = ({
   const [sgPhone, setSgPhone] = useState('261 ');
   const [sgShift, setSgShift] = useState<'day' | 'night'>('day');
   const [sgMode, setSgMode] = useState<ShiftMode | null>(null); // mode des horaires (Réglages) ; null = pas encore connu ou pas de réponse : Jour / Nuit reste proposé
-  const [sgCode, setSgCode] = useState(() => { try { return (new URLSearchParams(window.location.search).get('code') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12); } catch { return ''; } }); // lien d'inscription de l'entreprise : ?code=XXXXXX
-  const [sgCo, setSgCo] = useState<{ name?: string; unknown?: boolean }>({});
-  useEffect(() => { let on = true; const tm = setTimeout(() => { db.getSignupInfo(sgCode).then(i => { if (on) { setSgMode(i.shift_mode); setSgCo({ name: i.company, unknown: i.unknown }); } }); }, sgCode ? 400 : 0); return () => { on = false; clearTimeout(tm); }; }, [sgCode]);
+  useEffect(() => { let on = true; db.getSignupInfo().then(i => { if (on) setSgMode(i.shift_mode); }); return () => { on = false; }; }, []);
   const [sgPass, setSgPass] = useState('');
   const [sgPass2, setSgPass2] = useState('');
   const [sgNote, setSgNote] = useState('');
@@ -95,12 +93,11 @@ export const LoginView: React.FC<LoginViewProps> = ({
   const [sgBusy, setSgBusy] = useState(false);
   const [sgError, setSgError] = useState<string | null>(null);
   const [sgDone, setSgDone] = useState(false);
-  const [sgDoneCo, setSgDoneCo] = useState('');
 
   const closeSignup = () => {
     setSignupOpen(false);
     setSgName(''); setSgUser(''); setSgPhone('261 '); setSgShift('day');
-    setSgPass(''); setSgPass2(''); setSgError(null); setSgDone(false); setSgDoneCo(''); setSgShow(false);
+    setSgPass(''); setSgPass2(''); setSgError(null); setSgDone(false); setSgShow(false);
   };
 
   const submitSignup = async (e: React.FormEvent) => {
@@ -119,11 +116,9 @@ export const LoginView: React.FC<LoginViewProps> = ({
       phone: phoneIsEmpty(sgPhone) ? '' : sgPhone,
       shift: effShift(sgShift, sgMode),
       note: sgNote.trim(),
-      code: sgCode,
     });
     setSgBusy(false);
     if (!r.success) return setSgError(r.error || 'Envoi impossible. Réessaie.');
-    setSgDoneCo(r.company || '');
     setSgDone(true);
   };
 
@@ -383,20 +378,12 @@ export const LoginView: React.FC<LoginViewProps> = ({
           {mode === 'signup' && (
             sgDone ? (
               <div className="space-y-4">
-                {okBox(`Demande envoyée${sgDoneCo ? ` à « ${sgDoneCo} »` : ''}. L'administrateur doit la valider avant que vous puissiez vous connecter.`)}
+                {okBox("Demande envoyée. L'administrateur doit la valider avant que vous puissiez vous connecter.")}
                 <button type="button" onClick={closeSignup} className={primaryBtn} style={{ background: btnGrad, color: '#ffffff' }}>Retour à la connexion</button>
               </div>
             ) : (
               <form onSubmit={fb('send', submitSignup)} className="space-y-4">
                 {sgError && errBox(sgError)}
-                <div>
-                  <label className={labelCls}>Code de l'entreprise</label>
-                  <div className="relative">
-                    <UserIcon className={iconCls} style={{ color: C.ico }} />
-                    <input type="text" value={sgCode} onChange={e => setSgCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12))} autoCapitalize="characters" autoCorrect="off" spellCheck={false} placeholder="Ex. K7M2QX" data-testid="signup-code" className={fieldCls} style={fieldStyle} />
-                  </div>
-                  <p className="mt-1 text-xs" data-testid="signup-code-hint" style={{ color: sgCo.unknown ? '#ef4444' : C.ico }}>{sgCo.unknown ? 'Code inconnu. Demande-le à ton administrateur.' : sgCo.name ? `Entreprise : ${sgCo.name}` : "Donné par ton administrateur. Vide = Entreprise 1."}</p>
-                </div>
                 <div>
                   <label className={labelCls}>Nom complet</label>
                   <div className="relative">
