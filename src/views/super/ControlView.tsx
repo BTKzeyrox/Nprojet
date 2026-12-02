@@ -2,17 +2,18 @@
 // Utilisé par : App.tsx (le compte super arrive ici et nulle part ailleurs). Le serveur refuse ces routes à tout autre compte.
 // Bugs / Santé / Activité reprennent les pages existantes (journal des erreurs, santé du site, journal d'audit) ; la liste « Entreprise regardée » choisit laquelle (lecture, via l'en-tête x-df-company).
 import React, { Suspense, lazy, useCallback, useEffect, useState } from 'react';
-import { ShieldCheck, Building2, Bug, Activity, ScrollText, LogOut, Plus, ChevronDown, RefreshCw, UserPlus, Copy } from 'lucide-react';
+import { ShieldCheck, Building2, Bug, Activity, ScrollText, LogOut, Plus, ChevronDown, RefreshCw, UserPlus, Copy, Users } from 'lucide-react';
 import { db } from '../../db/store';
 import { useApp } from '../../context/AppContext';
 import { PagesPicker } from '../../components/PagesPicker';
+import { AdminsPanel } from './AdminsPanel';
 import { AuditSection } from '../../components/AuditSection';
 import { hiddenCount, type SuperCompany } from '../../utils/superCompany';
 
 const ErrorsLog = lazy(() => import('../admin/ErrorsLog').then(m => ({ default: m.ErrorsLog })));
 const HealthPage = lazy(() => import('../admin/HealthPage').then(m => ({ default: m.HealthPage })));
 
-type Tab = 'companies' | 'bugs' | 'health' | 'activity';
+type Tab = 'companies' | 'admins' | 'bugs' | 'health' | 'activity';
 const box = 'rounded-2xl border border-slate-700 bg-[#0f1722]';
 
 const Companies: React.FC<{ lang: 'fr' | 'en' }> = ({ lang }) => {
@@ -103,7 +104,7 @@ export const ControlView: React.FC<{ onLogout: () => void }> = ({ onLogout }) =>
   useEffect(() => { void db.superCompanies().then(r => { if (r.ok) setCos(r.rows); }); }, [tab]);
   useEffect(() => () => { void db.setViewCompany(''); }, []);
   const pick = async (id: string) => { setSwitching(true); setViewCo(id); await db.setViewCompany(id === (cos[0]?.id || 'c1') ? '' : id); setSwitching(false); };
-  const tabs: [Tab, string, React.ElementType][] = [['companies', t('Entreprises', 'Companies'), Building2], ['bugs', 'Bugs', Bug], ['health', t('Santé', 'Health'), Activity], ['activity', t('Activité', 'Activity'), ScrollText]];
+  const tabs: [Tab, string, React.ElementType][] = [['companies', t('Entreprises', 'Companies'), Building2], ['admins', 'Admins', Users], ['bugs', 'Bugs', Bug], ['health', t('Santé', 'Health'), Activity], ['activity', t('Activité', 'Activity'), ScrollText]];
   return (
     <div className="min-h-screen" data-super-page>
       <header className="sticky top-0 z-30 bg-[#0b121b] border-b border-slate-700 px-3 sm:px-6 py-3 flex items-center gap-3">
@@ -118,7 +119,7 @@ export const ControlView: React.FC<{ onLogout: () => void }> = ({ onLogout }) =>
         ))}
       </nav>
       <main className="px-3 sm:px-6 py-4 max-w-5xl mx-auto">
-        {tab !== 'companies' && cos.length > 0 && (
+        {tab !== 'companies' && tab !== 'admins' && cos.length > 0 && (
           <label className="mb-3 flex items-center gap-2 text-sm text-slate-300" data-super-view-company>
             <Building2 className="w-4 h-4 text-emerald-400 shrink-0" />{t('Entreprise regardée', 'Company viewed')}
             <select value={viewCo || cos[0].id} disabled={switching} onChange={e => void pick(e.target.value)} aria-label={t('Entreprise regardée', 'Company viewed')} className="flex-1 min-w-0 h-11 px-3 rounded-xl bg-[#0f1722] border border-slate-600 text-sm text-slate-100 focus:outline-none focus:border-emerald-500">
@@ -128,6 +129,7 @@ export const ControlView: React.FC<{ onLogout: () => void }> = ({ onLogout }) =>
         )}
         <Suspense fallback={<p className="text-sm text-slate-400">…</p>}>
           {tab === 'companies' ? <Companies lang={l} />
+            : tab === 'admins' ? <AdminsPanel lang={l} />
             : switching ? <p className="text-sm text-slate-400">…</p>
             : tab === 'bugs' ? <ErrorsLog key={viewCo} />
             : tab === 'health' ? <HealthPage key={viewCo} />

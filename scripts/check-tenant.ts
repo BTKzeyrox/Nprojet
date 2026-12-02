@@ -35,5 +35,6 @@ t('espion : mot de passe et suppression de compte refusés pour un compte d\'une
 t('inscription : seulement l\'Entreprise 1 ; les autres entreprises refusent toute inscription (l\'admin crée les comptes)', /target\.co !== "c1"\) return res\.status\(403\)/.test(srv) && /!target \|\| target\.co !== "c1"/.test(srv));
 t('inscription par code : le code du lien est bien lu par le serveur (query.code)', /code: url\.searchParams\.get\("code"\)/.test(srv));
 t('nouvelle entreprise : inscription fermée au départ (l\'admin crée ses comptes)', /old \? \{\} : \{ signup_open: false \}/.test(srv));
+t('contrôle des admins : seulement un admin précis d\'une entreprise précise (jamais le maître), mot de passe montré une fois sans être écrit dans le journal, blocage coupe les sessions', /action === "super-admin-reset" \|\| action === "super-admin-block" \|\| action === "super-admin-activity"/.test(srv) && /u\.role !== "admin" \|\| u\.id === SUPER_ID \|\| u\.super === true/.test(srv) && /auditLog\(me, "super_admin_reset", label, `Nouveau mot de passe \(\$\{String\(u\.username/.test(srv) && /blocked \? \{ force_logout_at: now \}/.test(srv));
 console.log(`${ok}/${ok + bad} contrôles OK`);
 process.exit(bad ? 1 : 0);

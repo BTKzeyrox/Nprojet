@@ -21,3 +21,16 @@ export const cleanSuperCompanies = (raw: unknown): SuperCompany[] => {
 };
 /** Combien de pages sont cachées (pour tous ou pour certains rôles) : « 3 cachées ». */
 export const hiddenCount = (csv: string): number => (csv || '').split(',').map(x => x.trim()).filter(Boolean).length;
+
+/** Un admin d'entreprise vu par le maître de contrôle. */
+export interface SuperAdmin { id: string; companyId: string; companyName: string; username: string; name: string; status: 'active' | 'blocked'; online: boolean }
+export function cleanSuperAdmins(rows: unknown): SuperAdmin[] {
+  if (!Array.isArray(rows)) return [];
+  const out: SuperAdmin[] = [];
+  for (const r of rows) {
+    const o = (r && typeof r === 'object' ? r : {}) as Record<string, unknown>;
+    if (typeof o.id !== 'string' || typeof o.companyId !== 'string' || !o.id || !o.companyId) continue;
+    out.push({ id: o.id, companyId: o.companyId, companyName: typeof o.companyName === 'string' ? o.companyName : o.companyId, username: typeof o.username === 'string' ? o.username : '', name: typeof o.name === 'string' ? o.name : '', status: o.status === 'blocked' ? 'blocked' : 'active', online: o.online === true });
+  }
+  return out;
+}

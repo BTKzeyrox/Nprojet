@@ -2605,7 +2605,7 @@ const cleanSettingsRecord = (rec, existing, me, now) => {
 // ===== END COMPANY =====
 
 // ===== BEGIN AUDIT (journal d'audit : qui a fait quoi et quand ; lecture réservée à l'administrateur ; ce bloc est contrôlé par scripts/check-audit.ts) =====
-const AUDIT_ACTIONS = ["invoice_issue", "invoice_cancel", "invoice_pay", "delete", "tariff_change", "settings_change", "company_change", "cash_change", "invoice_void_payment", "user_create", "user_password", "signup_decision", "profile_decision", "reset_decision", "payroll_close", "payroll_reopen", "payroll_pay", "backup_now", "backup_restore", "mission_decision", "login_locked", "totp_on", "totp_off", "totp_reset", "backup_import", "accounting_sync", "accounting_post", "accounting_reverse", "accounting_close", "accounting_reopen", "access_request", "access_approved", "access_refused", "access_changed", "force_logout", "chat_mark", "chat_ephemeral", "super_company_create", "super_company_save", "super_company_admin"];
+const AUDIT_ACTIONS = ["invoice_issue", "invoice_cancel", "invoice_pay", "delete", "tariff_change", "settings_change", "company_change", "cash_change", "invoice_void_payment", "user_create", "user_password", "signup_decision", "profile_decision", "reset_decision", "payroll_close", "payroll_reopen", "payroll_pay", "backup_now", "backup_restore", "mission_decision", "login_locked", "totp_on", "totp_off", "totp_reset", "backup_import", "accounting_sync", "accounting_post", "accounting_reverse", "accounting_close", "accounting_reopen", "access_request", "access_approved", "access_refused", "access_changed", "force_logout", "chat_mark", "chat_ephemeral", "super_company_create", "super_company_save", "super_company_admin", "super_admin_reset", "super_admin_block"];
 const AUDIT_KEEP_DAYS = 365;
 const AUDIT_TARIFF_KEYS = ["price_per_million", "client_price_default_ar", "client_prices_by_type"];
 const AUDIT_SETTINGS_SKIP = ["company", "company_log", "budgets", "mission_templates", "health_acks", "stock_categories", "stock_spaces"];
@@ -3818,6 +3818,42 @@ async function superRoute(action: string, req: any, res: any, me: any) {
       if (!old || hidden !== old.hidden) { try { await applyHiddenToCompany(rec.id, hidden, old ? {} : { signup_open: false }); } catch (e) { console.error("applyHidden", e); return res.status(500).json({ error: "Entreprise enregistrée, mais les pages cachées n'ont pas pu être appliquées. Réessaie." }); } }
       await auditLog(me, old ? "super_company_save" : "super_company_create", { type: "company", id: rec.id, label: name }, old ? `État : ${status}` : "Entreprise créée");
       return res.json({ ok: true, company: rec });
+    }
+    // ----- Contrôle des admins (liste, nouveau mot de passe, blocage, activité) : toujours un admin précis d'une entreprise précise -----
+    if (action === "super-admins" && req.method === "GET") {
+      const [list, { data: urows }] = await Promise.all([companiesAll(), sbRaw.from(T.users).select("data, company_id")]);
+      const names = new Map(list.map((c: any) => [c.id, String(c.name)]));
+      const rows = (urows || []).filter((r: any) => r.data?.role === "admin" && r.data?.id !== SUPER_ID && r.data?.super !== true).map((r: any) => ({ id: String(r.data.id), companyId: String(r.company_id), companyName: names.get(r.company_id) || String(r.company_id), username: String(r.data.username || ""), name: String(r.data.name || r.data.username || ""), status: r.data.status === "blocked" ? "blocked" : "active", online: !!r.data.is_online }));
+      rows.sort((a: any, b: any) => a.companyName.localeCompare(b.companyName) || a.name.localeCompare(b.name));
+      return res.json({ ok: true, rows });
+    }
+    if ((action === "super-admin-reset" || action === "super-admin-block" || action === "super-admin-activity") && req.method === "POST") {
+      const b = req.body || {};
+      const co = String(b.companyId || ""), uid = String(b.userId || "");
+      const { data: row } = await sbRaw.from(T.users).select("data").eq("company_id", co).eq("id", uid).maybeSingle();
+      const u: any = row?.data;
+      if (!u || u.role !== "admin" || u.id === SUPER_ID || u.super === true) return res.status(404).json({ error: "Admin introuvable." });
+      const label = { type: "user", id: uid, label: String(u.username || "").slice(0, 80) };
+      const now = new Date().toISOString();
+      if (action === "super-admin-reset") {
+        const pw = oneTimePw();
+        const { error } = await sbRaw.from("df_credentials").update({ password_hash: hashPw(pw) }).eq("user_id", uid);
+        if (error) return res.status(500).json({ error: "Changement impossible." });
+        await sbRaw.from(T.users).upsert({ company_id: co, id: uid, data: { ...u, force_logout_at: now }, updated_at: now }); // coupe ses sessions ouvertes
+        await auditLog(me, "super_admin_reset", label, `Nouveau mot de passe (${String(u.username || "")})`);
+        return res.json({ ok: true, username: String(u.username || ""), password: pw }); // montré une seule fois, jamais écrit dans le journal
+      }
+      if (action === "super-admin-block") {
+        const blocked = b.blocked === true;
+        const next = { ...u, status: blocked ? "blocked" : "active", ...(blocked ? { force_logout_at: now } : {}) };
+        const { error } = await sbRaw.from(T.users).upsert({ company_id: co, id: uid, data: next, updated_at: now });
+        if (error) return res.status(500).json({ error: "Changement impossible." });
+        await auditLog(me, "super_admin_block", label, blocked ? "Admin bloqué" : "Admin débloqué");
+        return res.json({ ok: true, status: next.status });
+      }
+      const { data: arows } = await sbRaw.from(AUDIT).select("data").eq("company_id", co).order("id", { ascending: false }).limit(600);
+      const rows = (arows || []).map((r: any) => r.data).filter((d: any) => d && d.by === uid).slice(0, 60);
+      return res.json({ ok: true, rows });
     }
     if (action === "super-company-admin" && req.method === "POST") {
       const b = req.body || {};
