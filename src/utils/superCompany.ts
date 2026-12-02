@@ -1,5 +1,5 @@
 // Entreprises vues par le maître de contrôle. Règles pures (pas d'écran, pas de serveur), contrôlées par scripts/check-super.ts.
-export interface SuperCompany { id: string; name: string; status: 'active' | 'suspended'; hidden: string; created_at: string; users: number }
+export interface SuperCompany { id: string; name: string; status: 'active' | 'suspended'; hidden: string; code: string; created_at: string; users: number }
 
 /** Lignes reçues du serveur → liste sûre (un champ faux ne plante jamais l'écran). */
 export const cleanSuperCompanies = (raw: unknown): SuperCompany[] => {
@@ -12,6 +12,7 @@ export const cleanSuperCompanies = (raw: unknown): SuperCompany[] => {
       id: String(o.id), name: typeof o.name === 'string' ? o.name : String(o.id),
       status: o.status === 'suspended' ? 'suspended' : 'active',
       hidden: typeof o.hidden === 'string' ? o.hidden : '',
+      code: typeof o.code === 'string' ? o.code : '',
       created_at: typeof o.created_at === 'string' ? o.created_at : '',
       users: Number.isFinite(Number(o.users)) ? Math.max(0, Math.trunc(Number(o.users))) : 0,
     });

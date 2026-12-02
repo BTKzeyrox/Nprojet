@@ -47,17 +47,19 @@ export const accountsMethods = defineMethods({
 
   // Demandes de nouveau mot de passe en attente (admin)
   // Public : un futur opérateur demande un compte (validation par l'admin ensuite)
-  async requestSignup(p: { name: string; username: string; password: string; phone: string; shift: string; note?: string }): Promise<{ success: boolean; error?: string }> {
+  async requestSignup(p: { name: string; username: string; password: string; phone: string; shift: string; note?: string; code?: string }): Promise<{ success: boolean; error?: string; company?: string }> {
     const r = await this.api('signup', { method: 'POST', body: JSON.stringify(p) });
-    return r.ok ? { success: true } : { success: false, error: r.data?.error || 'Envoi impossible. Réessayez.' };
+    return r.ok ? { success: true, company: typeof r.data?.company === 'string' ? r.data.company : undefined } : { success: false, error: r.data?.error || 'Envoi impossible. Réessayez.' };
   },
 
   /** Public (avant connexion) : le mode des horaires, pour que le formulaire d'inscription cache Jour / Nuit quand il ne sert à rien. Sans réponse : « both » (le formulaire reste comme avant). */
-  async getSignupInfo(): Promise<{ shift_mode: 'both' | 'normal' | 'day' | 'night' }> {
+  async getSignupInfo(code?: string): Promise<{ shift_mode: 'both' | 'normal' | 'day' | 'night'; company?: string; unknown?: boolean }> {
     if (this.demo) return { shift_mode: 'both' };
     try {
-      const r = await this.apiRaw('signup-info');
-      return { shift_mode: r.ok ? cleanShiftMode(r.data?.shift_mode) : 'both' };
+      const c = (code || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12);
+      const r = await this.apiRaw(c ? `signup-info?code=${c}` : 'signup-info');
+      if (r.status === 404 && r.data?.unknown) return { shift_mode: 'both', unknown: true };
+      return { shift_mode: r.ok ? cleanShiftMode(r.data?.shift_mode) : 'both', company: r.ok && typeof r.data?.company === 'string' ? r.data.company : undefined };
     } catch { return { shift_mode: 'both' }; }
   },
 

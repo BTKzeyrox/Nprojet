@@ -3751,6 +3751,17 @@ async function companyStatus(co: string): Promise<string> {
 }
 /** Mot de passe à usage unique : 12 signes lisibles (sans 0/O/1/l/I). */
 const oneTimePw = (): string => { const A = "abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789"; const b = randomBytes(12); let o = ""; for (let i = 0; i < 12; i++) o += A[b[i] % A.length]; return o; };
+/** Code d'inscription d'une entreprise : 6 signes lisibles, unique. */
+const newCoCode = (list: any[]): string => { const A = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; for (;;) { const b = randomBytes(6); let o = ""; for (let i = 0; i < 6; i++) o += A[b[i] % A.length]; if (!list.some((c: any) => String(c.code || "") === o)) return o; } };
+/** Entreprise visée par une inscription : sans code = Entreprise 1 (comme avant) ; code inconnu = null. */
+async function signupCompany(code: unknown): Promise<{ co: string; name: string } | null> {
+  const c = String(code || "").trim().toUpperCase();
+  const list = await companiesAll();
+  if (!c) { const f = list.find((x: any) => x.id === "c1"); return { co: "c1", name: f?.name || "Entreprise 1" }; }
+  if (!/^[A-Z0-9]{4,12}$/.test(c)) return null;
+  const f = list.find((x: any) => String(x.code || "").toUpperCase() === c);
+  return f ? { co: f.id, name: String(f.name) } : null;
+}
 /** Écrit la liste des pages cachées dans les réglages DE cette entreprise (ce que verront ses utilisateurs). */
 async function applyHiddenToCompany(co: string, hidden: string): Promise<void> {
   await ALS.run({ company: co }, async () => {
@@ -3778,6 +3789,7 @@ async function superRoute(action: string, req: any, res: any, me: any) {
   try {
     if (action === "super-companies" && req.method === "GET") {
       const [list, { data: urows }] = await Promise.all([companiesAll(), sbRaw.from(T.users).select("data, company_id")]);
+      for (const c of list) if (!c.code) { c.code = newCoCode(list); await sb.from(COMPANIES).upsert({ id: c.id, data: c, updated_at: new Date().toISOString() }); }
       const counts: Record<string, number> = {};
       for (const r of urows || []) { const u: any = r.data; if (!u || u.id === SUPER_ID) continue; const k = r.company_id || "c1"; counts[k] = (counts[k] || 0) + 1; }
       return res.json({ rows: list.map((c: any) => ({ ...c, users: counts[c.id] || 0 })) });
@@ -3795,7 +3807,8 @@ async function superRoute(action: string, req: any, res: any, me: any) {
       if (hidden === null) return res.status(400).json({ error: "Liste de pages refusée." });
       if (list.some((c: any) => c.id !== old?.id && String(c.name).toLowerCase() === name.toLowerCase())) return res.status(409).json({ error: "Ce nom existe déjà." });
       const now = new Date().toISOString();
-      const rec = old ? { ...old, name, status, hidden, updated_at: now } : { id: `c${Date.now()}`, name, status, hidden, created_at: now };
+      const code = old && old.code && b.regenCode !== true ? old.code : newCoCode(list);
+      const rec = old ? { ...old, name, status, hidden, code, updated_at: now } : { id: `c${Date.now()}`, name, status, hidden, code, created_at: now };
       const { error } = await sb.from(COMPANIES).upsert({ id: rec.id, data: rec, updated_at: now });
       if (error) return res.status(500).json({ error: "Enregistrement impossible." });
       coStatusCache.delete(rec.id);
@@ -4759,13 +4772,23 @@ async function resetDecision(req: any, res: any, me: any) {
 
 // ---------- inscription : ce qu'il faut savoir AVANT la connexion (lecture seule, rien de personnel) ----------
 // Le formulaire d'inscription s'affiche avant la connexion : il demande seulement le mode des horaires (Réglages) pour savoir s'il doit proposer Jour / Nuit.
-async function signupInfo(res: any) {
-  const st = await getSettings();
-  return res.json({ shift_mode: cleanShiftMode(st.shift_mode) });
+async function signupInfo(req: any, res: any) {
+  const target = await signupCompany(req.query?.code);
+  if (!target) return res.status(404).json({ error: "Code d'entreprise inconnu.", unknown: true });
+  return await ALS.run({ company: target.co }, async () => {
+    const st = await getSettings();
+    return res.json({ shift_mode: cleanShiftMode(st.shift_mode), company: target.name });
+  });
 }
 
 // ---------- inscription (validation par l'admin) ----------
 async function signup(req: any, res: any) {
+  const target = await signupCompany(req.body?.code);
+  if (!target) return res.status(404).json({ error: "Code d'entreprise inconnu. Demande-le à ton administrateur." });
+  if ((await companyStatus(target.co)) === "suspended") return res.status(403).json({ error: SUSPENDED_MSG });
+  return await ALS.run({ company: target.co }, () => signupIn(req, res, target.name)); // la demande est rangée chez l'entreprise visée
+}
+async function signupIn(req: any, res: any, companyName: string) {
   const b = req.body || {};
   const name = String(b.name || '').trim();
   const uname = String(b.username || '').trim().toLowerCase();
@@ -4803,7 +4826,7 @@ async function signup(req: any, res: any) {
     updated_at: new Date().toISOString(),
   });
   await later(pushAdmins('validations', notifyText('signup', { name }), `signup:${id}`.slice(0, 60), { go: 'validations', filter: 'signups', nav: `val-sig-${id}` }));
-  return res.json({ ok: true });
+  return res.json({ ok: true, company: companyName });
 }
 
 async function signupDecision(req: any, res: any, me: any) {
@@ -7083,7 +7106,7 @@ Deno.serve(async (request: Request) => {
     if (action === "forgot" && req.method === "POST") return await forgot(req, res);
     if (action === "access-request" && req.method === "POST") return await accessRequest(req, res);
     if (action === "signup" && req.method === "POST") return await signup(req, res);
-    if (action === "signup-info" && req.method === "GET") return await signupInfo(res);
+    if (action === "signup-info" && req.method === "GET") return await signupInfo(req, res);
     if (action === "report-error" && req.method === "POST" && req.headers.actionId) return await onceRoute(action, req, res, null);
     if (action === "report-error" && req.method === "POST") return await reportError(req, res);
     if (action === "push-due" && req.method === "POST") return await eachCompany(request, res, pushDue);

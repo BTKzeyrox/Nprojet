@@ -107,7 +107,7 @@ export const adminToolsMethods = defineMethods({
     if (!r.ok) return { ok: false, error: r.data?.error || 'Erreur.', rows: [] };
     return { ok: true, rows: cleanSuperCompanies(r.data?.rows) };
   },
-  async superCompanySave(b: { id?: string; name?: string; status?: 'active' | 'suspended'; hidden?: string }): Promise<{ ok: boolean; error?: string }> {
+  async superCompanySave(b: { id?: string; name?: string; status?: 'active' | 'suspended'; hidden?: string; regenCode?: boolean }): Promise<{ ok: boolean; error?: string }> {
     const r = await this.api('super-company-save', { method: 'POST', body: JSON.stringify(b) });
     return r.ok ? { ok: true } : { ok: false, error: r.data?.error || 'Enregistrement impossible.' };
   },

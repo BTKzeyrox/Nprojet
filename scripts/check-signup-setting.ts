@@ -21,7 +21,7 @@ t(/cleanShiftMode\(st\.shift_mode\)/.test(info) && /res\.json\(\{ shift_mode: [^
 t(!/\.(upsert|insert|update|delete)\(/.test(info) && !/users|credentials|password|signups|SIGNUPS|T\./.test(info.replace(/getSettings/, '')), 'signup-info : aucune écriture, aucune donnée de personne');
 const st = readStoreSource();
 const gi = st.slice(st.indexOf('  async getSignupInfo('), st.indexOf('\n  getSignupRequests('));
-t(/apiRaw\('signup-info'\)/.test(gi) && /catch \{ return \{ shift_mode: 'both' \}; \}/.test(gi) && /r\.ok \? cleanShiftMode\(r\.data\?\.shift_mode\) : 'both'/.test(gi), 'client : sans réponse ou en erreur, le mode reste « les deux » (Jour / Nuit toujours proposé comme avant)');
+t(/apiRaw\(c \? `signup-info\?code=\$\{c\}` : 'signup-info'\)/.test(gi) && /catch \{ return \{ shift_mode: 'both' \}; \}/.test(gi) && /shift_mode: r\.ok \? cleanShiftMode\(r\.data\?\.shift_mode\) : 'both'/.test(gi), 'client : sans réponse ou en erreur, le mode reste « les deux » (Jour / Nuit toujours proposé comme avant)');
 t(/showShift\(\{ shift_mode: sgMode \}\) && <div data-testid="signup-shift">/.test(login) && /shift: effShift\(sgShift, sgMode\)/.test(login) && /useState<ShiftMode \| null>\(null\)/.test(login), 'formulaire : Jour / Nuit seulement en mode « jour et nuit » (ou mode inconnu) ; la vacation envoyée suit le mode');
 import { showShift, effShift, cleanShiftMode } from '../src/utils/shiftMode';
 import { readStoreSource } from './lib/storeSource.mjs';
