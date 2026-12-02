@@ -308,9 +308,6 @@ export const TopBar: React.FC<TopBarProps> = ({ currentUser, onOpenMenu, onNavig
           )}
         </div>
 
-        {/* Nouvelle version du site prête : bouton à appuyer quand on veut (jamais de rechargement forcé en cours d'utilisation) */}
-        <UpdateChip />
-
         {/* Messages : l’accès Actualités est désormais regroupé avec l’icône du projet. */}
         <div className={`${topOnly ? 'contents' : 'hidden'} md:flex md:items-center md:gap-3 md:shrink-0`} data-header-shortcuts>
           {([['dashboard', 'Centre de contrôle', LayoutDashboard, 0, 'flex', true], ['chat', 'Messages', MessageSquare, chatUnread, 'flex', false]] as const).map(([view, label, Icon, n, visibility, isDashboard]) => (
@@ -330,6 +327,9 @@ export const TopBar: React.FC<TopBarProps> = ({ currentUser, onOpenMenu, onNavig
             </button>
           ))}
         </div>
+
+        {/* Nouvelle version du site prête : bouton à appuyer quand on veut (jamais de rechargement forcé). Placé avec les icônes de droite : la recherche, centrée sur grand écran, ne le recouvre plus. */}
+        <UpdateChip />
 
         <div className="hidden md:block shrink-0" data-header-help><PageHelp pageId={activeView || ""} role={currentUser?.role} /></div>
 
