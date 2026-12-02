@@ -1,5 +1,5 @@
 // Choix des pages affichées : présélections, recherche, groupes repliables, cartes avec interrupteur, « cachée pour qui ? », message « Annuler ».
-// Utilisé par : MenuPagesCard.tsx (Réglages) et views/super/ControlView.tsx (pages d'une entreprise). Ne sait pas où le texte est gardé : il le rend par onChange.
+// Utilisé par : views/super/ControlView.tsx (pages d'une entreprise) — seulement le maître de contrôle. Ne sait pas où le texte est gardé : il le rend par onChange.
 import React from 'react';
 import { LayoutList, Search, ChevronDown, LayoutDashboard, ClipboardCheck, History, Briefcase, FileText, Building2, Receipt, Truck, ShoppingCart, Package, Wallet, BarChart3, Compass, LineChart, Gauge, Users, Table2, MessageSquare, Calendar } from 'lucide-react';
 import { MENU_ROWS, ALWAYS_SHOWN } from '../utils/menuPages';

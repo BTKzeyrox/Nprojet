@@ -2596,6 +2596,8 @@ const cleanSettingsRecord = (rec, existing, me, now) => {
   const base = cleanCompany(existing && existing.company).value;
   const sent = rec.company === undefined ? existing && existing.company : rec.company; // ancien site qui n'envoie pas `company` : on garde l'existant
   const value = cleanCompany(sent, base).value;
+  // Les pages affichées (modules) : seul le maître de contrôle les change (page Contrôle). Un admin d'entreprise garde la valeur en place, même s'il envoie autre chose.
+  if (!isSuperUser(me)) value.modules = base.modules;
   const old = Array.isArray(existing && existing.company_log) ? existing.company_log : [];
   const fresh = companyDiff(base, value).map((d) => ({ at: now, by: String(me.id), by_name: String(me.name || me.username || "").slice(0, 80), path: d.path, before: d.before }));
   return { ...rec, company: value, company_log: [...old, ...fresh].slice(-COMPANY_LOG_MAX) };
