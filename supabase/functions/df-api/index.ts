@@ -3763,13 +3763,13 @@ async function signupCompany(code: unknown): Promise<{ co: string; name: string 
   return f ? { co: f.id, name: String(f.name) } : null;
 }
 /** Écrit la liste des pages cachées dans les réglages DE cette entreprise (ce que verront ses utilisateurs). */
-async function applyHiddenToCompany(co: string, hidden: string): Promise<void> {
+async function applyHiddenToCompany(co: string, hidden: string, extra: Record<string, unknown> = {}): Promise<void> {
   await ALS.run({ company: co }, async () => {
     const { data: row } = await sb.from(T.settings).select("data").eq("id", "general").maybeSingle();
     const rec: any = (row as any)?.data || {};
     const base = cleanCompany(rec.company).value;
     const value = cleanCompany({ ...(rec.company || {}), modules: { ...((rec.company && rec.company.modules) || {}), hidden } }, base).value;
-    await sb.from(T.settings).upsert({ id: "general", data: { ...rec, company: value }, updated_at: new Date().toISOString() });
+    await sb.from(T.settings).upsert({ id: "general", data: { ...rec, ...extra, company: value }, updated_at: new Date().toISOString() });
     stCache.delete(co);
   });
 }
@@ -3812,7 +3812,8 @@ async function superRoute(action: string, req: any, res: any, me: any) {
       const { error } = await sb.from(COMPANIES).upsert({ id: rec.id, data: rec, updated_at: now });
       if (error) return res.status(500).json({ error: "Enregistrement impossible." });
       coStatusCache.delete(rec.id);
-      if (!old || hidden !== old.hidden) { try { await applyHiddenToCompany(rec.id, hidden); } catch (e) { console.error("applyHidden", e); return res.status(500).json({ error: "Entreprise enregistrée, mais les pages cachées n'ont pas pu être appliquées. Réessaie." }); } }
+      // Une nouvelle entreprise démarre avec l'inscription FERMÉE : son admin crée lui-même ses comptes (il peut l'ouvrir dans Réglages).
+      if (!old || hidden !== old.hidden) { try { await applyHiddenToCompany(rec.id, hidden, old ? {} : { signup_open: false }); } catch (e) { console.error("applyHidden", e); return res.status(500).json({ error: "Entreprise enregistrée, mais les pages cachées n'ont pas pu être appliquées. Réessaie." }); } }
       await auditLog(me, old ? "super_company_save" : "super_company_create", { type: "company", id: rec.id, label: name }, old ? `État : ${status}` : "Entreprise créée");
       return res.json({ ok: true, company: rec });
     }
