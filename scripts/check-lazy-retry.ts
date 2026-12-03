@@ -16,6 +16,7 @@ let msg = ''; try { await loadWithRetry(async () => ({}) as any, 1); } catch (e)
 t('toujours vide : erreur reconnue comme erreur de fichier', isChunkError(msg));
 t('message Safari « _result.default » reconnu', isChunkError("undefined is not an object (evaluating 'e._result.default')"));
 t('une vraie erreur de code n\'est pas confondue', !isChunkError('x is not a function'));
+t('rechargement unique remis à zéro après 30 s de page stable', /UPDATE_RELOAD_RESET_MS = 30000/.test(src) && /setTimeout\(\(\) => \{ try \{ sessionStorage\.removeItem\('df_update_reload'\)/.test(src));
 const app = readFileSync('src/App.tsx', 'utf8');
 t('toutes les pages de App.tsx passent par lazyRetry', !/= lazy\(/.test(app) && (app.match(/= lazyRetry\(/g) || []).length >= 29);
 console.log(`${ok}/${ok + bad} contrôles OK`); process.exit(bad ? 1 : 0);
