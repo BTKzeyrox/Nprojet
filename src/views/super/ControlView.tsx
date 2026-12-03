@@ -31,6 +31,7 @@ const Companies: React.FC<{ lang: 'fr' | 'en' }> = ({ lang }) => {
   const [adm, setAdm] = useState<{ id: string; user: string; name: string } | null>(null);
   const [made, setMade] = useState<{ id: string; username: string; password: string } | null>(null);
   const [ask, setAsk] = useState('');
+  const [delName, setDelName] = useState('');
   const [visits, setVisits] = useState<{ at: string; company_name: string; mode: string; action: string; label: string }[]>([]);
   useEffect(() => { void db.superGhostLog().then(r => setVisits(r.rows)); }, []);
   const goGhost = async (c: SuperCompany) => { setBusy(true); const ok = await db.enterGhost(c.id, c.name); setBusy(false); setAsk(''); if (!ok) setErr(t('Entrée impossible.', 'Could not enter.')); };
@@ -44,6 +45,11 @@ const Companies: React.FC<{ lang: 'fr' | 'en' }> = ({ lang }) => {
     setBusy(true); const r = await db.superCompanySave(b); setBusy(false);
     if (!r.ok) { setErr(r.error || t('Enregistrement impossible.', 'Could not save.')); return false; }
     setErr(''); await load(); return true;
+  };
+  const del = async (c: SuperCompany) => {
+    setBusy(true); const r = await db.superCompanyDelete(c.id, delName); setBusy(false);
+    if (!r.ok) { setErr(r.error || t('Suppression impossible.', 'Could not delete.')); return; }
+    setErr(''); setDelName(''); await load(); void db.superGhostLog().then(x => setVisits(x.rows));
   };
   const makeAdmin = async () => {
     if (!adm) return;
@@ -110,6 +116,15 @@ const Companies: React.FC<{ lang: 'fr' | 'en' }> = ({ lang }) => {
             </div>
           ) : (
             <button type="button" onClick={() => setAsk(c.id)} data-ghost-enter={c.id} className="min-h-[44px] px-4 rounded-xl border border-sky-500/60 text-sky-200 text-sm font-bold cursor-pointer hover:bg-sky-500/10 flex items-center gap-2"><Eye className="w-4 h-4" />{t('Accéder (mode fantôme)', 'Access (ghost mode)')}</button>
+          )}
+          {c.id !== 'c1' && (
+            <details className="rounded-xl border border-rose-500/40 bg-rose-950/20 p-3" data-super-delete-box={c.id}><summary className="min-h-[44px] flex items-center cursor-pointer text-sm font-semibold text-rose-200">{t('Supprimer cette entreprise', 'Delete this company')}</summary>
+              <div className="pt-2 space-y-2">
+                <p className="text-xs text-rose-100">{t(`Efface DÉFINITIVEMENT « ${c.name} » : comptes, publications, messages, sessions, tout. Impossible à annuler. Pour confirmer, tape son nom exact :`, `Permanently erases "${c.name}": accounts, posts, messages, sessions, everything. Cannot be undone. To confirm, type its exact name:`)}</p>
+                <input value={delName} onChange={e => setDelName(e.target.value)} aria-label={t('Nom de l\'entreprise à supprimer', 'Company name to delete')} data-super-delete-name className="w-full min-h-[44px] px-3 rounded-xl bg-white/5 border border-rose-500/50 text-sm text-slate-100 focus:outline-none focus:border-rose-400" />
+                <button type="button" disabled={busy || delName.trim() !== c.name.trim()} onClick={() => void del(c)} data-super-delete={c.id} className="h-11 px-4 rounded-xl bg-rose-600 text-white text-sm font-bold cursor-pointer disabled:opacity-40">{t('Supprimer définitivement', 'Delete permanently')}</button>
+              </div>
+            </details>
           )}
           <details className="rounded-xl border border-slate-700 bg-white/5 p-3" data-super-maint-open={c.id}><summary className="min-h-[44px] flex items-center cursor-pointer text-sm font-semibold text-slate-200">{t('Secours et maintenance', 'Recovery and maintenance')}</summary><div className="pt-2"><MaintenancePanel companyId={c.id} lang={lang} /></div></details>
           {open === c.id && <PagesPicker csv={c.hidden} lang={lang} onChange={next => { void save({ id: c.id, hidden: next }); }} />}

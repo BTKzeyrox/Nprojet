@@ -19,4 +19,7 @@ t('accès réel : entreprise suspendue ne coupe pas la session du maître', /!is
 t('accès réel : en-tête du nom autorisé (CORS) et envoyé encodé', /x-df-ghost, x-df-ghost-name/.test(srv) && /'x-df-ghost-name': encodeURIComponent\(this\.ghostAs\)/.test(store));
 t('accès réel : ce qui part est envoyé puis la file vidée avant de quitter ou revenir en fantôme (rien ne repart vers l\'Entreprise 1)', (store.match(/await this\.flush\(\); void this\.offline\.onSessionExpired\(\);/g) || []).length >= 2);
 t('écran : bandeau rouge en accès réel, nom choisi, retour en fantôme', /data-ghost-real-go/.test(ban) && /data-ghost-back/.test(ban) && /data-ghost-name/.test(ban) && /bg-red-700/.test(ban));
+const mig = r('supabase/migrations/20261203_delete_company.sql');
+t('suppression d\'une entreprise : maître seulement, nom tapé exact, Entreprise 1 protégée, fonction SQL réservée au serveur', /action === "super-company-delete"/.test(srv) && /co\.id === "c1"\) return res\.status\(400\)/.test(srv) && /String\(b\.confirmName[^;]*!== String\(co\.name/.test(srv) && /p_company in \('c1', 'sys', ''\)/.test(mig) && /revoke all on function public\.df_delete_company\(text\) from public, anon, authenticated/.test(mig) && /grant execute on function public\.df_delete_company\(text\) to service_role/.test(mig));
+t('suppression : bouton grisé tant que le nom n\'est pas tapé, absent pour l\'Entreprise 1', /c\.id !== 'c1' && \(/.test(ctl) && /delName\.trim\(\) !== c\.name\.trim\(\)/.test(ctl));
 console.log(`${ok}/${ok + bad} contrôles OK`); process.exit(bad ? 1 : 0);

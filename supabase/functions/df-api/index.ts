@@ -3865,6 +3865,19 @@ async function superRoute(action: string, req: any, res: any, me: any) {
       return res.json({ ok: true, rows });
     }
     // ----- Secours et maintenance d'UNE entreprise (lecture, ou changement si `patch` est donné) -----
+    if (action === "super-company-delete" && req.method === "POST") {
+      const b = req.body || {};
+      const co = (await companiesAll()).find((c: any) => c.id === b.companyId);
+      if (!co) return res.status(404).json({ error: "Entreprise introuvable." });
+      if (co.id === "c1") return res.status(400).json({ error: "L'Entreprise 1 ne peut pas être supprimée." });
+      if (String(b.confirmName || "").trim() !== String(co.name || "").trim()) return res.status(400).json({ error: "Le nom tapé ne correspond pas. Rien n'a été supprimé." });
+      const { error } = await sbRaw.rpc("df_delete_company", { p_company: co.id });
+      if (error) { console.error("delete company error:", error.message); return res.status(500).json({ error: "Suppression impossible." }); }
+      coStatusCache.delete(co.id);
+      const at = new Date().toISOString(); const id = `g${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
+      await sbRaw.from(AUDIT).insert({ company_id: GHOST_LOG_CO, id, data: { id, at, by: me.id, company_id: co.id, company_name: co.name, mode: "real", action: "supprimée" }, updated_at: at });
+      return res.json({ ok: true });
+    }
     if (action === "super-ghost-enter" && req.method === "POST") {
       const b = req.body || {};
       const co = (await companiesAll()).find((c: any) => c.id === b.companyId);
