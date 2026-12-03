@@ -13,6 +13,7 @@ t('résolue à la main : reste résolue', shownStatus(row('2026-12-05T00:00:00Z'
 t('texte cherché aussi dans le détail technique', fixState({ message: 'Plantage', stack: "e._result.default", last_seen: '2026-11-01T00:00:00Z', status: 'open' }, [fix]).state === 'fixed');
 t('expression cassée : ignorée sans planter', fixState(row('2026-11-01T00:00:00Z'), [{ ...fix, match: '(' }]).state === 'none');
 t('liste réelle : chaque ligne a une date valide, un numéro de version et une expression valide', BUG_FIXES.every(f => Number.isFinite(Date.parse(f.fixedAt)) && /^[0-9a-f]{7}$/.test(f.version) && (() => { try { new RegExp(f.match); return true; } catch { return false; } })()));
+t('rapport « D.current.x » (visionneuse, 21/11 08:08 UTC) : corrigé automatiquement', fixState({ message: "TypeError: null is not an object (evaluating 'D.current.x')", last_seen: '2026-11-21T08:08:00Z', status: 'open' }, BUG_FIXES).state === 'fixed');
 const ui = readFileSync('src/views/admin/ErrorsLog.tsx', 'utf8');
 t('écran : tout est chargé, le tri Ouvertes/Résolues se fait avec la liste des correctifs', /fetchErrors\('all'\)/.test(ui) && /shownStatus\(r, BUG_FIXES\) === status/.test(ui) && /Revenue après correction/.test(ui) && /Corrigée automatiquement/.test(ui));
 console.log(`${ok}/${ok + bad} contrôles OK`); process.exit(bad ? 1 : 0);
