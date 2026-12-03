@@ -115,6 +115,11 @@ export const adminToolsMethods = defineMethods({
     const r = await this.api('super-company-maintenance', { method: 'POST', body: JSON.stringify(patch ? { companyId, patch } : { companyId }) });
     return r.ok ? { ok: true, settings: cleanMaintenance(r.data?.settings) } : { ok: false, error: r.data?.error || 'Erreur.' };
   },
+  async superGhostLog(): Promise<{ ok: boolean; rows: { at: string; company_name: string; mode: string }[] }> {
+    const r = await this.api('super-ghost-log', { method: 'POST', body: '{}' });
+    const rows = r.ok && Array.isArray(r.data?.rows) ? r.data.rows.map((x: any) => ({ at: String(x?.at || ''), company_name: String(x?.company_name || ''), mode: String(x?.mode || 'view') })) : [];
+    return { ok: r.ok, rows };
+  },
   async superAdmins(): Promise<{ ok: boolean; error?: string; rows: SuperAdmin[] }> {
     const r = await this.api('super-admins');
     return r.ok ? { ok: true, rows: cleanSuperAdmins(r.data?.rows) } : { ok: false, error: r.data?.error || 'Erreur.', rows: [] };

@@ -81,6 +81,10 @@ export class AppStore {
   since = '';
   /** Maître de contrôle seulement : entreprise regardée ('' = la sienne). Envoyée à chaque appel. */
   viewCompany = '';
+  /** Mode fantôme du maître : id de l'entreprise visitée ('' = non). On la VOIT comme son admin ; rien n'est envoyé (les essais restent sur l'écran). */
+  ghost = '';
+  ghostName = '';
+  private ghostBack: User | null = null;
   synced: Record<Col, Map<string, string>> = this.emptySynced();
   dirty = false;
   syncing = false;
@@ -198,6 +202,42 @@ export class AppStore {
     await this.pull(true);
   }
 
+  /** Maître : entrer dans une entreprise en mode fantôme (visite notée dans SON journal, invisible pour l'entreprise). */
+  async enterGhost(companyId: string, name: string): Promise<boolean> {
+    const me = this.currentUser;
+    if (!me?.super || this.ghost) return false;
+    const r = await this.api('super-ghost-enter', { method: 'POST', body: JSON.stringify({ companyId }) });
+    if (!r.ok) return false;
+    this.ghostBack = me;
+    this.ghost = companyId;
+    this.ghostName = name;
+    this.viewCompany = companyId;
+    this.stopPolling();
+    this.resetLocal();
+    this.currentUser = { ...me, super: false }; // l'écran de l'entreprise s'affiche comme pour un admin
+    this.emit();
+    await this.pull(true);
+    this.startPolling();
+    return true;
+  }
+  /** Quitter le mode fantôme : toutes les données de l'entreprise sont vidées, retour au Contrôle. */
+  async exitGhost(): Promise<void> {
+    const back = this.ghostBack;
+    if (!back) return;
+    this.ghost = ''; this.ghostName = ''; this.ghostBack = null; this.viewCompany = '';
+    this.stopPolling();
+    this.resetLocal();
+    this.currentUser = back;
+    this.emit();
+    await this.pull(true);
+    this.startPolling();
+  }
+  /** Faux serveur du mode fantôme : toute écriture « réussit » sans rien envoyer (les essais restent dans la page). */
+  private ghostApi(path: string, init?: RequestInit): { ok: boolean; status: number; data: any } {
+    if (path.split('?')[0] === 'upload') { let url = ''; try { url = String(JSON.parse(String(init?.body || '{}')).dataUrl || ''); } catch { /* ignore */ } return { ok: true, status: 200, data: { url } }; }
+    return { ok: true, status: 200, data: { ok: true, rejected: [], ghost: true } };
+  }
+
   resetLocal() {
     COLS.forEach(c => this.setArr(c, []));
     this.synced = this.emptySynced();
@@ -255,6 +295,8 @@ export class AppStore {
   }
 
   async apiRaw(path: string, init?: RequestInit): Promise<{ ok: boolean; status: number; data: any }> {
+    const route = path.split('?')[0];
+    if (this.ghost && init?.method && init.method !== 'GET' && !route.startsWith('super-') && route !== 'report-list') return this.ghostApi(path, init); // mode fantôme : rien ne part
     if (this.demo) {
       if (this.demoCut) return { ok: false, status: 0, data: { error: 'Réseau indisponible.' } }; // coupure simulée : tout appel direct échoue, comme sans réseau
       return this.demoApi(path, init); // mode démo : un « faux serveur » local, rien ne part sur internet
@@ -266,6 +308,7 @@ export class AppStore {
           'Content-Type': 'application/json',
           ...(this.token ? { Authorization: `Bearer ${this.token}` } : {}),
           ...(this.viewCompany ? { 'x-df-company': this.viewCompany } : {}),
+          ...(this.ghost ? { 'x-df-ghost': 'view' } : {}),
           ...((init?.headers as Record<string, string> | undefined) || {}), // numéro d'action et heure du téléphone (feuille envoyée après une coupure, M27.9)
         },
       });
@@ -296,6 +339,7 @@ export class AppStore {
     try { localStorage.removeItem(TOKEN_KEY); } catch { /* ignore */ }
     this.stopPolling();
     this.viewCompany = '';
+    this.ghost = ''; this.ghostName = ''; this.ghostBack = null;
     this.resetLocal();
     this.emit();
   }
@@ -490,7 +534,8 @@ export class AppStore {
     // Une liste de missions VIDE reste vide : le site ne recrée plus tout seul les 10 missions d'exemple quand l'admin se connecte
     // (ça annulait le nettoyage de la vraie base, M18.2, à chaque connexion). C'est l'admin qui crée ses missions (ou la simulation, M18.5).
 
-    const me = r.data.me ? this.users.find(u => u.id === r.data.me.id) || r.data.me : null;
+    const me0 = r.data.me ? this.users.find(u => u.id === r.data.me.id) || r.data.me : null;
+    const me = me0 && this.ghost ? { ...me0, super: false } : me0; // mode fantôme : on reste vu comme admin de l'entreprise
     if (me) {
       const prev = JSON.stringify(this.currentUser);
       this.currentUser = me;
@@ -714,6 +759,7 @@ export class AppStore {
     try { localStorage.removeItem(TOKEN_KEY); } catch { /* ignore */ }
     this.stopPolling();
     this.viewCompany = '';
+    this.ghost = ''; this.ghostName = ''; this.ghostBack = null;
     this.resetLocal();
     this.emit();
   }

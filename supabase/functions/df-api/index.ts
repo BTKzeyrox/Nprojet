@@ -2736,7 +2736,7 @@ async function hasOpenMission(userId: string): Promise<boolean> {
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, content-type, x-client-info, apikey, x-df-action-id, x-df-device-time, x-df-company",
+  "Access-Control-Allow-Headers": "authorization, content-type, x-client-info, apikey, x-df-action-id, x-df-device-time, x-df-company, x-df-ghost",
   "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
 };
 
@@ -3740,6 +3740,8 @@ const SUPER_ID = "u-superadmin";
 const isSuperUser = (u: any): boolean => !!u && u.super === true && u.id === SUPER_ID;
 const COMPANIES = "df_companies";
 const SUPER_ONLY_ROUTES = new Set(["errors", "error-update", "audit-list"]);
+const GHOST_READ_POST = new Set(["report-list"]); // lectures faites en POST, permises en mode fantôme
+const GHOST_LOG_CO = "sys"; // « entreprise » réservée au journal des visites du maître : aucun admin ne la voit
 const SUPER_VIEW_ROUTES = new Set(["state", "errors", "error-update", "audit-list", "backups"]);
 const cleanCoName = (v: unknown): string => String(v ?? "").replace(/[\u0000-\u001f\u007f<>]/g, " ").replace(/\s{2,}/g, " ").trim();
 /** Pages cachées (mêmes règles que modules.hidden : « clients,pos@employee+accountant »). Texte refusé = null. */
@@ -3860,6 +3862,19 @@ async function superRoute(action: string, req: any, res: any, me: any) {
       return res.json({ ok: true, rows });
     }
     // ----- Secours et maintenance d'UNE entreprise (lecture, ou changement si `patch` est donné) -----
+    if (action === "super-ghost-enter" && req.method === "POST") {
+      const b = req.body || {};
+      const co = (await companiesAll()).find((c: any) => c.id === b.companyId);
+      if (!co) return res.status(404).json({ error: "Entreprise introuvable." });
+      const at = new Date().toISOString();
+      const id = `g${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
+      await sbRaw.from(AUDIT).insert({ company_id: GHOST_LOG_CO, id, data: { id, at, by: me.id, company_id: co.id, company_name: co.name, mode: "view" }, updated_at: at });
+      return res.json({ ok: true, name: co.name });
+    }
+    if (action === "super-ghost-log" && req.method === "POST") {
+      const { data } = await sbRaw.from(AUDIT).select("data").eq("company_id", GHOST_LOG_CO).order("id", { ascending: false }).limit(30);
+      return res.json({ ok: true, rows: (data || []).map((r: any) => r.data).filter(Boolean) });
+    }
     if (action === "super-company-maintenance" && req.method === "POST") {
       const b = req.body || {};
       const co = String(b.companyId || "");
@@ -7167,6 +7182,7 @@ Deno.serve(async (request: Request) => {
       ip: (request.headers.get("x-forwarded-for") || "").split(",")[0].trim(),
       actionId: request.headers.get("x-df-action-id") || "", // numéro d'action (appels envoyés après une coupure)
       company: request.headers.get("x-df-company") || "", // maître de contrôle seulement : entreprise regardée (lecture)
+      ghost: request.headers.get("x-df-ghost") || "", // maître de contrôle seulement : « view » = mode fantôme (lecture de toute l'entreprise)
       deviceTime: request.headers.get("x-df-device-time") || "", // heure du téléphone quand l'action a été faite
     },
   };
@@ -7187,7 +7203,13 @@ Deno.serve(async (request: Request) => {
     let co = String(me.company_id || "c1");
     const want = String(req.headers.company || "");
     // Le maître de contrôle peut REGARDER une autre entreprise, seulement sur ces routes (jamais écrire ailleurs que le suivi des bugs).
-    if (want && want !== co && isSuperUser(me) && SUPER_VIEW_ROUTES.has(action) && /^c[0-9a-z]{0,30}$/.test(want) && (await companiesAll()).some((c: any) => c.id === want)) co = want;
+    const validWant = !!want && want !== co && isSuperUser(me) && /^c[0-9a-z]{0,30}$/.test(want) && (await companiesAll()).some((c: any) => c.id === want);
+    if (validWant && SUPER_VIEW_ROUTES.has(action)) co = want;
+    // Mode fantôme (maître seulement) : il VOIT l'entreprise (lectures), jamais d'écriture ; les essais restent sur son écran.
+    else if (validWant && req.headers.ghost === "view" && !action.startsWith("super-")) {
+      if (req.method !== "GET" && !GHOST_READ_POST.has(action)) return res.status(403).json({ error: "Mode fantôme : lecture seule." });
+      co = want;
+    }
     return await ALS.run({ company: co }, () => routesFor(action, req, res, me, request));
   } catch (e) {
     console.error("API error:", e);

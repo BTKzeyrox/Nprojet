@@ -3,7 +3,7 @@
 // Bugs / Santé / Activité reprennent les pages existantes (journal des erreurs, santé du site, journal d'audit) ; la liste « Entreprise regardée » choisit laquelle (lecture, via l'en-tête x-df-company).
 import { lazyRetry } from '../../utils/lazyRetry';
 import React, {Suspense, useCallback, useEffect, useState} from 'react';
-import { ShieldCheck, Building2, Bug, Activity, ScrollText, LogOut, Plus, ChevronDown, RefreshCw, UserPlus, Copy, Users, Database } from 'lucide-react';
+import { ShieldCheck, Building2, Bug, Activity, ScrollText, LogOut, Plus, ChevronDown, RefreshCw, UserPlus, Copy, Users, Database, Eye } from 'lucide-react';
 import { db } from '../../db/store';
 import { useApp } from '../../context/AppContext';
 import { PagesPicker } from '../../components/PagesPicker';
@@ -30,6 +30,10 @@ const Companies: React.FC<{ lang: 'fr' | 'en' }> = ({ lang }) => {
   const [busy, setBusy] = useState(false);
   const [adm, setAdm] = useState<{ id: string; user: string; name: string } | null>(null);
   const [made, setMade] = useState<{ id: string; username: string; password: string } | null>(null);
+  const [ask, setAsk] = useState('');
+  const [visits, setVisits] = useState<{ at: string; company_name: string }[]>([]);
+  useEffect(() => { void db.superGhostLog().then(r => setVisits(r.rows)); }, []);
+  const goGhost = async (c: SuperCompany) => { setBusy(true); const ok = await db.enterGhost(c.id, c.name); setBusy(false); setAsk(''); if (!ok) setErr(t('Entrée impossible.', 'Could not enter.')); };
   const load = useCallback(async () => {
     const r = await db.superCompanies();
     if (r.ok) { setRows(r.rows); setErr(''); } else { setRows([]); setErr(r.error || t('Erreur.', 'Error.')); }
@@ -60,6 +64,11 @@ const Companies: React.FC<{ lang: 'fr' | 'en' }> = ({ lang }) => {
         <p className="text-[11px] text-slate-400">{t('Après la création, ajoute son responsable (bouton « Créer l\'admin »). Chaque entreprise ne voit que ses propres données.', 'After creating it, add its manager ("Create admin" button). Each company only sees its own data.')}</p>
       </section>
       {err && <p className="text-sm text-rose-300" role="alert">{err}</p>}
+      {visits.length > 0 && (
+        <details className={`${box} p-3`} data-ghost-log><summary className="min-h-[44px] flex items-center cursor-pointer text-sm font-semibold text-slate-200">{t('Mes visites en mode fantôme (visibles par moi seul)', 'My ghost visits (only I can see them)')}</summary>
+          <ul className="pt-1 space-y-1 text-xs text-slate-300">{visits.map((v, i) => <li key={i}>{new Date(v.at).toLocaleString(lang === 'en' ? 'en-GB' : 'fr-FR', { timeZone: 'Indian/Antananarivo', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })} — {v.company_name}</li>)}</ul>
+        </details>
+      )}
       {rows === null && <p className="text-sm text-slate-400">{t('Chargement…', 'Loading…')}</p>}
       {rows?.map(c => (
         <section key={c.id} data-super-company={c.id} data-status={c.status} className={`${box} p-4 space-y-3 ${c.status === 'suspended' ? 'opacity-80 border-amber-500/40' : ''}`}>
@@ -90,6 +99,17 @@ const Companies: React.FC<{ lang: 'fr' | 'en' }> = ({ lang }) => {
               <div className="font-mono text-sm text-white break-all">{made.username} / <span data-super-admin-pw>{made.password}</span></div>
               <button type="button" onClick={() => { try { void navigator.clipboard.writeText(`${made.username} / ${made.password}`); } catch { /* ignore */ } }} className="h-9 px-3 rounded-lg border border-emerald-500/50 text-emerald-100 text-xs font-semibold inline-flex items-center gap-2 cursor-pointer"><Copy className="w-3.5 h-3.5" />{t('Copier', 'Copy')}</button>
             </div>
+          )}
+          {ask === c.id ? (
+            <div className="rounded-xl border border-sky-500/50 bg-sky-950/40 p-3 space-y-2" data-ghost-confirm={c.id}>
+              <p className="text-sm text-sky-100 font-semibold">{t(`Entrer dans « ${c.name} » en mode fantôme ? Personne ne le saura. Tu vois tout, tes essais restent sur ton écran et rien n'est envoyé.`, `Enter "${c.name}" in ghost mode? Nobody will know. You see everything, your tries stay on your screen and nothing is sent.`)}</p>
+              <div className="flex gap-2">
+                <button type="button" disabled={busy} onClick={() => void goGhost(c)} data-ghost-go={c.id} className="h-11 px-4 rounded-xl bg-sky-600 text-white text-sm font-bold cursor-pointer disabled:opacity-50">{t('Oui, entrer', 'Yes, enter')}</button>
+                <button type="button" onClick={() => setAsk('')} className="h-11 px-4 rounded-xl border border-slate-600 text-slate-200 text-sm font-semibold cursor-pointer">{t('Annuler', 'Cancel')}</button>
+              </div>
+            </div>
+          ) : (
+            <button type="button" onClick={() => setAsk(c.id)} data-ghost-enter={c.id} className="min-h-[44px] px-4 rounded-xl border border-sky-500/60 text-sky-200 text-sm font-bold cursor-pointer hover:bg-sky-500/10 flex items-center gap-2"><Eye className="w-4 h-4" />{t('Accéder (mode fantôme)', 'Access (ghost mode)')}</button>
           )}
           <details className="rounded-xl border border-slate-700 bg-white/5 p-3" data-super-maint-open={c.id}><summary className="min-h-[44px] flex items-center cursor-pointer text-sm font-semibold text-slate-200">{t('Secours et maintenance', 'Recovery and maintenance')}</summary><div className="pt-2"><MaintenancePanel companyId={c.id} lang={lang} /></div></details>
           {open === c.id && <PagesPicker csv={c.hidden} lang={lang} onChange={next => { void save({ id: c.id, hidden: next }); }} />}
