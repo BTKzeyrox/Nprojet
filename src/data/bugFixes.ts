@@ -6,7 +6,7 @@
 export interface BugFix { match: string; fixedAt: string; version: string; note: string }
 
 export const BUG_FIXES: BugFix[] = [
-  { match: "Échec de chargement d'une page après mise à jour", fixedAt: '2026-12-03T03:55:00Z', version: 'VERSION', note: 'Rechargement automatique remis à zéro après 30 s : chaque mise à jour peut recharger une fois.' },
+  { match: "Échec de chargement d'une page après mise à jour", fixedAt: '2026-12-03T04:00:00Z', version: '2dda060', note: 'Rechargement automatique remis à zéro après 30 s : chaque mise à jour peut recharger une fois.' },
   { match: "null is not an object \\(evaluating '\\w+\\.current\\.x'\\)", fixedAt: '2026-11-21T08:20:00Z', version: '9b3b4f5', note: 'Visionneuse d\'images : position de départ du geste lue après la fin du geste (plantage sur iPhone).' },
   { match: "_result\\.default|reading 'default'", fixedAt: '2026-12-03T03:40:00Z', version: '1664c41', note: 'Page chargée à la demande reçue vide (iPhone) : nouvelle tentative, puis rechargement unique.' },
 ];
