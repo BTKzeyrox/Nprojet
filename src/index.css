@@ -278,14 +278,14 @@ html.theme-light .df-bg-login {
   overflow: visible !important;
   text-overflow: clip !important;
   white-space: normal !important;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
   min-width: 0;
 }
 .line-clamp-1, .line-clamp-2, .line-clamp-3 { -webkit-line-clamp: unset !important; overflow: visible !important; }
 aside .whitespace-nowrap,
 form .whitespace-nowrap,
 .fixed .whitespace-nowrap { white-space: normal !important; }
-label, button, h1, h2, h3, h4, p, span { overflow-wrap: anywhere; }
+label, button, h1, h2, h3, h4, p, span { overflow-wrap: break-word; }
 select { text-overflow: clip; }
 
 /* Fenêtres (formulaires) : voile léger et flou fort, la page derrière reste visible mais floutée */
@@ -628,7 +628,7 @@ html.theme-light [class~="bg-gradient-to-tl"] .text-white { color:#fff }
 .pc-grid:not([data-d="xl"]) .pc-tag { display: none; }
 .pc-grid:not([data-d="xl"]) .pc { padding: .75rem; }
 .pc-grid:not([data-d="xl"]) .pc-name, .pc-grid:not([data-d="xl"]) .pc-name h3 { min-width: 0; max-width: 100%; }
-.pc-grid:not([data-d="xl"]) .pc-name h3 { font-size: .8rem; word-break: normal; overflow-wrap: anywhere; }
+.pc-grid:not([data-d="xl"]) .pc-name h3 { font-size: .8rem; word-break: normal; overflow-wrap: break-word; }
 .pc-grid[data-d="m"] .pc-badge { font-size: 1.5rem; }
 .pc-grid[data-d="s"] .pc-badge, .pc-grid[data-d="xs"] .pc-badge { font-size: 1.15rem; padding: .1rem .35rem; }
 .pc-grid[data-d="s"] .pc-name h3, .pc-grid[data-d="xs"] .pc-name h3 { font-size: .68rem; }

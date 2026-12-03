@@ -446,15 +446,6 @@ Chaque fiche ci-dessous est la même que celle que l'assistant du site utilise (
   - Comparaison statistique : Chiffre actuel comparé à la médiane des périodes d'avant, avec au moins 3 périodes ; les deux chiffres sont toujours montrés.
 - **Dans le code** : `src/views/admin/HealthPage.tsx`
 
-### Journal des erreurs  `errors`
-- **Qui** : responsable
-- **À quoi ça sert** : Les plantages et erreurs du site, regroupés, avec les signalements des employés.
-- **Comment l'utiliser** : 1. Ouvrir une erreur pour voir le détail. 2. Copier le rapport pour le développeur. 3. La marquer « résolue ».
-- **Règles** :
-  - Les erreurs identiques sont regroupées avec un compteur.
-  - Une erreur résolue qui revient est rouverte.
-- **Dans le code** : `src/views/admin/ErrorsLog.tsx`
-
 ### Réglages  `settings`
 - **Qui** : responsable et opérateur
 - **À quoi ça sert** : Les réglages du site : horaires, prix, objectifs, Conditions de l'entreprise, sauvegardes.
@@ -655,6 +646,7 @@ Versions du serveur en ligne : voir `AI_STUDIO.md` (chaque déploiement note la 
 | `bankRecon.ts` | Rapprochement bancaire et Mobile Money (module 14, M14.7) : règles pures, sans écran, sans serveur, sans table. Contrôlé par `npm run check:bank-recon`. |
 | `bottomNavItems.ts` | Les pages de la barre du bas (téléphone) selon le rôle. Utilisé par : components/BottomNav.tsx. Contrôlé par scripts/check-bottom-nav.ts. |
 | `budgetPlan.ts` | Budget prévu contre réel (module 15, M15.4). Règles pures : sans écran, sans serveur. Contrôlé par `npm run check:budget-plan`. |
+| `bugFixes.ts` | Bugs corrigés automatiquement : compare une erreur du journal à la liste src/data/bugFixes.ts. |
 | `calendarGlobal.ts` | Calendrier GLOBAL (tous les employés) : mois, résumé et vue du jour. Règles pures, sans écran, sans réseau ; contrôlé par `npm run check:calendar-global`. |
 | `cashVoid.ts` | Paiements annulés (Module 23, M23.3a) : règle UNIQUE pour savoir quelles lignes de caisse comptent vraiment. |
 | `chartData.ts` | Données des graphiques : parties réelles, prévision en pointillé, rythme d'un objectif (purs, sans écran). |
@@ -720,6 +712,7 @@ Versions du serveur en ligne : voir `AI_STUDIO.md` (chaque déploiement note la 
 | `invoiceStats.ts` | Chiffres de facturation pour Finances, Statistiques et le rapport du mois (module 2, M2.8). Pur : sans écran, sans serveur. Contrôlé par `npm run check:invoice-stats`. |
 | `invoices.ts` | Facturation : règles pures (sans écran, sans serveur). Utilisées par l'écran « Facturation » et par `npm run check:invoices`. |
 | `keyboard.ts` | Clavier virtuel ouvert ? (iPhone : la vue visible rétrécit et la page est poussée vers le haut) |
+| `lazyRetry.ts` | Pages chargées à la demande : si le fichier de la page arrive vide ou échoue (réseau lent, iPhone, site mis à jour), |
 | `leaves.ts` | Congés et absences (module 5, M5.2) : règles pures, sans écran ni serveur. |
 | `listNav.ts` | Navigation au clavier dans une liste de suggestions (recherche de l'en-tête). |
 | `loginGuard.ts` | Blocage après trop d'essais de connexion (module 16, M16.3) : règles pures, sans écran, sans serveur, sans réseau. |
@@ -1013,6 +1006,7 @@ Versions du serveur en ligne : voir `AI_STUDIO.md` (chaque déploiement note la 
 | `FileViewerModal.tsx` | Visionneuse plein écran de fiches (PDF, texte) avec Retour, Télécharger, Ouvrir à part et Supprimer. |
 | `FilterBar.tsx` | Barre de filtres commune (M22.7) : une rangée de boutons, même style et même place sur toutes les pages, un chiffre sur chacun ; à 0 le filtre reste visible mais grisé. |
 | `FontSizePicker.tsx` | Choix de la taille du texte de l'application, en quatre boutons. |
+| `GhostBanner.tsx` | Bandeau du mode fantôme / accès réel (maître de contrôle) : dit dans quelle entreprise il est, permet de changer de mode et de quitter. |
 | `GoalsPanel.tsx` | Cartes du responsable : objectifs du mois en jauges (GoalsBars), prévision de fin de mois (ForecastCard) et liste des alertes (AlertsList). |
 | `HeaderPath.tsx` | Chemin cliquable à gauche de l'en-tête (grand écran seulement, BTK 2026-11-29) : icône menu + « Gestion Pro › Entrée › Onglet ». |
 | `HealthSummary.tsx` | Résumé de la Santé du site, posé en haut du Tableau de bord (le détail reste dans l'onglet « Santé du site » du même groupe). |
@@ -1022,7 +1016,7 @@ Versions du serveur en ligne : voir `AI_STUDIO.md` (chaque déploiement note la 
 | `LiveStatus.tsx` | Pastille ronde de statut en direct posée sur une photo (LiveDot) et ligne de statut avec texte (LiveLine). |
 | `LoadingBar.tsx` | Fine barre verte sous l'en-tête, visible tant qu'une action est en cours d'envoi au serveur. |
 | `LogoutTransition.tsx` | Écran sombre de transition « déconnexion en cours » avec animation, affiché pendant la déconnexion. |
-| `MenuModeCard.tsx` | Réglages > Général > « Forme du menu » (cet appareil). Les pages affichées se règlent seulement dans Contrôle (maître de contrôle) via `PagesPicker.tsx`. |
+| `MenuModeCard.tsx` | Réglages > Général > « Forme du menu » : menu simplifié ou ancien menu, pour CET appareil. |
 | `MenuTabs.tsx` | Rangée d'onglets du menu simplifié (M22.6) : en haut de chaque entrée qui a plusieurs pages. Toujours au même endroit ; sur téléphone elle défile de côté. |
 | `MessageToItem.tsx` | Messagerie S3 (2026-11-09) : transformer un message en rappel, tâche ou événement (menu du message). Créé pour soi seul (shared=false), comme l'assistant. |
 | `MessageTools.tsx` | Messagerie S4 (2026-11-09) : « Programmer un message » et « Modèles » (fenêtres du menu « + » du chat). Règles : utils/chatTemplates.ts. Utilisé par : ChatView.tsx. |
@@ -1170,6 +1164,7 @@ Un fichier nouveau ou changé de rôle met son en-tête à jour dans le même co
 | `npm run check:page-swipe` | Glissement « Retour » (comme iOS) : droite = onglet d'avant, sinon page d'avant, sinon rien ; gauche ne fait rien. Lancer : npm run check:page-swipe |
 | `npm run check:form-wide` | Formulaires en fenêtre : sur grand écran, sections / colonnes (pas une longue colonne étroite comme sur mobile). Lancer : npm run check:form-wide |
 | `npm run check:notif-page` | Page Notifications : pas de défilement de côté, groupes par jour ; sons au choix. Lancer : npm run check:notif-page |
+| `npm run check:responsive-wrap` | (voir `scripts/check-responsive-wrap.ts`) |
 | `npm run check:tenant` | Séparation par entreprise : garde-fous lus dans le code du serveur et la migration (sans réseau). Lancer : npm run check:tenant |
 | `npm run check:super` | Contrôle du maître de contrôle : règles pures + garde-fous du serveur et de l'écran (sans réseau). Lancer : npm run check:super |
 | `npm run check:keyboard` | (voir `scripts/check-keyboard.ts`) |
@@ -1355,9 +1350,9 @@ Un fichier nouveau ou changé de rôle met son en-tête à jour dans le même co
 | `npm run check:client-price` | Contrôle du prix client (sans écran, sans serveur). |
 | `npm run check:deadlines` | Contrôle de la date limite et de la priorité (M6.1). Lancer : npm run check:deadlines |
 | `npm run check:team-lead` | Contrôle du Chef d'équipe (M7.1 d) : équipe, droit de décision, décision sur une session (site = serveur), protections du serveur. Lancer : npm run check:team-lead |
-| `npm run check:ghost` | Contrôle du mode fantôme du maître (bouton « Accéder » dans Contrôle) : lecture de toute une entreprise (`x-df-ghost`), écritures refusées par le serveur et jamais envoyées par l'écran (faux serveur local `ghostApi`), visite notée seulement dans son journal (`GHOST_LOG_CO`). Accès réel (bouton « Accès réel » du bandeau, bandeau rouge) : le maître agit comme admin de l'entreprise sous le nom choisi (identité virtuelle `u-ghost`, jamais dans la liste des comptes), sans notification (`ghostQuiet`) ni trace chez elle (journal du maître, `GHOST_LOG_CO`). Bandeau : `src/components/GhostBanner.tsx`. Suppression d'une entreprise (Contrôle > Supprimer cette entreprise : nom à retaper ; jamais l'Entreprise 1) : route `super-company-delete` + fonction SQL `df_delete_company` (supabase/migrations/20261203_delete_company.sql). Lancer : npm run check:ghost |
-| `npm run check:bug-fixes` | Contrôle des bugs corrigés automatiquement : `src/data/bugFixes.ts` (liste à compléter À CHAQUE correction d'un bug du Journal : texte à reconnaître, heure de mise en ligne, version) + `src/utils/bugFixes.ts`. Une erreur vue avant le correctif passe seule en « Corrigée automatiquement » ; revue après, elle reste ouverte avec « Revenue après correction ». Lancer : npm run check:bug-fixes |
-| `npm run check:lazy-retry` | Contrôle du chargement des pages (`src/utils/lazyRetry.ts`) : page reçue vide ou en échec = 1 nouvelle tentative, puis erreur de fichier reconnue (rechargement unique). Lancer : npm run check:lazy-retry |
+| `npm run check:lazy-retry` | Contrôle : page chargée à la demande qui arrive vide (iPhone) -> une nouvelle tentative, puis erreur de fichier reconnue (rechargement unique). |
+| `npm run check:bug-fixes` | Contrôle : un bug du journal passe tout seul en « corrigé » quand son correctif est en ligne ; s'il revient après, il reste ouvert. |
+| `npm run check:ghost` | Contrôle du mode fantôme du maître de contrôle (lecture de toute une entreprise, essais sans rien envoyer, visite notée seulement chez lui). |
 | `npm run check:audit` | Contrôle du journal d'audit (M7.2) : règles du site, copie serveur identique, protections du serveur, migration. Lancer : npm run check:audit |
 | `npm run check:login-guard` | Contrôle M16.3 : blocage après trop d'essais. Règles, copie serveur identique, série d'essais simulée, panne = on laisse passer. |
 | `npm run check:totp` | Contrôle M16.4 (partie règles) : TOTP contre les vecteurs officiels RFC 6238, secours, copie serveur. Le branchement serveur est contrôlé plus bas (ajouté avec le bloc). |
@@ -1476,6 +1471,7 @@ Un fichier nouveau ou changé de rôle met son en-tête à jour dans le même co
 | Numéros de facture en double | Attribués par des fonctions SQL du serveur, jamais par le navigateur ; une facture émise ne se supprime pas (avoir). |
 | Écrire sur GitHub | Avec `git` et le token de BTK passé à la commande seulement (jamais dans un fichier ni dans l'adresse du dépôt) ; le connecteur GitHub ne sert qu'à lire. |
 | Le plan Vercel gratuit interdit l'usage commercial | Voir §9 : à régler avant de vendre. |
+| Tablette 8 pouces et grand écran en portrait | Ces écrans (≈800 à 1080 px de large) ont des colonnes étroites : les mots ne doivent plus être coupés lettre par lettre. Le CSS global « Mots jamais coupés » (`src/index.css`) utilise `overflow-wrap: break-word` (jamais `anywhere`). `.truncate` est forcé à passer à la ligne : pour garantir une largeur minimale à un nom, écrire `min-w-[7rem]!` (le `!` bat `.truncate`). Tendance des cartes chiffres, légende du camembert, en-tête du calendrier et classements passent à la ligne. Vérif : `npm run check:responsive-wrap`. Non testé sur de vrais appareils. |
 
 ---
 

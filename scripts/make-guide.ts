@@ -40,7 +40,6 @@ export const PAGE_FILES: Record<string, string[]> = {
   hr: ['src/views/hr/HrPage.tsx', 'src/views/hr/DossiersSection.tsx', 'src/views/hr/LeavesSection.tsx', 'src/views/hr/ReviewsSection.tsx'],
   advances: ['src/components/PayrollAdmin.tsx', 'src/components/MyPayroll.tsx', 'src/views/admin/EmployeesManagement.tsx'],
   health: ['src/views/admin/HealthPage.tsx'],
-  errors: ['src/views/admin/ErrorsLog.tsx'],
   settings: ['src/views/admin/SettingsView.tsx', 'src/components/CompanyConditions.tsx'],
 };
 
