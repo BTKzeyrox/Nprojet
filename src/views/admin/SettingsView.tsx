@@ -3,15 +3,12 @@
 // Pour modifier : la fonction save vérifie les valeurs puis appelle db.updateSettings. Les blocs qui s'enregistrent tout de suite (Conditions, plan mensuel, objectifs, rapport automatique, modèles de mission...) sont retirés de l'envoi pour qu'une vieille copie ne les écrase pas.
 import React, { useEffect, useRef, useState } from 'react';
 import { ThemeLangControls } from '../../components/ThemeLangControls';
-import { Settings, Plus, X, Save, CalendarDays, Clock, Layers, LifeBuoy, Palette, SlidersHorizontal, Tag, Target, Users, Volume2, Wallet } from 'lucide-react';
+import { Settings, Plus, X, Save, CalendarDays, Clock, Layers, Palette, SlidersHorizontal, Tag, Target, Users, Volume2, Wallet } from 'lucide-react';
 import { db } from '../../db/store';
 import { cleanWorkDays, DAY_ORDER, DAY_NAMES_FR } from '../../utils/workDays';
 import { cleanShiftMode, SHIFT_MODES, MODE_LABELS } from '../../utils/shiftMode';
 import { AppSettings } from '../../types';
 import { ScoreInput } from '../../components/ScoreInput';
-import { RestoreSection } from '../../components/RestoreSection';
-import { BackupsSection } from '../../components/BackupsSection';
-import { AuditSection } from '../../components/AuditSection';
 import { askConfirm } from '../../components/ConfirmModal';
 import { useApp } from '../../context/AppContext';
 import { FontSizePicker } from '../../components/FontSizePicker';
@@ -28,15 +25,14 @@ import { TwoStepCard } from '../../components/TwoStepCard';
 import { NewsPublishSettings } from '../../components/NewsPublishSettings';
 import { SignupSettings } from '../../components/SignupSettings';
 import { AiSettingsSection } from '../../components/AiSettingsSection';
-import { WatchSettingsSection } from '../../components/WatchSettingsSection';
 import { cleanLevels } from '../../utils/monthLevel';
 import { fb } from '../../utils/actionFeedback';
 
 const inputCls = 'w-full bg-[#141e2a] border border-slate-600 p-2.5 text-white font-mono text-sm focus:border-emerald-500 focus:outline-none';
 const labelCls = 'block text-slate-300 uppercase text-xs font-mono mb-1';
 
-type SettingsTab = 'general' | 'team' | 'missions' | 'company' | 'performance' | 'data';
-const SETTINGS_TABS: readonly (readonly [SettingsTab, string])[] = [['general', 'Général'], ['team', 'Équipe'], ['missions', 'Missions'], ['company', 'Conditions'], ['performance', 'Performance'], ['data', 'Données']];
+type SettingsTab = 'general' | 'team' | 'missions' | 'company' | 'performance';
+const SETTINGS_TABS: readonly (readonly [SettingsTab, string])[] = [['general', 'Général'], ['team', 'Équipe'], ['missions', 'Missions'], ['company', 'Conditions'], ['performance', 'Performance']];
 export const SettingsView: React.FC<{ personalOnly?: boolean }> = ({ personalOnly = false }) => {
   const { theme, lang } = useApp();
   const [sound, setSound] = useSoundPrefs();
@@ -230,7 +226,6 @@ export const SettingsView: React.FC<{ personalOnly?: boolean }> = ({ personalOnl
       {tab === 'general' && <TwoStepCard />}
       {tab === 'general' && <TourReplayCard />}
       {tab === 'general' && <SignupSettings />}
-      {tab === 'general' && <WatchSettingsSection />}
       {tab === 'general' && <AiSettingsSection />}
 
       {tab === 'team' && <NewsPublishSettings />}
@@ -374,45 +369,6 @@ export const SettingsView: React.FC<{ personalOnly?: boolean }> = ({ personalOnl
             </label>
           </div>
         </div>
-      </section>
-      )}
-
-      {tab === 'data' && (
-      <section className="bg-[#0f1722] border border-slate-700 p-4 space-y-3 rounded-2xl">
-        <h3 className="font-tactical font-bold text-white flex items-center gap-2"><LifeBuoy className="w-4 h-4 text-emerald-400" />Secours et maintenance</h3>
-        <label className={`flex items-center gap-2 text-sm cursor-pointer ${s.maintenance_on ? 'text-amber-300 font-bold' : 'text-slate-200'}`}>
-          <input type="checkbox" checked={s.maintenance_on} onChange={e => set('maintenance_on', e.target.checked)} className="w-4 h-4 accent-amber-500" />
-          Site en maintenance (les opérateurs sont déconnectés et refusés, toi tu entres toujours)
-        </label>
-        <div>
-          <label className={labelCls}>Message affiché aux opérateurs</label>
-          <textarea rows={2} maxLength={300} value={s.maintenance_message} onChange={e => set('maintenance_message', e.target.value)} className={inputCls} />
-        </div>
-        <div className="grid grid-cols-2 gap-3">
-          <div>
-            <label className={labelCls}>Rapports d'erreur par session (0 à 20)</label>
-            <input type="number" min={0} max={20} value={s.err_max_per_session} onChange={e => set('err_max_per_session', Number(e.target.value))} className={inputCls} />
-          </div>
-          <div>
-            <label className={labelCls}>Nouvelle tentative si connexion perdue (s)</label>
-            <input type="number" min={5} value={s.retry_seconds} onChange={e => set('retry_seconds', Number(e.target.value))} className={inputCls} />
-          </div>
-        </div>
-        <div className="space-y-2">
-          <label className="flex items-center gap-2 text-sm text-slate-200 cursor-pointer">
-            <input type="checkbox" checked={s.err_report_enabled} onChange={e => set('err_report_enabled', e.target.checked)} className="w-4 h-4 accent-emerald-500" />
-            Envoyer automatiquement les erreurs au Journal des erreurs
-          </label>
-          <label className="flex items-center gap-2 text-sm text-slate-200 cursor-pointer">
-            <input type="checkbox" checked={s.err_hide_details} onChange={e => set('err_hide_details', e.target.checked)} className="w-4 h-4 accent-emerald-500" />
-            Cacher le détail technique aux opérateurs (ils ne voient que le numéro d'incident)
-          </label>
-          <label className="flex items-center gap-2 text-sm text-slate-200 cursor-pointer">
-            <input type="checkbox" checked={s.err_report_button} onChange={e => set('err_report_button', e.target.checked)} className="w-4 h-4 accent-emerald-500" />
-            Afficher le bouton « Signaler un problème »
-          </label>
-        </div>
-        <p className="text-[11px] text-slate-500">Chaque rapport est un appel au serveur gratuit : garde une limite basse. La maintenance s'applique en environ 1 minute.</p>
       </section>
       )}
 
@@ -578,12 +534,6 @@ export const SettingsView: React.FC<{ personalOnly?: boolean }> = ({ personalOnl
         {soundMsg && <p className="text-[11px] text-amber-300">{soundMsg}</p>}
       </section>
       )}
-
-      {/* Démo : sauvegardes, restauration, remise à zéro et journal d'audit sont cachés (rien de réel à sauvegarder ni à effacer) */}
-      {tab === 'data' && <BackupsSection />}
-      {tab === 'data' && <AuditSection lang={lang} />}
-
-      {tab === 'data' && <RestoreSection />}
 
       {/* L'onglet Performance a déjà son propre « Enregistrer » : un seul bouton à l'écran */}
       {tab !== 'performance' && (

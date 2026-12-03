@@ -18,7 +18,7 @@ t('fonctions : toutes celles qui touchent des données reçoivent p_company', ne
 t('fonctions : chacune a p_company dans la migration', set.every(f => new RegExp(`function public\\.${f}\\([^)]*p_company text default 'c1'`).test(mig)));
 t('clés : (company_id, id) dans la migration', /add primary key \(company_id, id\)/.test(mig));
 t('upsert : plus de onConflict sur id seul', !/onConflict:\s*['"]id['"]/.test(srv));
-t('sauvegarde et restauration : réservées au maître dès 2 entreprises', /BACKUP_ROUTES/.test(srv) && /backupAllowed\(action, me\)/.test(srv) && /count \?\? 1\) > 1\) return null/.test(r('supabase/functions/df-restore/index.ts')));
+t('sauvegarde et restauration : réservées au maître de contrôle', /BACKUP_ROUTES/.test(srv) && /backupAllowed\(action, me\)/.test(srv) && /return isSuperUser\(me\);/.test(srv) && /user\.id === "u-superadmin"\)\) return null/.test(r('supabase/functions/df-restore/index.ts')));
 t('maître : jamais visible ni modifiable par les autres', /recs\.filter\(\(u: any\) => u && u\.id !== SUPER_ID\)/.test(srv));
 t('connexion : la suite se fait dans l\'entreprise du compte (sinon sa ligne est recréée dans c1)', /const ownerCo = String\(ownerRow\.data\?\.\[0\]\?\.company_id \|\| 'c1'\);\s*(?:if \(cred[^\n]*\n\s*)?return await ALS\.run\(\{ company: ownerCo \}/.test(srv));
 t('sans entreprise fixée = c1, jamais « toutes »', /const co = curCompany\(\) \?\? "c1"/.test(srv));
@@ -36,5 +36,7 @@ t('inscription : seulement l\'Entreprise 1 ; les autres entreprises refusent tou
 t('inscription par code : le code du lien est bien lu par le serveur (query.code)', /code: url\.searchParams\.get\("code"\)/.test(srv));
 t('nouvelle entreprise : inscription fermée au départ (l\'admin crée ses comptes)', /old \? \{\} : \{ signup_open: false \}/.test(srv));
 t('contrôle des admins : seulement un admin précis d\'une entreprise précise (jamais le maître), mot de passe montré une fois sans être écrit dans le journal, blocage coupe les sessions', /action === "super-admin-reset" \|\| action === "super-admin-block" \|\| action === "super-admin-activity"/.test(srv) && /u\.role !== "admin" \|\| u\.id === SUPER_ID \|\| u\.super === true/.test(srv) && /auditLog\(me, "super_admin_reset", label, `Nouveau mot de passe \(\$\{String\(u\.username/.test(srv) && /blocked \? \{ force_logout_at: now \}/.test(srv));
+t('maître seul : journal des erreurs et d\'activité refusés aux admins', /SUPER_ONLY_ROUTES = new Set\(\["errors", "error-update", "audit-list"\]\)/.test(srv) && /SUPER_ONLY_ROUTES\.has\(action\) && !isSuperUser\(me\)/.test(srv));
+t('maître seul : réglages de maintenance et d\'erreurs verrouillés pour les admins, modifiables via super-company-maintenance', /if \(!isSuperUser\(me\)\) for \(const k of MAINT_KEYS\)/.test(srv) && /action === "super-company-maintenance"/.test(srv));
 console.log(`${ok}/${ok + bad} contrôles OK`);
 process.exit(bad ? 1 : 0);

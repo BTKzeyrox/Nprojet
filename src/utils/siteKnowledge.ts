@@ -276,13 +276,6 @@ export const SITE_MAP: SitePage[] = [
     ],
   },
   {
-    id: 'errors', audience: 'admin', title: b('Journal des erreurs', 'Error log'),
-    purpose: b('Les plantages et erreurs du site, regroupés, avec les signalements des employés.', 'Site crashes and errors, grouped, with employee reports.'),
-    howto: [b('Ouvrir une erreur pour voir le détail.', 'Open an error to see the details.'), b('Copier le rapport pour le développeur.', 'Copy the report for the developer.'), b('La marquer « résolue ».', 'Mark it "resolved".')],
-    rules: [b('Les erreurs identiques sont regroupées avec un compteur.', 'Identical errors are grouped with a counter.'), b('Une erreur résolue qui revient est rouverte.', 'A resolved error that comes back is reopened.')],
-    figures: [],
-  },
-  {
     id: 'settings', audience: 'both', title: b('Réglages', 'Settings'),
     purpose: b('Les réglages du site : horaires, prix, objectifs, Conditions de l\'entreprise, sauvegardes.', 'Site settings: hours, prices, goals, company Conditions, backups.'),
     howto: [b('Choisir la section à régler.', 'Pick the section to set.'), b('Enregistrer pour appliquer le changement.', 'Save to apply the change.'), b('Faire une sauvegarde avant un gros changement.', 'Take a backup before a big change.')],

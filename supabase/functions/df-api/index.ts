@@ -2592,15 +2592,18 @@ const stripCompany = (rec, me) => {
   return out;
 };
 /** Réglages écrits par l'admin : `company` est revérifié champ par champ ; le journal est écrit ici (date, auteur, valeur d'avant), jamais pris du navigateur. */
+const MAINT_KEYS = ["maintenance_on", "maintenance_message", "err_max_per_session", "retry_seconds", "err_report_enabled", "err_hide_details", "err_report_button"];
 const cleanSettingsRecord = (rec, existing, me, now) => {
   const base = cleanCompany(existing && existing.company).value;
   const sent = rec.company === undefined ? existing && existing.company : rec.company; // ancien site qui n'envoie pas `company` : on garde l'existant
   const value = cleanCompany(sent, base).value;
   // Les pages affichées (modules) : seul le maître de contrôle les change (page Contrôle). Un admin d'entreprise garde la valeur en place, même s'il envoie autre chose.
   if (!isSuperUser(me)) value.modules = base.modules;
+  const locked: Record<string, unknown> = {};
+  if (!isSuperUser(me)) for (const k of MAINT_KEYS) { if (existing && k in existing) locked[k] = existing[k]; else locked[k] = undefined; } // secours et maintenance : seulement le maître
   const old = Array.isArray(existing && existing.company_log) ? existing.company_log : [];
   const fresh = companyDiff(base, value).map((d) => ({ at: now, by: String(me.id), by_name: String(me.name || me.username || "").slice(0, 80), path: d.path, before: d.before }));
-  return { ...rec, company: value, company_log: [...old, ...fresh].slice(-COMPANY_LOG_MAX) };
+  return { ...rec, ...locked, company: value, company_log: [...old, ...fresh].slice(-COMPANY_LOG_MAX) };
 };
 // ===== END COMPANY =====
 
@@ -3736,6 +3739,7 @@ async function chatRead(req: any, res: any, me: any) {
 const SUPER_ID = "u-superadmin";
 const isSuperUser = (u: any): boolean => !!u && u.super === true && u.id === SUPER_ID;
 const COMPANIES = "df_companies";
+const SUPER_ONLY_ROUTES = new Set(["errors", "error-update", "audit-list"]);
 const SUPER_VIEW_ROUTES = new Set(["state", "errors", "error-update", "audit-list", "backups"]);
 const cleanCoName = (v: unknown): string => String(v ?? "").replace(/[\u0000-\u001f\u007f<>]/g, " ").replace(/\s{2,}/g, " ").trim();
 /** Pages cachées (mêmes règles que modules.hidden : « clients,pos@employee+accountant »). Texte refusé = null. */
@@ -3855,6 +3859,34 @@ async function superRoute(action: string, req: any, res: any, me: any) {
       const rows = (arows || []).map((r: any) => r.data).filter((d: any) => d && d.by === uid).slice(0, 60);
       return res.json({ ok: true, rows });
     }
+    // ----- Secours et maintenance d'UNE entreprise (lecture, ou changement si `patch` est donné) -----
+    if (action === "super-company-maintenance" && req.method === "POST") {
+      const b = req.body || {};
+      const co = String(b.companyId || "");
+      if (!(await companiesAll()).some((c: any) => c.id === co)) return res.status(404).json({ error: "Entreprise introuvable." });
+      const num = (v: unknown, lo: number, hi: number, d: number) => { const n = Math.round(Number(v)); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : d; };
+      const out = await ALS.run({ company: co }, async () => {
+        const { data: row } = await sb.from(T.settings).select("data").eq("id", "general").maybeSingle();
+        const rec: any = (row as any)?.data || {};
+        const p = b.patch && typeof b.patch === "object" ? b.patch : null;
+        if (p) {
+          const next = { ...rec,
+            maintenance_on: p.maintenance_on === true,
+            maintenance_message: String(p.maintenance_message ?? "").replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, 300),
+            err_max_per_session: num(p.err_max_per_session, 0, 20, 3),
+            retry_seconds: num(p.retry_seconds, 5, 3600, 15),
+            err_report_enabled: p.err_report_enabled !== false,
+            err_hide_details: p.err_hide_details !== false,
+            err_report_button: p.err_report_button !== false };
+          await sb.from(T.settings).upsert({ id: "general", data: next, updated_at: new Date().toISOString() });
+          stCache.delete(co);
+          return next;
+        }
+        return rec;
+      });
+      if (b.patch) await auditLog(me, "super_company_save", { type: "company", id: co, label: "" }, out.maintenance_on ? "Maintenance activée" : "Secours et maintenance modifiés");
+      return res.json({ ok: true, settings: { maintenance_on: out.maintenance_on === true, maintenance_message: String(out.maintenance_message || ""), err_max_per_session: typeof out.err_max_per_session === "number" ? out.err_max_per_session : 3, retry_seconds: typeof out.retry_seconds === "number" ? out.retry_seconds : 15, err_report_enabled: out.err_report_enabled !== false, err_hide_details: out.err_hide_details !== false, err_report_button: out.err_report_button !== false } });
+    }
     if (action === "super-company-admin" && req.method === "POST") {
       const b = req.body || {};
       const list = await companiesAll();
@@ -3886,15 +3918,10 @@ async function superRoute(action: string, req: any, res: any, me: any) {
 
 // Les sauvegardes et la restauration copient TOUTE la base (toutes les entreprises) : réservées au maître de contrôle dès qu'il y a plus d'une entreprise.
 const BACKUP_ROUTES = new Set(["backups", "backup-get", "backup-import", "backup-now"]);
-let tenantCount: { at: number; n: number } | null = null;
+/** Sauvegardes, import et restauration : réservés au maître de contrôle (jamais un admin d'entreprise). */
 async function backupAllowed(action: string, me: any): Promise<boolean> {
   if (!BACKUP_ROUTES.has(action) && !action.startsWith("restore")) return true;
-  if (isSuperUser(me)) return true;
-  if (!tenantCount || Date.now() - tenantCount.at > 30_000) {
-    const { count } = await sbRaw.from("df_companies").select("id", { count: "exact", head: true });
-    tenantCount = { at: Date.now(), n: count ?? 1 };
-  }
-  return tenantCount.n <= 1;
+  return isSuperUser(me);
 }
 // ---------- state (lecture) ----------
 const stripUser = (u: any, me: any) => (me.role === 'admin' || u.id === me.id ? u : { ...u, phone: undefined, cv_url: undefined, cv_data: undefined, hr: undefined }); // `hr` (dossier du salarié, M5.1) : admin et salarié concerné seulement
@@ -7011,6 +7038,7 @@ async function onceRoute(action: string, req: any, res: any, me: any): Promise<R
 async function routesFor(action: string, req: any, res: any, me: any, request: Request): Promise<Response> {
     if (!isSuperUser(me) && (await companyStatus(curCompany() || "c1")) === "suspended") return res.status(401).json({ error: SUSPENDED_MSG, code: "suspended" });
     if (!(await backupAllowed(action, me))) return res.status(403).json({ error: "Réservé au maître de contrôle." });
+    if (SUPER_ONLY_ROUTES.has(action) && !isSuperUser(me)) return res.status(403).json({ error: "Réservé au maître de contrôle." }); // journal des erreurs et journal d'activité
     if (action !== "logout") {
       const mm = await maintenanceMessage(me);
       if (mm) return res.status(503).json({ error: mm, code: 'maintenance' });

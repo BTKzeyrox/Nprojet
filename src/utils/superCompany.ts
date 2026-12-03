@@ -34,3 +34,19 @@ export function cleanSuperAdmins(rows: unknown): SuperAdmin[] {
   }
   return out;
 }
+
+/** Secours et maintenance d'une entreprise (réglés par le maître de contrôle seulement). */
+export interface CompanyMaintenance { maintenance_on: boolean; maintenance_message: string; err_max_per_session: number; retry_seconds: number; err_report_enabled: boolean; err_hide_details: boolean; err_report_button: boolean }
+export function cleanMaintenance(x: unknown): CompanyMaintenance {
+  const o = (x && typeof x === 'object' ? x : {}) as Record<string, unknown>;
+  const n = (v: unknown, lo: number, hi: number, d: number) => { const k = Math.round(Number(v)); return Number.isFinite(k) ? Math.min(hi, Math.max(lo, k)) : d; };
+  return {
+    maintenance_on: o.maintenance_on === true,
+    maintenance_message: typeof o.maintenance_message === 'string' ? o.maintenance_message.slice(0, 300) : '',
+    err_max_per_session: n(o.err_max_per_session, 0, 20, 3),
+    retry_seconds: n(o.retry_seconds, 5, 3600, 15),
+    err_report_enabled: o.err_report_enabled !== false,
+    err_hide_details: o.err_hide_details !== false,
+    err_report_button: o.err_report_button !== false,
+  };
+}

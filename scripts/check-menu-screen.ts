@@ -32,7 +32,7 @@ ok(/data-menu-tab=/.test(mt) && /role="tablist"/.test(mt) && /aria-selected/.tes
 const mp = readFileSync(new URL('../src/components/MenuModeCard.tsx', import.meta.url), 'utf8');
 ok(/data-menu-mode-btn/.test(mp) && /setMenuMode\(m\)/.test(mp) && /Ancien menu/.test(mp), 'Réglages : bouton « Ancien menu » pour revenir en arrière');
 // aucune page n'est retirée du rendu : les anciennes vues sont toujours rendues
-for (const v of ['dashboard', 'validations', 'history', 'clients', 'invoices', 'treasury', 'purchasing', 'storage', 'performance', 'stats', 'employees', 'hr', 'advances', 'chat', 'calendar', 'health', 'errors', 'charts', 'direction', 'accounting', 'sheets']) ok(new RegExp(`activeView === '${v}'`).test(app) || ['dashboard', 'validations'].includes(v), `page « ${v} » toujours rendue`);
+for (const v of ['dashboard', 'validations', 'history', 'clients', 'invoices', 'treasury', 'purchasing', 'storage', 'performance', 'stats', 'employees', 'hr', 'advances', 'chat', 'calendar', 'health', 'charts', 'direction', 'accounting', 'sheets']) ok(new RegExp(`activeView === '${v}'`).test(app) || ['dashboard', 'validations'].includes(v), `page « ${v} » toujours rendue`);
 // Tableau de bord / Missions / Santé du site (2026-11-07)
 {
   const dash = readFileSync('src/views/admin/AdminDashboard.tsx', 'utf8');

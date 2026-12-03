@@ -33,7 +33,6 @@ import {
   X,
   Sun,
   Moon,
-  Bug,
   LifeBuoy,
   LogOut,
   PanelLeftOpen,
@@ -148,7 +147,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
     ...(currentUser.role === 'employee' ? [{ id: 'sheets', label: lang === 'en' ? 'My tables' : 'Mes tableaux', icon: Table2 }] : isAdmin ? [{ id: 'sheets', label: lang === 'en' ? 'Team tables' : 'Tableaux de l\'équipe', icon: Table2 }] : []), // module 12 : saisie type Excel (l'admin lit celles de l'équipe)
     { id: 'advances', label: isAdmin ? 'Paie' : 'Ma paie', icon: Wallet },
     ...(isAdmin ? [{ id: 'health', label: 'Santé du site', icon: HeartPulse, badge: health.total > 0 ? String(health.total) : undefined, tone: 'alert' as const }] : []),
-    ...(isAdmin ? [{ id: 'errors', label: 'Journal des erreurs', icon: Bug }] : []),
     { id: 'settings', label: 'Réglages', icon: Settings },
   ].filter(it => viewAllowedFor(currentUser.role, it.id) && !isViewHidden(readCompany(db.getSettings().company).modules.hidden, it.id, currentUser.role)).map(it => (isAdmin && !it.badge && health.byItem[it.id] ? { ...it, badge: String(health.byItem[it.id].count), tone: 'alert' as const } : it));
 

@@ -2,18 +2,22 @@
 // Utilisé par : App.tsx (le compte super arrive ici et nulle part ailleurs). Le serveur refuse ces routes à tout autre compte.
 // Bugs / Santé / Activité reprennent les pages existantes (journal des erreurs, santé du site, journal d'audit) ; la liste « Entreprise regardée » choisit laquelle (lecture, via l'en-tête x-df-company).
 import React, { Suspense, lazy, useCallback, useEffect, useState } from 'react';
-import { ShieldCheck, Building2, Bug, Activity, ScrollText, LogOut, Plus, ChevronDown, RefreshCw, UserPlus, Copy, Users } from 'lucide-react';
+import { ShieldCheck, Building2, Bug, Activity, ScrollText, LogOut, Plus, ChevronDown, RefreshCw, UserPlus, Copy, Users, Database } from 'lucide-react';
 import { db } from '../../db/store';
 import { useApp } from '../../context/AppContext';
 import { PagesPicker } from '../../components/PagesPicker';
 import { AdminsPanel } from './AdminsPanel';
+import { MaintenancePanel } from './MaintenancePanel';
+import { BackupsSection } from '../../components/BackupsSection';
+import { RestoreSection } from '../../components/RestoreSection';
+import { WatchSettingsSection } from '../../components/WatchSettingsSection';
 import { AuditSection } from '../../components/AuditSection';
 import { hiddenCount, type SuperCompany } from '../../utils/superCompany';
 
 const ErrorsLog = lazy(() => import('../admin/ErrorsLog').then(m => ({ default: m.ErrorsLog })));
 const HealthPage = lazy(() => import('../admin/HealthPage').then(m => ({ default: m.HealthPage })));
 
-type Tab = 'companies' | 'admins' | 'bugs' | 'health' | 'activity';
+type Tab = 'companies' | 'admins' | 'bugs' | 'health' | 'activity' | 'data';
 const box = 'rounded-2xl border border-slate-700 bg-[#0f1722]';
 
 const Companies: React.FC<{ lang: 'fr' | 'en' }> = ({ lang }) => {
@@ -86,6 +90,7 @@ const Companies: React.FC<{ lang: 'fr' | 'en' }> = ({ lang }) => {
               <button type="button" onClick={() => { try { void navigator.clipboard.writeText(`${made.username} / ${made.password}`); } catch { /* ignore */ } }} className="h-9 px-3 rounded-lg border border-emerald-500/50 text-emerald-100 text-xs font-semibold inline-flex items-center gap-2 cursor-pointer"><Copy className="w-3.5 h-3.5" />{t('Copier', 'Copy')}</button>
             </div>
           )}
+          <details className="rounded-xl border border-slate-700 bg-white/5 p-3" data-super-maint-open={c.id}><summary className="min-h-[44px] flex items-center cursor-pointer text-sm font-semibold text-slate-200">{t('Secours et maintenance', 'Recovery and maintenance')}</summary><div className="pt-2"><MaintenancePanel companyId={c.id} lang={lang} /></div></details>
           {open === c.id && <PagesPicker csv={c.hidden} lang={lang} onChange={next => { void save({ id: c.id, hidden: next }); }} />}
         </section>
       ))}
@@ -104,7 +109,7 @@ export const ControlView: React.FC<{ onLogout: () => void }> = ({ onLogout }) =>
   useEffect(() => { void db.superCompanies().then(r => { if (r.ok) setCos(r.rows); }); }, [tab]);
   useEffect(() => () => { void db.setViewCompany(''); }, []);
   const pick = async (id: string) => { setSwitching(true); setViewCo(id); await db.setViewCompany(id === (cos[0]?.id || 'c1') ? '' : id); setSwitching(false); };
-  const tabs: [Tab, string, React.ElementType][] = [['companies', t('Entreprises', 'Companies'), Building2], ['admins', 'Admins', Users], ['bugs', 'Bugs', Bug], ['health', t('Santé', 'Health'), Activity], ['activity', t('Activité', 'Activity'), ScrollText]];
+  const tabs: [Tab, string, React.ElementType][] = [['companies', t('Entreprises', 'Companies'), Building2], ['admins', 'Admins', Users], ['bugs', 'Bugs', Bug], ['health', t('Santé', 'Health'), Activity], ['activity', t('Activité', 'Activity'), ScrollText], ['data', t('Sauvegardes', 'Backups'), Database]];
   return (
     <div className="min-h-screen" data-super-page>
       <header className="sticky top-0 z-30 bg-[#0b121b] border-b border-slate-700 px-3 sm:px-6 py-3 flex items-center gap-3">
@@ -119,7 +124,7 @@ export const ControlView: React.FC<{ onLogout: () => void }> = ({ onLogout }) =>
         ))}
       </nav>
       <main className="px-3 sm:px-6 py-4 max-w-5xl mx-auto">
-        {tab !== 'companies' && tab !== 'admins' && cos.length > 0 && (
+        {tab !== 'companies' && tab !== 'admins' && tab !== 'data' && cos.length > 0 && (
           <label className="mb-3 flex items-center gap-2 text-sm text-slate-300" data-super-view-company>
             <Building2 className="w-4 h-4 text-emerald-400 shrink-0" />{t('Entreprise regardée', 'Company viewed')}
             <select value={viewCo || cos[0].id} disabled={switching} onChange={e => void pick(e.target.value)} aria-label={t('Entreprise regardée', 'Company viewed')} className="flex-1 min-w-0 h-11 px-3 rounded-xl bg-[#0f1722] border border-slate-600 text-sm text-slate-100 focus:outline-none focus:border-emerald-500">
@@ -132,7 +137,8 @@ export const ControlView: React.FC<{ onLogout: () => void }> = ({ onLogout }) =>
             : tab === 'admins' ? <AdminsPanel lang={l} />
             : switching ? <p className="text-sm text-slate-400">…</p>
             : tab === 'bugs' ? <ErrorsLog key={viewCo} />
-            : tab === 'health' ? <HealthPage key={viewCo} />
+            : tab === 'health' ? <div className="space-y-4"><HealthPage key={viewCo} /><WatchSettingsSection /></div>
+            : tab === 'data' ? <div className="space-y-4"><BackupsSection /><RestoreSection /></div>
             : <AuditSection key={viewCo} lang={l} />}
         </Suspense>
       </main>

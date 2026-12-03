@@ -1,7 +1,7 @@
 // Magasin de données : Outils admin : sécurité 2 étapes, restauration, sauvegardes, audit, rapports, erreurs.
 // Ces méthodes sont ajoutées à la classe AppStore (db/store.ts) ; `this` est le magasin.
 // Utilisé par : db/store.ts. Pour modifier : changer ici ; une nouvelle méthode s'ajoute dans ce fichier, rien d'autre à toucher.
-import { cleanSuperCompanies, cleanSuperAdmins, type SuperCompany, type SuperAdmin } from '../../utils/superCompany';
+import { cleanSuperCompanies, cleanSuperAdmins, cleanMaintenance, type SuperCompany, type SuperAdmin, type CompanyMaintenance } from '../../utils/superCompany';
 import type { AppStore } from '../store';
 import { defineMethods } from './define';
 import { checkReportRecord, cleanAutoReport, periodFromId, type AutoReportSetting, type ReportRecord } from '../../utils/autoReport';
@@ -110,6 +110,10 @@ export const adminToolsMethods = defineMethods({
   async superCompanySave(b: { id?: string; name?: string; status?: 'active' | 'suspended'; hidden?: string; regenCode?: boolean }): Promise<{ ok: boolean; error?: string }> {
     const r = await this.api('super-company-save', { method: 'POST', body: JSON.stringify(b) });
     return r.ok ? { ok: true } : { ok: false, error: r.data?.error || 'Enregistrement impossible.' };
+  },
+  async superCompanyMaintenance(companyId: string, patch?: CompanyMaintenance): Promise<{ ok: boolean; error?: string; settings?: CompanyMaintenance }> {
+    const r = await this.api('super-company-maintenance', { method: 'POST', body: JSON.stringify(patch ? { companyId, patch } : { companyId }) });
+    return r.ok ? { ok: true, settings: cleanMaintenance(r.data?.settings) } : { ok: false, error: r.data?.error || 'Erreur.' };
   },
   async superAdmins(): Promise<{ ok: boolean; error?: string; rows: SuperAdmin[] }> {
     const r = await this.api('super-admins');

@@ -35,11 +35,8 @@ const authenticate = async (request: Request) => {
   const { data } = await sb.from("df_users").select("data").eq("id", p.uid).maybeSingle();
   const user = data?.data as any;
   if (!user || user.status === "blocked") return null;
-  // La restauration remet TOUTE la base (toutes les entreprises) : dès qu'il y a plus d'une entreprise, seul le maître de contrôle peut l'utiliser.
-  if (!(user.super === true && user.id === "u-superadmin")) {
-    const { count } = await sb.from("df_companies").select("id", { count: "exact", head: true });
-    if ((count ?? 1) > 1) return null;
-  }
+  // La restauration remet TOUTE la base (toutes les entreprises) : réservée au maître de contrôle.
+  if (!(user.super === true && user.id === "u-superadmin")) return null;
   return user;
 };
 

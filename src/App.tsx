@@ -98,7 +98,6 @@ import { isTypingElement, resolveShortcut } from './utils/shortcuts';
 import { FOCUS_SEARCH_EVENT } from './utils/shortcutEvents';
 const TreasuryPage = lazy(() => import('./views/admin/TreasuryPage').then(m => ({ default: m.TreasuryPage })));
 const ControlView = lazy(() => import('./views/super/ControlView').then(m => ({ default: m.ControlView })));
-const ErrorsLog = lazy(() => import('./views/admin/ErrorsLog').then(m => ({ default: m.ErrorsLog })));
 const SettingsView = lazy(() => import('./views/admin/SettingsView').then(m => ({ default: m.SettingsView })));
 const EmployeeDashboard = lazy(() => import('./views/employee/EmployeeDashboard').then(m => ({ default: m.EmployeeDashboard })));
 const CalendarView = lazy(() => import('./views/CalendarView').then(m => ({ default: m.CalendarView })));
@@ -683,8 +682,6 @@ export default function App() {
                 <TreasuryPage />
               ) : activeView === 'charts' ? (
                 <GraphsPage onOpenEmployee={handleOpenEmployeeCV} />
-              ) : activeView === 'errors' ? (
-                <ErrorsLog />
               ) : activeView === 'employees' ? (
                 <>
                   {!merged && <OperatorsTabs active="operators" onChange={view => setActiveView(view)} />}
