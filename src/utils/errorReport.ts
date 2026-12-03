@@ -50,7 +50,7 @@ export const deviceInfo = (): string => {
 };
 
 export const isChunkError = (msg: string) =>
-  /Failed to fetch dynamically imported module|Importing a module script failed|error loading dynamically imported module|Unable to preload CSS/i.test(msg);
+  /Failed to fetch dynamically imported module|Importing a module script failed|error loading dynamically imported module|Unable to preload CSS|_result\.default|reading 'default'/i.test(msg); // les 2 derniers : fichier de page reçu vide (Safari)
 
 // Erreurs sans intérêt : on ne les enregistre pas
 const isNoise = (msg: string) =>

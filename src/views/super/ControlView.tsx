@@ -1,7 +1,8 @@
 // Page « Contrôle » du maître de contrôle (compte `superadmin`) : Entreprises, Bugs, Santé, Activité.
 // Utilisé par : App.tsx (le compte super arrive ici et nulle part ailleurs). Le serveur refuse ces routes à tout autre compte.
 // Bugs / Santé / Activité reprennent les pages existantes (journal des erreurs, santé du site, journal d'audit) ; la liste « Entreprise regardée » choisit laquelle (lecture, via l'en-tête x-df-company).
-import React, { Suspense, lazy, useCallback, useEffect, useState } from 'react';
+import { lazyRetry } from '../../utils/lazyRetry';
+import React, {Suspense, useCallback, useEffect, useState} from 'react';
 import { ShieldCheck, Building2, Bug, Activity, ScrollText, LogOut, Plus, ChevronDown, RefreshCw, UserPlus, Copy, Users, Database } from 'lucide-react';
 import { db } from '../../db/store';
 import { useApp } from '../../context/AppContext';
@@ -14,8 +15,8 @@ import { WatchSettingsSection } from '../../components/WatchSettingsSection';
 import { AuditSection } from '../../components/AuditSection';
 import { hiddenCount, type SuperCompany } from '../../utils/superCompany';
 
-const ErrorsLog = lazy(() => import('../admin/ErrorsLog').then(m => ({ default: m.ErrorsLog })));
-const HealthPage = lazy(() => import('../admin/HealthPage').then(m => ({ default: m.HealthPage })));
+const ErrorsLog = lazyRetry(() => import('../admin/ErrorsLog').then(m => ({ default: m.ErrorsLog })));
+const HealthPage = lazyRetry(() => import('../admin/HealthPage').then(m => ({ default: m.HealthPage })));
 
 type Tab = 'companies' | 'admins' | 'bugs' | 'health' | 'activity' | 'data';
 const box = 'rounded-2xl border border-slate-700 bg-[#0f1722]';
