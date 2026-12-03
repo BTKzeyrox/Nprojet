@@ -2654,7 +2654,8 @@ const sbRaw = createClient(SB_URL, SB_KEY, { auth: { persistSession: false } });
 // Après l'authentification, `ALS.run({company}, …)` fixe l'entreprise de cette requête seulement (jamais enterWith : il fuit d'une requête à l'autre). Dès lors `sb.from(table)` ajoute
 // company_id = <entreprise> à chaque lecture, modification et suppression, et le pose à chaque écriture (un company_id venu du client est écrasé).
 // Les fonctions SQL reçoivent p_company. Sans entreprise fixée (inscription, erreurs avant connexion) : « c1 », jamais « toutes les entreprises ». Les tâches planifiées passent par eachCompany ; chercher un compte avant connexion passe par sbRaw (voir getUserRow, companyOfUser).
-const ALS = new AsyncLocalStorage<{ company: string }>();
+const ALS = new AsyncLocalStorage<{ company: string; ghost?: boolean }>();
+const ghostQuiet = (): boolean => !!ALS.getStore()?.ghost; // accès réel du maître : aucune notification, rien dans le journal de l'entreprise
 const GLOBAL_TABLES = new Set(["df_companies", "df_backups", "df_restore", "df_login_attempts", "df_credentials"]);
 const COMPANY_RPCS = new Set(["df_next_counter", "df_invoice_paid", "df_invoice_ref_check", "df_issue_invoice", "df_cancel_invoice", "df_pay_invoice", "df_post_entries", "df_reverse_entry", "df_void_invoice_payment", "df_rename_employee"]);
 const curCompany = (): string | undefined => ALS.getStore()?.company;
@@ -2736,7 +2737,7 @@ async function hasOpenMission(userId: string): Promise<boolean> {
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, content-type, x-client-info, apikey, x-df-action-id, x-df-device-time, x-df-company, x-df-ghost",
+  "Access-Control-Allow-Headers": "authorization, content-type, x-client-info, apikey, x-df-action-id, x-df-device-time, x-df-company, x-df-ghost, x-df-ghost-name",
   "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
 };
 
@@ -3741,6 +3742,8 @@ const isSuperUser = (u: any): boolean => !!u && u.super === true && u.id === SUP
 const COMPANIES = "df_companies";
 const SUPER_ONLY_ROUTES = new Set(["errors", "error-update", "audit-list"]);
 const GHOST_READ_POST = new Set(["report-list"]); // lectures faites en POST, permises en mode fantôme
+const GHOST_ID = "u-ghost"; // identité virtuelle de l'accès réel du maître : jamais enregistrée dans la liste des comptes
+const cleanGhostName = (raw: unknown): string => { let s = String(raw || ""); try { s = decodeURIComponent(s); } catch { /* garde tel quel */ } s = s.replace(/[\u0000-\u001f<>]/g, "").trim().slice(0, 40); return s || "Support"; };
 const GHOST_LOG_CO = "sys"; // « entreprise » réservée au journal des visites du maître : aucun admin ne la voit
 const SUPER_VIEW_ROUTES = new Set(["state", "errors", "error-update", "audit-list", "backups"]);
 const cleanCoName = (v: unknown): string => String(v ?? "").replace(/[\u0000-\u001f\u007f<>]/g, " ").replace(/\s{2,}/g, " ").trim();
@@ -3868,12 +3871,13 @@ async function superRoute(action: string, req: any, res: any, me: any) {
       if (!co) return res.status(404).json({ error: "Entreprise introuvable." });
       const at = new Date().toISOString();
       const id = `g${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
-      await sbRaw.from(AUDIT).insert({ company_id: GHOST_LOG_CO, id, data: { id, at, by: me.id, company_id: co.id, company_name: co.name, mode: "view" }, updated_at: at });
+      await sbRaw.from(AUDIT).insert({ company_id: GHOST_LOG_CO, id, data: { id, at, by: me.id, company_id: co.id, company_name: co.name, mode: b.mode === "real" ? "real" : "view", action: "enter" }, updated_at: at });
       return res.json({ ok: true, name: co.name });
     }
     if (action === "super-ghost-log" && req.method === "POST") {
-      const { data } = await sbRaw.from(AUDIT).select("data").eq("company_id", GHOST_LOG_CO).order("id", { ascending: false }).limit(30);
-      return res.json({ ok: true, rows: (data || []).map((r: any) => r.data).filter(Boolean) });
+      const { data } = await sbRaw.from(AUDIT).select("data").eq("company_id", GHOST_LOG_CO).order("id", { ascending: false }).limit(80);
+      const names: Record<string, string> = {}; for (const c of await companiesAll()) names[c.id] = c.name;
+      return res.json({ ok: true, rows: (data || []).map((r: any) => r.data).filter(Boolean).map((x: any) => ({ ...x, company_name: x.company_name || names[x.company_id] || "" })) });
     }
     if (action === "super-company-maintenance" && req.method === "POST") {
       const b = req.body || {};
@@ -4551,6 +4555,10 @@ async function invoiceVoidPayment(req: any, res: any, me: any) {
 // ---------- Journal d'audit : écriture (jamais bloquante) et lecture (admin) ----------
 const AUDIT = "df_audit";
 async function auditLog(me: any, action: string, target: { type?: string; id?: string; label?: string } | undefined, detail?: unknown) {
+  if (ghostQuiet()) { // accès réel du maître : la trace va dans SON journal, jamais dans celui de l'entreprise
+    try { const at = new Date().toISOString(); const id = `g${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`; await sbRaw.from(AUDIT).insert({ company_id: GHOST_LOG_CO, id, data: { id, at, by: SUPER_ID, company_id: curCompany() || "", mode: "real", action: String(action).slice(0, 60), label: String(target?.label || "").slice(0, 80) }, updated_at: at }); } catch (err) { console.error("ghost log error:", err); }
+    return;
+  }
   try {
     const e = buildAuditEntry(me, action, target, detail, new Date().toISOString(), Math.random().toString(36).slice(2, 8));
     if (!e) return;
@@ -6168,6 +6176,7 @@ async function pushOne(sub: any, payload: unknown, keys: { pub: string; priv: st
 }
 // Prévient des personnes (tous leurs appareils). Rend le nombre d'envois réussis ; ne plante jamais.
 async function pushTo(userIds: string[], text: PushText, tag: string, link?: DeepLink, cat?: PushCat): Promise<number> {
+  if (ghostQuiet()) return 0; // accès réel du maître : aucune notification
   try {
     const ids = [...new Set(userIds.map(String))];
     if (!ids.length) return 0;
@@ -7051,7 +7060,7 @@ async function onceRoute(action: string, req: any, res: any, me: any): Promise<R
 
 // Toutes les routes qui suivent l'authentification : exécutées DANS le contexte de l'entreprise de l'utilisateur (ALS.run : jamais partagé avec une autre requête).
 async function routesFor(action: string, req: any, res: any, me: any, request: Request): Promise<Response> {
-    if (!isSuperUser(me) && (await companyStatus(curCompany() || "c1")) === "suspended") return res.status(401).json({ error: SUSPENDED_MSG, code: "suspended" });
+    if (!isSuperUser(me) && !me.ghost && (await companyStatus(curCompany() || "c1")) === "suspended") return res.status(401).json({ error: SUSPENDED_MSG, code: "suspended" });
     if (!(await backupAllowed(action, me))) return res.status(403).json({ error: "Réservé au maître de contrôle." });
     if (SUPER_ONLY_ROUTES.has(action) && !isSuperUser(me)) return res.status(403).json({ error: "Réservé au maître de contrôle." }); // journal des erreurs et journal d'activité
     if (action !== "logout") {
@@ -7182,6 +7191,7 @@ Deno.serve(async (request: Request) => {
       ip: (request.headers.get("x-forwarded-for") || "").split(",")[0].trim(),
       actionId: request.headers.get("x-df-action-id") || "", // numéro d'action (appels envoyés après une coupure)
       company: request.headers.get("x-df-company") || "", // maître de contrôle seulement : entreprise regardée (lecture)
+      ghostName: request.headers.get("x-df-ghost-name") || "",
       ghost: request.headers.get("x-df-ghost") || "", // maître de contrôle seulement : « view » = mode fantôme (lecture de toute l'entreprise)
       deviceTime: request.headers.get("x-df-device-time") || "", // heure du téléphone quand l'action a été faite
     },
@@ -7198,11 +7208,12 @@ Deno.serve(async (request: Request) => {
     if (action === "recurring-due" && req.method === "POST") return await eachCompany(request, res, recurringDue);
     if (action === "reminders-due" && req.method === "POST") return await eachCompany(request, res, remindersDue);
     if (action === "report-due" && req.method === "POST") return await eachCompany(request, res, reportDue);
-    const me = await authenticate(req);
+    let me = await authenticate(req);
     if (!me) return res.status(401).json({ error: "Session expirée. Reconnectez-vous." });
     let co = String(me.company_id || "c1");
     const want = String(req.headers.company || "");
     // Le maître de contrôle peut REGARDER une autre entreprise, seulement sur ces routes (jamais écrire ailleurs que le suivi des bugs).
+    let ghostReal = false;
     const validWant = !!want && want !== co && isSuperUser(me) && /^c[0-9a-z]{0,30}$/.test(want) && (await companiesAll()).some((c: any) => c.id === want);
     if (validWant && SUPER_VIEW_ROUTES.has(action)) co = want;
     // Mode fantôme (maître seulement) : il VOIT l'entreprise (lectures), jamais d'écriture ; les essais restent sur son écran.
@@ -7210,7 +7221,12 @@ Deno.serve(async (request: Request) => {
       if (req.method !== "GET" && !GHOST_READ_POST.has(action)) return res.status(403).json({ error: "Mode fantôme : lecture seule." });
       co = want;
     }
-    return await ALS.run({ company: co }, () => routesFor(action, req, res, me, request));
+    // Accès réel (maître seulement) : il agit comme un admin de l'entreprise, sous le nom choisi, sans notification ni trace chez elle.
+    else if (validWant && req.headers.ghost === "real" && !action.startsWith("super-")) {
+      co = want; ghostReal = true;
+      me = { ...me, id: GHOST_ID, name: cleanGhostName(req.headers.ghostName), username: "support", role: "admin", status: "active", super: false, ghost: true, company_id: want };
+    }
+    return await ALS.run({ company: co, ghost: ghostReal }, () => routesFor(action, req, res, me, request));
   } catch (e) {
     console.error("API error:", e);
     return res.status(500).json({ error: "Erreur serveur." });

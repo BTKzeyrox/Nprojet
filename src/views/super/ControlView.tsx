@@ -31,7 +31,7 @@ const Companies: React.FC<{ lang: 'fr' | 'en' }> = ({ lang }) => {
   const [adm, setAdm] = useState<{ id: string; user: string; name: string } | null>(null);
   const [made, setMade] = useState<{ id: string; username: string; password: string } | null>(null);
   const [ask, setAsk] = useState('');
-  const [visits, setVisits] = useState<{ at: string; company_name: string }[]>([]);
+  const [visits, setVisits] = useState<{ at: string; company_name: string; mode: string; action: string; label: string }[]>([]);
   useEffect(() => { void db.superGhostLog().then(r => setVisits(r.rows)); }, []);
   const goGhost = async (c: SuperCompany) => { setBusy(true); const ok = await db.enterGhost(c.id, c.name); setBusy(false); setAsk(''); if (!ok) setErr(t('Entrée impossible.', 'Could not enter.')); };
   const load = useCallback(async () => {
@@ -65,8 +65,8 @@ const Companies: React.FC<{ lang: 'fr' | 'en' }> = ({ lang }) => {
       </section>
       {err && <p className="text-sm text-rose-300" role="alert">{err}</p>}
       {visits.length > 0 && (
-        <details className={`${box} p-3`} data-ghost-log><summary className="min-h-[44px] flex items-center cursor-pointer text-sm font-semibold text-slate-200">{t('Mes visites en mode fantôme (visibles par moi seul)', 'My ghost visits (only I can see them)')}</summary>
-          <ul className="pt-1 space-y-1 text-xs text-slate-300">{visits.map((v, i) => <li key={i}>{new Date(v.at).toLocaleString(lang === 'en' ? 'en-GB' : 'fr-FR', { timeZone: 'Indian/Antananarivo', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })} — {v.company_name}</li>)}</ul>
+        <details className={`${box} p-3`} data-ghost-log><summary className="min-h-[44px] flex items-center cursor-pointer text-sm font-semibold text-slate-200">{t('Mes visites et actions (visibles par moi seul)', 'My visits and actions (only I can see them)')}</summary>
+          <ul className="pt-1 space-y-1 text-xs text-slate-300">{visits.map((v, i) => <li key={i}>{new Date(v.at).toLocaleString(lang === 'en' ? 'en-GB' : 'fr-FR', { timeZone: 'Indian/Antananarivo', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })} — {v.company_name}{v.mode === 'real' ? (v.action === 'enter' ? ` (${t('accès réel', 'real access')})` : ` · ${v.action}${v.label ? ` ${v.label}` : ''}`) : ''}</li>)}</ul>
         </details>
       )}
       {rows === null && <p className="text-sm text-slate-400">{t('Chargement…', 'Loading…')}</p>}

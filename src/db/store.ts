@@ -84,6 +84,9 @@ export class AppStore {
   /** Mode fantôme du maître : id de l'entreprise visitée ('' = non). On la VOIT comme son admin ; rien n'est envoyé (les essais restent sur l'écran). */
   ghost = '';
   ghostName = '';
+  /** Accès réel : le maître AGIT pour de vrai dans l'entreprise, sous le nom choisi (`ghostAs`). */
+  ghostReal = false;
+  ghostAs = '';
   private ghostBack: User | null = null;
   synced: Record<Col, Map<string, string>> = this.emptySynced();
   dirty = false;
@@ -220,11 +223,30 @@ export class AppStore {
     this.startPolling();
     return true;
   }
+  /** Passer en accès réel (nom choisi) ou revenir en fantôme. Les essais du fantôme sont vidés ; ce qui part en accès réel est envoyé avant de changer. */
+  async setGhostReal(on: boolean, name = ''): Promise<boolean> {
+    const back = this.ghostBack;
+    if (!back || !this.ghost) return false;
+    const nm = name.trim().slice(0, 40) || 'Support';
+    if (on) {
+      const r = await this.api('super-ghost-enter', { method: 'POST', body: JSON.stringify({ companyId: this.ghost, mode: 'real' }) });
+      if (!r.ok) return false;
+    } else if (this.ghostReal) { await this.flush(); void this.offline.onSessionExpired(); }
+    this.stopPolling();
+    this.ghostReal = on; this.ghostAs = on ? nm : '';
+    this.resetLocal();
+    this.currentUser = on ? { ...back, id: 'u-ghost', name: nm, role: 'admin', super: false } : { ...back, super: false };
+    this.emit();
+    await this.pull(true);
+    this.startPolling();
+    return true;
+  }
   /** Quitter le mode fantôme : toutes les données de l'entreprise sont vidées, retour au Contrôle. */
   async exitGhost(): Promise<void> {
     const back = this.ghostBack;
     if (!back) return;
-    this.ghost = ''; this.ghostName = ''; this.ghostBack = null; this.viewCompany = '';
+    if (this.ghostReal) { await this.flush(); void this.offline.onSessionExpired(); } // rien de l'accès réel ne doit repartir plus tard vers l'Entreprise 1
+    this.ghost = ''; this.ghostName = ''; this.ghostReal = false; this.ghostAs = ''; this.ghostBack = null; this.viewCompany = '';
     this.stopPolling();
     this.resetLocal();
     this.currentUser = back;
@@ -296,7 +318,7 @@ export class AppStore {
 
   async apiRaw(path: string, init?: RequestInit): Promise<{ ok: boolean; status: number; data: any }> {
     const route = path.split('?')[0];
-    if (this.ghost && init?.method && init.method !== 'GET' && !route.startsWith('super-') && route !== 'report-list') return this.ghostApi(path, init); // mode fantôme : rien ne part
+    if (this.ghost && !this.ghostReal && init?.method && init.method !== 'GET' && !route.startsWith('super-') && route !== 'report-list') return this.ghostApi(path, init); // mode fantôme : rien ne part
     if (this.demo) {
       if (this.demoCut) return { ok: false, status: 0, data: { error: 'Réseau indisponible.' } }; // coupure simulée : tout appel direct échoue, comme sans réseau
       return this.demoApi(path, init); // mode démo : un « faux serveur » local, rien ne part sur internet
@@ -308,7 +330,8 @@ export class AppStore {
           'Content-Type': 'application/json',
           ...(this.token ? { Authorization: `Bearer ${this.token}` } : {}),
           ...(this.viewCompany ? { 'x-df-company': this.viewCompany } : {}),
-          ...(this.ghost ? { 'x-df-ghost': 'view' } : {}),
+          ...(this.ghost ? { 'x-df-ghost': this.ghostReal ? 'real' : 'view' } : {}),
+          ...(this.ghost && this.ghostReal ? { 'x-df-ghost-name': encodeURIComponent(this.ghostAs) } : {}),
           ...((init?.headers as Record<string, string> | undefined) || {}), // numéro d'action et heure du téléphone (feuille envoyée après une coupure, M27.9)
         },
       });
@@ -339,7 +362,7 @@ export class AppStore {
     try { localStorage.removeItem(TOKEN_KEY); } catch { /* ignore */ }
     this.stopPolling();
     this.viewCompany = '';
-    this.ghost = ''; this.ghostName = ''; this.ghostBack = null;
+    this.ghost = ''; this.ghostName = ''; this.ghostReal = false; this.ghostAs = ''; this.ghostBack = null;
     this.resetLocal();
     this.emit();
   }
@@ -759,7 +782,7 @@ export class AppStore {
     try { localStorage.removeItem(TOKEN_KEY); } catch { /* ignore */ }
     this.stopPolling();
     this.viewCompany = '';
-    this.ghost = ''; this.ghostName = ''; this.ghostBack = null;
+    this.ghost = ''; this.ghostName = ''; this.ghostReal = false; this.ghostAs = ''; this.ghostBack = null;
     this.resetLocal();
     this.emit();
   }
