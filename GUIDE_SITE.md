@@ -1007,7 +1007,7 @@ Versions du serveur en ligne : voir `AI_STUDIO.md` (chaque déploiement note la 
 | `FileViewerModal.tsx` | Visionneuse plein écran de fiches (PDF, texte) avec Retour, Télécharger, Ouvrir à part et Supprimer. |
 | `FilterBar.tsx` | Barre de filtres commune (M22.7) : une rangée de boutons, même style et même place sur toutes les pages, un chiffre sur chacun ; à 0 le filtre reste visible mais grisé. |
 | `FontSizePicker.tsx` | Choix de la taille du texte de l'application, en quatre boutons. |
-| `GhostBanner.tsx` | Bandeau du mode fantôme / accès réel (maître de contrôle) : dit dans quelle entreprise il est, permet de changer de mode et de quitter. |
+| `GhostBanner.tsx` | Mode fantôme / accès réel (maître de contrôle) : une petite icône dans l'en-tête (rien ne recouvre la page) ouvre un menu pour changer de mode ou quitter. |
 | `GoalsPanel.tsx` | Cartes du responsable : objectifs du mois en jauges (GoalsBars), prévision de fin de mois (ForecastCard) et liste des alertes (AlertsList). |
 | `HeaderPath.tsx` | Chemin cliquable à gauche de l'en-tête (grand écran seulement, BTK 2026-11-29) : icône menu + « Gestion Pro › Entrée › Onglet ». |
 | `HealthSummary.tsx` | Résumé de la Santé du site, posé en haut du Tableau de bord (le détail reste dans l'onglet « Santé du site » du même groupe). |

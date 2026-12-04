@@ -3,7 +3,7 @@ import { softReload, isPickingFile } from './utils/softReload';
 // Utilisé par : main.tsx.
 // Pour modifier : les pages sont chargées à la demande (lazy) en haut du fichier ; ajouter une page = un lazy() puis une branche dans le bloc de pages de son rôle.
 import { lazyRetry } from './utils/lazyRetry';
-import { GhostBanner } from './components/GhostBanner';
+import { GhostEdge } from './components/GhostBanner';
 import { clearAllDrafts } from './utils/drafts';
 import { installEnterNext } from './utils/enterNext';
 import { readResume, noteResume, clearResume, setBootChat } from './utils/resumeState';
@@ -624,7 +624,7 @@ export default function App() {
       {/* Main Container with Sidebar offset */}
       <div style={{ paddingLeft: 'var(--sbw, 0px)' }} className="flex-1 flex flex-col min-h-screen">
         
-        <GhostBanner />
+        <GhostEdge />
         <LoadingBar pageKey={activeView} />
         <ConnectionBanner />
         {currentUser && <UnsentRecovery uid={currentUser.id} />}

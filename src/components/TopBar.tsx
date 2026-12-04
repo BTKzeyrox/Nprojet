@@ -27,6 +27,7 @@ import { goToTab } from '../utils/menuNav';
 import { NOTIF_FILTERS, filterNotifs, notifWhen, type NotifFilter } from '../utils/notifView';
 import { ConnectionChip } from './ConnectionBanner';
 import { UpdateChip } from './UpdateChip';
+import { GhostChip } from './GhostBanner';
 import { Avatar } from './Avatar';
 
 interface TopBarProps {
@@ -329,6 +330,7 @@ export const TopBar: React.FC<TopBarProps> = ({ currentUser, onOpenMenu, onNavig
         </div>
 
         {/* Nouvelle version du site prête : bouton à appuyer quand on veut (jamais de rechargement forcé). Placé avec les icônes de droite : la recherche, centrée sur grand écran, ne le recouvre plus. */}
+        <GhostChip />
         <UpdateChip />
 
         <div className="hidden md:block shrink-0" data-header-help><PageHelp pageId={activeView || ""} role={currentUser?.role} /></div>
