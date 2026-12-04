@@ -848,7 +848,7 @@
 "Travail terminé à vérifier": "Finished work to check",
 "Une photo n'a pas pu être envoyée. Réessayez.": "A photo could not be sent. Try again.",
 "La mission sera validée. Cette action ne peut pas être annulée.": "The mission will be validated. This action cannot be undone.",
-"Ajouter un Opérateur": "Add an operator",
+"Ajouter un Employé": "Add an employee",
 "Accès : vacation": "Access: shift",
 "Niveau": "Level",
 "Quantité totale": "Total quantity",
@@ -1104,7 +1104,7 @@
   "Facturation": "Invoicing",
 "Opérateurs et sessions": "Operators and sessions",
 "Équipe, statuts et sessions": "Team, statuses and sessions",
-"Opérateurs de l'équipe": "Team operators",
-"Touchez un opérateur pour ouvrir sa fiche : session, profil, modification, accès, blocage.": "Tap an operator to open their sheet: session, profile, edit, access, block.",
+"Employés de l'équipe": "Team employees",
+"Touchez un employé pour ouvrir sa fiche : session, profil, modification, accès, blocage.": "Tap an employee to open their sheet: session, profile, edit, access, block.",
   "Validations de mon équipe": "My team's validations"
 }

@@ -330,7 +330,7 @@ export const EmployeesManagement: React.FC<EmployeesManagementProps> = ({
   const formOpen = section === 'employees' && (showAddModal || !!editingUser); // grand écran : le formulaire prend la place de la liste (contenu de page, pas de fenêtre)
 
   return (
-    <div className="space-y-4 sm:space-y-3 max-w-none mx-auto px-1.5 sm:px-3 lg:px-4 py-4 sm:py-6">
+    <div className="space-y-4 sm:space-y-5 max-w-none mx-auto px-1.5 sm:px-3 lg:px-4 py-4 sm:py-6">
       
       {section === 'employees' && (
         <div className={formOpen ? 'lg:hidden' : ''}>
@@ -342,10 +342,10 @@ export const EmployeesManagement: React.FC<EmployeesManagementProps> = ({
           </div>
           <div>
             <h2 className="text-lg sm:text-xl font-bold font-tactical text-white">
-              Opérateurs de l'équipe
+              Employés de l'équipe
             </h2>
             <p className="text-xs text-slate-400 font-mono mt-0.5">
-              Touchez un opérateur pour ouvrir sa fiche : session, profil, modification, accès, blocage.
+              Touchez un employé pour ouvrir sa fiche : session, profil, modification, accès, blocage.
             </p>
           </div>
         </div>
@@ -356,7 +356,7 @@ export const EmployeesManagement: React.FC<EmployeesManagementProps> = ({
             className="w-full sm:w-auto px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-tactical font-bold text-xs uppercase tracking-wider rounded-lg shadow-lg shadow-emerald-950/50 flex items-center justify-center gap-2 transition-all"
           >
             <Plus className="w-4 h-4" />
-            <span>Ajouter un Opérateur</span>
+            <span>Ajouter un Employé</span>
           </button>
           <button
             type="button"
@@ -371,7 +371,7 @@ export const EmployeesManagement: React.FC<EmployeesManagementProps> = ({
       </div>
 
       {/* ===== LISTE DES OPÉRATEURS : compacte, sans boutons de gestion sur chaque ligne. Toucher une ligne ouvre la fiche (OperatorSheet) avec toutes les actions. ===== */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2" data-testid="live-counters">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3" data-testid="live-counters">
         {(['working', 'online', 'pause', 'offline'] as const).map(s => (
           <button key={s} type="button" onClick={() => setFilters(f => ({ ...f, live: f.live === s ? 'all' : s }))} data-testid={`live-counter-${s}`}
             className={`min-h-[52px] px-3 py-2 rounded-xl border flex items-center gap-2.5 text-left cursor-pointer transition-colors ${filters.live === s ? 'bg-slate-700 border-slate-400' : 'bg-[#131c28] border-slate-800 hover:border-slate-600'}`}>
@@ -381,16 +381,16 @@ export const EmployeesManagement: React.FC<EmployeesManagementProps> = ({
         ))}
       </div>
 
-      <div className="bg-[#131c28] p-3 rounded-xl border border-slate-800 space-y-3">
+      <div className="bg-[#131c28] p-4 rounded-xl border border-slate-800 space-y-4">
         <div className="relative">
           <Search className="w-5 h-5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
           <input type="search" value={filters.search} onChange={e => setFilters(f => ({ ...f, search: e.target.value }))} data-testid="op-search"
-            placeholder={en ? 'Search an operator: name, username, phone, day or night…' : 'Rechercher un opérateur : nom, identifiant, téléphone, jour ou nuit…'}
-            aria-label={en ? 'Search an operator' : 'Rechercher un opérateur'}
+            placeholder={en ? 'Search an employee: name, username, phone, day or night…' : 'Rechercher un employé : nom, identifiant, téléphone, jour ou nuit…'}
+            aria-label={en ? 'Search an employee' : 'Rechercher un employé'}
             className="w-full min-h-[48px] pl-10 pr-11 rounded-xl bg-slate-900 border border-slate-600 text-slate-100 text-sm placeholder:text-slate-500 focus:outline-none focus:border-emerald-500" />
           {filters.search && <button type="button" onClick={() => setFilters(f => ({ ...f, search: '' }))} aria-label={en ? 'Clear search' : 'Effacer la recherche'} className="absolute right-1.5 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full text-slate-300 hover:bg-slate-700 flex items-center justify-center cursor-pointer"><X className="w-4 h-4" /></button>}
         </div>
-        <div className="flex flex-wrap gap-x-5 gap-y-2.5 text-xs">
+        <div className="flex flex-wrap gap-x-6 gap-y-4 text-xs">
           {([
             [en ? 'Shift' : 'Vacation', 'shift', [['all', en ? 'All' : 'Toutes'], ['day', en ? 'Day' : 'Jour'], ['night', en ? 'Night' : 'Nuit']]],
             [en ? 'Account' : 'Compte', 'account', [['all', en ? 'All' : 'Tous'], ['active', en ? 'Active' : 'Actifs'], ['blocked', en ? 'Blocked' : 'Bloqués']]],
@@ -413,13 +413,13 @@ export const EmployeesManagement: React.FC<EmployeesManagementProps> = ({
           </label>
         </div>
         <div className="flex items-center justify-between gap-2 text-xs text-slate-400">
-          <span data-testid="op-count">{shown.length} {en ? 'of' : 'sur'} {allEmployees.length} {en ? 'operators' : 'opérateurs'}</span>
+          <span data-testid="op-count">{shown.length} {en ? 'of' : 'sur'} {allEmployees.length} {en ? 'employees' : 'employés'}</span>
           {activeFilterCount(filters) > 0 && <button type="button" onClick={() => setFilters(OP_FILTERS_DEFAULT)} data-testid="op-reset" className="min-h-[36px] px-3 rounded-lg border border-slate-600 text-slate-200 hover:bg-slate-700 cursor-pointer">{en ? 'Reset filters' : 'Réinitialiser les filtres'}</button>}
         </div>
       </div>
 
-      <ul className="space-y-2" data-testid="op-list">
-        {shown.length === 0 && <li className="p-6 text-center text-sm text-slate-400 bg-[#0f1722] rounded-xl border border-slate-800">{allEmployees.length === 0 ? (en ? 'No operator yet.' : 'Aucun opérateur pour le moment.') : (en ? 'No operator matches the filters.' : 'Aucun opérateur ne correspond à la recherche ou aux filtres.')}</li>}
+      <ul className="space-y-3" data-testid="op-list">
+        {shown.length === 0 && <li className="p-6 text-center text-sm text-slate-400 bg-[#0f1722] rounded-xl border border-slate-800">{allEmployees.length === 0 ? (en ? 'No employee yet.' : 'Aucun employé pour le moment.') : (en ? 'No employee matches the filters.' : 'Aucun employé ne correspond à la recherche ou aux filtres.')}</li>}
         {shown.map(({ user: emp, live }) => {
           const blocked = emp.status === 'blocked';
           const pend = pendingOf(emp.id);
@@ -520,7 +520,7 @@ export const EmployeesManagement: React.FC<EmployeesManagementProps> = ({
           Demandes d'Avances sur Salaire en Attente ({pendingAdvances.length})
         </h3>
         <p className="text-xs text-slate-400 font-mono mb-4">
-          Validation des avances demandées par les opérateurs ("DMD d'avance").
+          Validation des avances demandées par les employés ("DMD d'avance").
         </p>
 
         {pendingAdvances.length === 0 ? (
@@ -585,7 +585,7 @@ export const EmployeesManagement: React.FC<EmployeesManagementProps> = ({
           <div className="bg-[#0f1722] border border-slate-700 w-full max-w-md lg:max-w-none rounded-xl p-5 sm:p-6 space-y-4 text-xs font-mono shadow-2xl my-6 lg:my-0">
             <button type="button" onClick={() => setEditingUser(null)} className="hidden lg:inline-flex items-center gap-1.5 text-slate-300 hover:text-white text-xs font-bold min-h-[44px]" data-page-back>← Retour à la liste</button>
             <h3 className="font-tactical font-bold text-white text-base">
-              Modifier Opérateur: {editingUser.name}
+              Modifier Employé : {editingUser.name}
             </h3>
 
             <form onSubmit={fb('save', handleSaveEdit)} className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:gap-x-8 items-start" data-form-wide>
@@ -717,7 +717,7 @@ export const EmployeesManagement: React.FC<EmployeesManagementProps> = ({
           <div className="bg-[#0f1722] border border-slate-700 w-full max-w-md lg:max-w-none rounded-xl p-5 sm:p-6 space-y-4 text-xs font-mono shadow-2xl my-6 lg:my-0">
             <button type="button" onClick={() => setShowAddModal(false)} className="hidden lg:inline-flex items-center gap-1.5 text-slate-300 hover:text-white text-xs font-bold min-h-[44px]" data-page-back>← Retour à la liste</button>
             <h3 className="font-tactical font-bold text-white text-base">
-              Enregistrer un Nouvel Opérateur
+              Enregistrer un Nouvel Employé
             </h3>
 
             {addUserError && (
@@ -809,7 +809,7 @@ export const EmployeesManagement: React.FC<EmployeesManagementProps> = ({
                 <label className="block text-slate-300 uppercase mb-1">Équipe (facultatif)</label>
                 <input list="df-teams" value={newTeam} onChange={e => setNewTeam(e.target.value)} maxLength={40} placeholder="ex: Équipe Nord" className="w-full bg-[#141e2a] border border-slate-700 rounded-lg p-2 text-white" />
                 <datalist id="df-teams">{[...new Set(users.map(u => (u.team || '').trim()).filter(Boolean))].map(t => <option key={t} value={t} />)}</datalist>
-                <p className="text-[11px] text-slate-400 mt-1">Un Chef d'équipe valide les sessions des opérateurs qui ont le même nom d'équipe.</p>
+                <p className="text-[11px] text-slate-400 mt-1">Un Chef d'équipe valide les sessions des employés qui ont le même nom d'équipe.</p>
               </div>
               )}
 
@@ -877,7 +877,7 @@ export const EmployeesManagement: React.FC<EmployeesManagementProps> = ({
             </div>
 
             <div className="bg-[#141e2a] p-3 rounded-xl border border-slate-800 text-xs font-mono">
-              <div className="text-slate-400">Opérateur : <strong className="text-white">{reviewAdvanceModal.employeeName}</strong></div>
+              <div className="text-slate-400">Employé : <strong className="text-white">{reviewAdvanceModal.employeeName}</strong></div>
               <div className="text-slate-400 mt-1">Montant : <strong className="text-amber-400">{reviewAdvanceModal.amount.toLocaleString()} Ar</strong></div>
             </div>
 
