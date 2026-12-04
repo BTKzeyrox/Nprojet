@@ -28,6 +28,7 @@
     "check:header-tabs": "npx --yes tsx scripts/check-header-tabs.ts",
     "check:topbar-gap": "npx --yes tsx scripts/check-topbar-gap.ts",
     "check:menu-simple": "npx --yes tsx scripts/check-menu-simple.ts",
+    "check:sb-badge": "npx --yes tsx scripts/check-sb-badge.ts",
     "check:tenant": "npx --yes tsx scripts/check-tenant.ts",
     "check:super": "npx --yes tsx scripts/check-super.ts",
     "check:keyboard": "npx --yes tsx scripts/check-keyboard.ts",

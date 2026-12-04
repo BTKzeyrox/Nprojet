@@ -617,7 +617,7 @@ html.theme-light [class~="bg-gradient-to-tl"] .text-white { color:#fff }
 .df-sb-compact > div:nth-child(3) { padding: .5rem .35rem; }
 .df-sb-compact nav button { justify-content: center; padding: .5rem 0; position: relative; }
 .df-sb-compact nav button > div { justify-content: center; }
-.df-sb-compact nav button > span { position: absolute; top: 4px; right: 8px; margin: 0; padding: 0; width: 8px; height: 8px; min-width: 0; border-radius: 9999px; font-size: 0; overflow: hidden; background: #f59e0b; border: 0; }
+.df-sb-compact nav button > span { position: absolute; top: 4px; right: 8px; margin: 0; padding: 0; width: 8px; height: 8px; min-width: 0; border-radius: 9999px; font-size: 0; overflow: hidden; background: #dc2626; border: 0; }
 .df-sb-compact > div:nth-child(4) { padding: .5rem .35rem; }
 .df-sb-compact .grid-cols-2 { grid-template-columns: 1fr; }
 .df-sb-compact > div:nth-child(4) button { padding-left: .25rem; padding-right: .25rem; }
@@ -796,7 +796,8 @@ aside.df-sb .df-sb-item[aria-current="page"] { background-color: var(--sb-active
 aside.df-sb .df-sb-item svg, aside.df-sb .df-sb-item span { color: inherit !important; }
 aside.df-sb .df-sb-badge { background-color: var(--sb-badge) !important; color: var(--sb-badge-t) !important; }
 aside.df-sb .df-sb-item[aria-current="page"] .df-sb-badge { background-color: rgba(255,255,255,.22) !important; color: #fff !important; }
-aside.df-sb .df-sb-badge.df-sb-alert { background-color: #f59e0b !important; color: #fff !important; }
+aside.df-sb .df-sb-badge.df-sb-alert { background-color: #dc2626 !important; color: #fff !important; box-shadow: 0 0 0 2px #fff; font-size: 12px; font-weight: 800; font-variant-numeric: tabular-nums; min-width: 22px; text-align: center; line-height: 1.25; } /* rouge uni (blanc sur jaune doré se lisait mal) ; liseré blanc pour se détacher du bouton */
+html.theme-dark aside.df-sb .df-sb-badge.df-sb-alert { box-shadow: 0 0 0 2px #0a1628; }
 aside.df-sb .df-sb-btn { background-color: var(--sb-btn) !important; color: var(--sb-btn-t) !important; border-color: var(--sb-line) !important; }
 aside.df-sb .df-sb-btn:hover { background-color: var(--sb-btn-h) !important; }
 aside.df-sb .df-sb-warn { background-color: #f59e0b !important; color: #fff !important; border-color: #f59e0b !important; }
