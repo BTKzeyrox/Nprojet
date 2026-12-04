@@ -14,7 +14,7 @@ const worksheet = (): TaskGuide => ({
   id: 'worksheet', title: b('Saisir la feuille du jour', 'Fill in the daily sheet'),
   steps: [
     { id: 'ws-1', page: 'worksheet', target: { texts: [b('Type de travail', 'Work type')] }, title: b('Date et type', 'Date and type'), text: b('Choisis la date et le type de travail.', 'Pick the date and the work type.'), missing: b('Ouvre « Feuille du jour » dans le menu.', 'Open "Daily sheet" in the menu.') },
-    { id: 'ws-2', page: 'worksheet', target: { texts: [b('Tous présents', 'All present')] }, title: b('Remplir vite', 'Fill in fast'), text: b('« Tous présents » ou une quantité pour tous remplit les cases vides.', '"All present" or one quantity for all fills the empty boxes.'), missing: b('Ajoute d\'abord des opérateurs à ta liste.', 'First add operators to your list.') },
+    { id: 'ws-2', page: 'worksheet', target: { texts: [b('Tous présents', 'All present')] }, title: b('Remplir vite', 'Fill in fast'), text: b('« Tous présents » ou une quantité pour tous remplit les cases vides.', '"All present" or one quantity for all fills the empty boxes.'), missing: b('Ajoute d\'abord des employés à ta liste.', 'First add employees to your list.') },
     { id: 'ws-3', page: 'worksheet', target: { texts: [b('Enregistrer la feuille', 'Save the sheet')] }, title: b('Enregistrer', 'Save'), text: b('Enregistre : les lignes refusées restent à corriger.', 'Save: rejected lines stay to be fixed.'), missing: b('Remplis au moins une ligne.', 'Fill in at least one line.') },
   ],
 });
@@ -39,7 +39,7 @@ export function taskGuides(role: unknown): TaskGuide[] {
   if (role === 'admin') return [...w, {
     id: 'add-operator', title: b('Ajouter un employé', 'Add an employee'),
     steps: [
-      { id: 'ad-1', page: 'employees', target: { texts: [b('Ajouter un Opérateur', 'Add Operator')] }, title: b('Ajouter', 'Add'), text: b('Touche « Ajouter un Opérateur ».', 'Tap "Add Operator".'), missing: b('Ouvre « Opérateurs » dans le menu.', 'Open "Operators" in the menu.') },
+      { id: 'ad-1', page: 'employees', target: { texts: [b('Ajouter un Employé', 'Add Employee')] }, title: b('Ajouter', 'Add'), text: b('Touche « Ajouter un Employé ».', 'Tap "Add Employee".'), missing: b('Ouvre « Employés » dans le menu.', 'Open "Employees" in the menu.') },
       { id: 'ad-2', page: 'employees', target: null, title: b('Ses accès', 'Their access'), text: b('Remplis le nom, l\'identifiant et le mot de passe, puis donne-les-lui.', 'Fill in the name, username and password, then give them to the person.') },
     ],
   }, validate('Débuts', 'Starts'), invoice()];

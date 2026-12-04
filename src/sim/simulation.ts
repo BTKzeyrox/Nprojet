@@ -14,7 +14,7 @@ import { mondayOf, planAddDays, type Shift } from '../utils/planning';
 
 export const SIM_PREFIX = 'sim-';
 export const SIM_DAYS = 60; // la simulation couvre environ les 60 derniers jours (2 mois ; début au 1er du mois si le premier mois n'a plus que quelques jours)
-export const SIM_PAY_PER_MISSION = 5000; // Ar versés à l'opérateur par mission validée
+export const SIM_PAY_PER_MISSION = 5000; // Ar versés à l'employé par mission validée
 /** Prix facturés au client, par type de mission (les types sans prix propre prennent le prix par défaut). Aucun prix propre à un client : factures et Finances donnent ainsi le même chiffre. */
 export const SIM_PRICES = { client_price_default_ar: 8000, client_prices_by_type: { 'CONTRÔLE QUALITÉ': 10000, 'WEB': 13000, 'ADMINISTRATIF': 9000, 'AIDE': 7000 } as Record<string, number> };
 export const SIM_BUDGETS: Record<string, number> = { Loyer: 25000, Internet: 12000, Achats: 9000, Transport: 8000 };
@@ -119,7 +119,7 @@ export function buildSimulation(opts: SimOptions): SimData {
   };
   const onApprovedLeave = (opId: string, date: string): boolean => leaveSpecs.some(l => { const [a, b] = leaveSpan(l); return l.status === 'approved' && l.op?.id === opId && date >= a && date <= b; });
 
-  // ----- Missions faites par les opérateurs : 60 jours, jamais le dimanche, ~9 % refusées -----
+  // ----- Missions faites par les employés : 60 jours, jamais le dimanche, ~9 % refusées -----
   const posts: PostSession[] = [];
   let n = 0;
   // Heure de début : la plupart du temps à l'heure (de 15 min avant à 10 min après l'heure de la vacation, sous la tolérance de 15 min du site) ; environ 3 % de jours avec un retard
@@ -144,7 +144,7 @@ export function buildSimulation(opts: SimOptions): SimData {
       created_at: iso(date, startH % 24, startM), updated_at: iso(date, (startH + 2) % 24, endM),
     } as PostSession;
   };
-  // Chaque mois et chaque opérateur : `monthly` missions validées, réparties sur les jours de travail, de 1 à 5 par jour (quelques jours sans mission). Le mois en cours compte presque tout son objectif (il finit dans 1 à 2 jours).
+  // Chaque mois et chaque employé : `monthly` missions validées, réparties sur les jours de travail, de 1 à 5 par jour (quelques jours sans mission). Le mois en cours compte presque tout son objectif (il finit dans 1 à 2 jours).
   const months: string[] = [];
   for (let m = monthOf(start); m <= monthOf(today); m = nextMonth(m)) months.push(m);
   for (const month of months) {

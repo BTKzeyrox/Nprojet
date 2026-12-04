@@ -12,7 +12,7 @@ export function generateProofPlaceholder(params: {
   <rect width="1280" height="720" fill="#f8fafc"/>
   <rect x="0" y="0" width="1280" height="120" fill="#1e293b"/>
   <text x="60" y="76" font-family="Arial,Helvetica,sans-serif" font-size="40" font-weight="700" fill="#ffffff">Gestion Pro · Justificatif</text>
-  <text x="60" y="230" font-family="Arial,Helvetica,sans-serif" font-size="28" fill="#475569">Opérateur</text>
+  <text x="60" y="230" font-family="Arial,Helvetica,sans-serif" font-size="28" fill="#475569">Employé</text>
   <text x="60" y="280" font-family="Arial,Helvetica,sans-serif" font-size="44" font-weight="700" fill="#0f172a">${esc(operatorName)}</text>
   <text x="60" y="380" font-family="Arial,Helvetica,sans-serif" font-size="28" fill="#475569">Mission</text>
   <text x="60" y="430" font-family="Arial,Helvetica,sans-serif" font-size="40" font-weight="700" fill="#0f172a">${esc(clientTag)}</text>

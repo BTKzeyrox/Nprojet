@@ -192,7 +192,7 @@ export function buildDemoStock(): { products: Product[]; stock: StockMove[] } {
       const key = ymd(d);
       const monthsAgo = (today.getFullYear() - d.getFullYear()) * 12 + today.getMonth() - d.getMonth();
       if (d.getDate() === 1 && monthsAgo >= noRestock) add('in', monthsAgo === 11 ? lot * 2 : lot, key, monthsAgo === 11 ? 'Stock de départ' : 'Réapprovisionnement', Math.round(buy * (0.95 + r() * 0.1) / 100) * 100);
-      if (r() < perDay && have > 0) add('out', Math.min(have, i === 0 ? 1 + Math.floor(r() * 3) : 1), key, i === 0 ? 'Impression des missions' : 'Remis à un opérateur');
+      if (r() < perDay && have > 0) add('out', Math.min(have, i === 0 ? 1 + Math.floor(r() * 3) : 1), key, i === 0 ? 'Impression des missions' : 'Remis à un employé');
     }
   });
   stock.sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id));

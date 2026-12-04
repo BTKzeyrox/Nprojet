@@ -10,7 +10,7 @@ export const PAPER_MAX_DAYS = 7;
 export const PAPER_MAX_NAMES = 200;
 
 export interface PaperType { name: string; measure: string; unit?: string }
-/** Page HTML autonome (sans script) : une ligne par opérateur, une colonne par jour (date en tête), des cases vides à remplir au stylo.
+/** Page HTML autonome (sans script) : une ligne par employé, une colonne par jour (date en tête), des cases vides à remplir au stylo.
  *  Quantité : « Qté » + « Refus » par jour ; présence : « P » (présent, en retard, demi, absent à cocher à la main) ; heures : « H ». */
 export function paperSheetHtml(names: string[], type: PaperType, start: string, days: number, lang: 'fr' | 'en', company = ''): string {
   const fr = lang !== 'en';

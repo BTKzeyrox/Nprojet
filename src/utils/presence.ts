@@ -1,4 +1,4 @@
-// Présence des opérateurs : file d'attente « sans mission », missions libres, durée de connexion du jour ; lit le store.
+// Présence des employés : file d'attente « sans mission », missions libres, durée de connexion du jour ; lit le store.
 // Le STATUT (En cours / En ligne / En pause / Hors ligne) n'est PLUS calculé ici : une seule règle pour tout le site, `liveStatus` dans presenceStatus.ts.
 // Utilisé par : DayDetailsModal.tsx, OperatorSheet.tsx, PayrollAdmin.tsx, QueueButton.tsx, notifications.ts, CalendarView.tsx, AdminDashboard.tsx, EmployeesManagement.tsx et 1 autre.
 // Pour modifier : en ligne = signe de vie de moins de 120 s (ONLINE_MS) ; ne pas se fier à is_online (resté bloqué sur vrai) ; dayMada = jour de Madagascar (UTC+3).
@@ -9,7 +9,7 @@ import { liveStatus } from './presenceStatus';
 import { serverNowMs } from './serverClock';
 import { isOpenMission } from './postPay';
 
-// Un opérateur est « en ligne » s'il a donné signe de vie il y a moins de 120 s
+// Un employé est « en ligne » s'il a donné signe de vie il y a moins de 120 s
 export { ONLINE_MS };
 const OPEN = ['pending_start', 'active', 'pending_end'];
 

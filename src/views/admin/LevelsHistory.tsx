@@ -1,4 +1,4 @@
-// Tableau de l'historique mensuel des niveaux : pour chaque opérateur et chacun des 6 derniers mois, missions validées et niveau.
+// Tableau de l'historique mensuel des niveaux : pour chaque employé et chacun des 6 derniers mois, missions validées et niveau.
 // Utilisé par : PerformancePage.tsx.
 // Pour modifier : tout est calculé, jamais saisi : db.getPosts() et les niveaux de Réglages (perf_levels), avec src/utils/monthLevel.ts. Textes en français seulement.
 import React, { useEffect, useState } from 'react';
@@ -8,7 +8,7 @@ import { todayMada } from '../../utils/stats';
 
 const TONE = ['text-amber-300', 'text-slate-200', 'text-emerald-300', 'text-cyan-300'];
 
-/** Historique mensuel : pour chaque opérateur et chacun des 6 derniers mois, les missions validées et le niveau (calculés, jamais saisis). */
+/** Historique mensuel : pour chaque employé et chacun des 6 derniers mois, les missions validées et le niveau (calculés, jamais saisis). */
 export const LevelsHistory: React.FC = () => {
   const [, force] = useState(0);
   useEffect(() => db.subscribe(() => force(n => n + 1)), []);
@@ -22,11 +22,11 @@ export const LevelsHistory: React.FC = () => {
       <div className="p-3 text-[11px] text-slate-400 font-mono">
         Niveau d'après les missions validées du mois : {cfg.names.map((n, i) => `${n}${i === 0 ? '' : ` dès ${cfg.mins[i - 1]}`}`).join(' · ')}. « Très faible » sous {cfg.very_low}. Le mois en cours n'est pas fini.
       </div>
-      {emps.length === 0 ? <div className="p-4 text-sm text-slate-400 font-mono">Aucun opérateur.</div> : (
+      {emps.length === 0 ? <div className="p-4 text-sm text-slate-400 font-mono">Aucun employé.</div> : (
         <table className="w-full">
           <thead>
             <tr className="text-[11px] font-mono text-slate-400">
-              <th className={`${cell} text-left font-normal`}>Opérateur</th>
+              <th className={`${cell} text-left font-normal`}>Employé</th>
               {months.map((m, i) => <th key={m} className={`${cell} text-right font-normal`}>{monthLabel(m)}{i === 0 ? ' (en cours)' : ''}</th>)}
             </tr>
           </thead>

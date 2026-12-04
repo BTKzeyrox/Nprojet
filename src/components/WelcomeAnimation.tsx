@@ -39,7 +39,7 @@ export const WelcomeAnimation: React.FC<WelcomeAnimationProps> = ({ user, onComp
         </div>
         <p className={`mt-4 text-xs font-bold tracking-[0.18em] uppercase ${L ? 'text-blue-600' : 'text-blue-400'}`}>Gestion Pro</p>
         <h2 className="mt-1 text-2xl font-extrabold break-words">Bonjour {firstName}</h2>
-        <p className={`text-sm mt-1 ${L ? 'text-slate-500' : 'text-slate-400'}`}>{user.role === 'admin' ? 'Responsable' : 'Opérateur'}</p>
+        <p className={`text-sm mt-1 ${L ? 'text-slate-500' : 'text-slate-400'}`}>{user.role === 'admin' ? 'Responsable' : 'Employé'}</p>
 
         <div className="mt-6">
           <div className={`h-2.5 w-full rounded-full overflow-hidden ${L ? 'bg-slate-200' : 'bg-white/10'}`}>

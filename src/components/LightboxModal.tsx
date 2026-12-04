@@ -234,7 +234,7 @@ export const LightboxModal: React.FC<LightboxModalProps> = ({
 
   const round = 'w-11 h-11 rounded-full flex items-center justify-center bg-white/12 hover:bg-white/25 backdrop-blur text-white cursor-pointer transition-colors shrink-0';
   const info = [
-    operatorName && { k: 'Opérateur', v: operatorName },
+    operatorName && { k: 'Employé', v: operatorName },
     clientTag && { k: 'Mission', v: clientTag },
     score !== undefined && { k: 'Quantité vérifiée', v: formatScoreM(score) },
     timestamp && { k: 'Horodatage', v: timestamp },

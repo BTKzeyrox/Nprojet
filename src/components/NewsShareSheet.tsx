@@ -29,7 +29,7 @@ export const NewsShareSheet: React.FC<{ post: NewsPost; me: User; light: boolean
   const restricted = isRestricted(post);
 
   const targets = useMemo(() => {
-    const list: { id: string; title: string; sub: string; user?: User }[] = [{ id: 'all', title: 'Groupe général', sub: 'Tous les opérateurs + responsable' }];
+    const list: { id: string; title: string; sub: string; user?: User }[] = [{ id: 'all', title: 'Groupe général', sub: 'Tous les employés + responsable' }];
     db.getGroups().forEach(g => list.push({ id: g.id, title: g.name, sub: `${g.members.length} membres` }));
     db.getUsers().filter(u => u.id !== me.id && u.status !== 'blocked').forEach(u => list.push({ id: u.id, title: u.name, sub: u.role === 'admin' ? 'Responsable' : `@${u.username}`, user: u }));
     return list;

@@ -2,22 +2,22 @@
 // Ce fichier dit QUOI peut attendre, COMBIEN de temps, COMMENT fusionner, ce qui va dans « À revoir » et comment verrouiller. Les étapes suivantes
 // (copie locale M13.3, service worker M13.4, file d'attente M13.5, écrans M13.6, serveur M13.7) s'appuient dessus.
 // Décisions de BTK (2026-10-24, `TODO_MODULES.md` module 13) :
-//  • Hors ligne : l'opérateur (missions, messages, Actualités, photos, ses tableaux) ET l'admin (missions, stock, clients, Actualités, messages) ;
+//  • Hors ligne : l'employé (missions, messages, Actualités, photos, ses tableaux) ET l'admin (missions, stock, clients, Actualités, messages) ;
 //    factures et devis seulement en BROUILLON sans numéro ; paiements, paie, avances, comptes, mots de passe : EN LIGNE seulement.
 //  • Rien n'est jamais supprimé en silence : ce que le serveur refuse ou ce qui est trop vieux va dans « À revoir » (texte gardé, copiable).
 //  • Le serveur gagne en cas de conflit ; le texte de la personne reste dans « À revoir ».
 //  • Heure : celle du serveur (réception) sert à la paie et à la présence ; l'heure du téléphone n'est qu'une note.
-//  • Copie locale : opérateur 7 jours, admin 24 heures ; code de verrouillage (4 à 8 chiffres) pour ouvrir l'appli hors ligne.
+//  • Copie locale : employé 7 jours, admin 24 heures ; code de verrouillage (4 à 8 chiffres) pour ouvrir l'appli hors ligne.
 
 export type Role = 'admin' | 'employee' | 'accountant' | 'team_lead';
 export interface Bilingual { fr: string; en: string }
 
 // ---------- Limites ----------
 export interface OfflineLimits {
-  operator_days: number; // une action d'opérateur attend au plus N jours
+  operator_days: number; // une action d'employé attend au plus N jours
   admin_days: number; // idem pour l'admin
   admin_copy_hours: number; // la copie locale de l'admin est jetée après N heures sans connexion
-  operator_copy_days: number; // idem pour l'opérateur
+  operator_copy_days: number; // idem pour l'employé
   max_ops: number; // actions en attente (hors « À revoir »)
   max_review: number; // éléments « À revoir »
   max_photos: number; // photos en attente
@@ -281,7 +281,7 @@ export function timeNote(deviceIso: string, receivedIso: string, flagMin = 5): T
 }
 
 // ---------- Session et copie locale ----------
-/** La copie locale est-elle trop vieille ? Admin : 24 h ; opérateur : 7 jours (à partir de la dernière synchro réussie). */
+/** La copie locale est-elle trop vieille ? Admin : 24 h ; employé : 7 jours (à partir de la dernière synchro réussie). */
 export function copyExpired(savedAtIso: string | undefined | null, role: Role, nowIso: string, limits: OfflineLimits = OFFLINE_DEFAULTS): boolean {
   const saved = time(savedAtIso || undefined), now = time(nowIso);
   if (!Number.isFinite(saved) || !Number.isFinite(now)) return true; // date illisible : on ne garde pas

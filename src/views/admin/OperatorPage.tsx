@@ -1,6 +1,6 @@
-// Page d'un opérateur : profil, état en direct, niveau, mission en cours, dernières sessions et liens vers son calendrier, ses messages et son historique.
+// Page d'un employé : profil, état en direct, niveau, mission en cours, dernières sessions et liens vers son calendrier, ses messages et son historique.
 // Utilisé par : App.tsx et prefetch.ts.
-// Pour modifier : la prop userId choisit l'opérateur ; données lues dans db (users, posts, avances, journal de sécurité). Les liens passent par onGo(vue). Textes en français seulement.
+// Pour modifier : la prop userId choisit l'employé ; données lues dans db (users, posts, avances, journal de sécurité). Les liens passent par onGo(vue). Textes en français seulement.
 import React, { useEffect, useState } from 'react';
 import { ArrowLeft, IdCard, Calendar, MessageSquare, DollarSign, ShieldAlert, ClipboardList } from 'lucide-react';
 import { db } from '../../db/store';
@@ -18,7 +18,7 @@ import { isOpenMission, isWorkLine } from '../../utils/postPay';
 interface Props {
   userId: string;
   onBack: () => void;
-  onGo: (view: string) => void; // ouvre une page en gardant ce opérateur en vue
+  onGo: (view: string) => void; // ouvre une page en gardant ce employé en vue
   onOpenCV: (u: User) => void;
 }
 
@@ -43,7 +43,7 @@ export const OperatorPage: React.FC<Props> = ({ userId, onBack, onGo, onOpenCV }
     return (
       <div className="max-w-3xl lg:max-w-none lg:px-4 mx-auto p-3 space-y-3">
         <button onClick={onBack} className="text-sm text-emerald-400 flex items-center gap-1.5 cursor-pointer"><ArrowLeft className="w-4 h-4" />Retour</button>
-        <div className="text-slate-300 text-sm">Opérateur introuvable.</div>
+        <div className="text-slate-300 text-sm">Employé introuvable.</div>
       </div>
     );
   }

@@ -15,7 +15,7 @@ const tab = (id: string, fr: string, en: string, extra: Partial<MenuTab> = {}): 
 export const ADMIN_GROUPS: MenuGroup[] = [
   { id: 'feed', fr: 'Actualités', en: 'News', tabs: [tab('feed', 'Actualités', 'News')] },
   { id: 'missions', fr: 'Missions', en: 'Missions', tabs: [tab('validations', 'À valider', 'To approve', { hide: 'validations' }), tab('grid', 'Tableau des missions', 'Mission board', { hide: 'grid' }), tab('history', 'Historique', 'History', { hide: 'history' }), tab('worksheet', 'Feuille du jour', 'Daily sheet'), tab('stats', 'Statistiques', 'Statistics', { hide: 'stats', hideIfAll: ['validations', 'grid', 'history'] })] },
-  { id: 'team', fr: 'Équipe', en: 'Team', tabs: [tab('employees', 'Opérateurs', 'Operators'), tab('active-post', 'Sessions', 'Sessions', { hide: 'active-post' }), tab('performance', 'Performance', 'Performance', { hide: 'performance' }), tab('hr', 'Ressources humaines', 'Human resources', { hide: 'hr' }), tab('advances', 'Paie', 'Payroll', { hide: 'advances' })] },
+  { id: 'team', fr: 'Équipe', en: 'Team', tabs: [tab('employees', 'Employés', 'Operators'), tab('active-post', 'Sessions', 'Sessions', { hide: 'active-post' }), tab('performance', 'Performance', 'Performance', { hide: 'performance' }), tab('hr', 'Ressources humaines', 'Human resources', { hide: 'hr' }), tab('advances', 'Paie', 'Payroll', { hide: 'advances' })] },
   { id: 'clients', fr: 'Clients', en: 'Clients', tabs: [tab('clients', 'Clients', 'Clients', { hide: 'clients' }), tab('invoices', 'Facturation', 'Invoicing', { hide: 'invoices' })] },
   { id: 'money', fr: 'Argent', en: 'Money', tabs: [{ id: 'finance', view: 'stats', statsTab: 'finance', hide: 'stats', fr: 'Finances', en: 'Finances' }, tab('treasury', 'Trésorerie', 'Treasury'), tab('accounting', 'Comptabilité', 'Accounting')] },
   { id: 'stock', fr: 'Stock', en: 'Stock', tabs: [tab('pos', 'Caisse', 'Cash register', { hide: 'pos' }), tab('storage', 'Stockage', 'Storage', { hide: 'storage' }), tab('purchasing', 'Achats', 'Purchasing', { hide: 'purchasing' })] },
@@ -26,7 +26,7 @@ export const ADMIN_GROUPS: MenuGroup[] = [
 ];
 export const MAX_TABS = 5;
 
-/** Menu de l'opérateur : inchangé (une entrée = une page). Il garde sa vue simple. */
+/** Menu de l'employé : inchangé (une entrée = une page). Il garde sa vue simple. */
 export const EMPLOYEE_VIEWS = ['feed', 'grid', 'active-post', 'advances', 'chat', 'calendar', 'hr', 'sheets', 'my-performance', 'settings'] as const;
 const EMPLOYEE_LABELS: Record<string, [string, string]> = {
   feed: ['Actualités', 'News'], grid: ['Contrats', 'Contracts'], 'active-post': ['Ma mission', 'My mission'], advances: ['Ma paie', 'My pay'], chat: ['Messagerie', 'Messaging'], calendar: ['Calendrier', 'Calendar'],
@@ -40,7 +40,7 @@ export const NON_MENU_VIEWS = ['profile', 'login', 'notifications'];
 
 const clone = (g: MenuGroup, tabs: MenuTab[]): MenuGroup => ({ ...g, tabs });
 
-/** Le menu d'un rôle : entrées et onglets visibles, pages cachées par le responsable retirées. Une entrée sans onglet disparaît. Rôle inconnu = opérateur. */
+/** Le menu d'un rôle : entrées et onglets visibles, pages cachées par le responsable retirées. Une entrée sans onglet disparaît. Rôle inconnu = employé. */
 export function menuFor(role: unknown, hiddenCsv: unknown = ''): MenuGroup[] {
   if (role !== 'admin' && role !== 'accountant' && role !== 'team_lead') {
     return EMPLOYEE_VIEWS.filter(v => !parseHidden(hiddenCsv, role).includes(v)).map(v => ({ id: v, fr: EMPLOYEE_LABELS[v][0], en: EMPLOYEE_LABELS[v][1], tabs: [tab(v, EMPLOYEE_LABELS[v][0], EMPLOYEE_LABELS[v][1])] }));

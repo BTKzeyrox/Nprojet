@@ -29,7 +29,7 @@ export interface PasswordResetRequest {
   phone: string;
   status: 'pending';
   created_at: string;
-  note?: string; // description facultative du opérateur
+  note?: string; // description facultative du employé
 }
 
 export interface AppSettings {
@@ -72,14 +72,14 @@ export interface AppSettings {
   badge_advance: boolean; // pastille « Avance à valider »
   badge_profile: boolean; // pastille « Profil à valider »
   badges_clickable: boolean; // un clic sur une pastille ouvre Validations
-  alert_idle_1_min: number; // 1re alerte « opérateur sans mission » (minutes)
+  alert_idle_1_min: number; // 1re alerte « employé sans mission » (minutes)
   alert_idle_2_min: number; // 2e alerte
   err_report_enabled: boolean; // envoi automatique des erreurs au journal
   err_max_per_session: number; // rapports automatiques maximum par session (quota d'appels)
-  err_hide_details: boolean; // cacher le détail technique aux opérateurs (ils voient seulement le numéro)
+  err_hide_details: boolean; // cacher le détail technique aux employés (ils voient seulement le numéro)
   err_report_button: boolean; // bouton « Signaler un problème »
   retry_seconds: number; // délai entre deux tentatives quand la connexion est perdue
-  maintenance_on: boolean; // site en maintenance (les opérateurs sont refusés, l'admin entre)
+  maintenance_on: boolean; // site en maintenance (les employés sont refusés, l'admin entre)
   maintenance_message: string;
   retention_days: number;
   grid_columns?: number; // colonnes de la grille des missions (2 à 10)
@@ -96,8 +96,8 @@ export interface AppSettings {
   health_acks?: unknown[]; // marques « Ignorer / Vérifié » de la Santé du site, partagées entre appareils (admin seulement ; le serveur les revérifie)
   stock_spaces?: { id: string; name: string }[]; // les stockages (Stockage 1, 2…) : admin seulement ; absent = un seul « Stockage 1 »
   stock_categories?: string[]; // catégories des produits du Stockage (admin seulement ; le serveur les revérifie) ; absent = liste par défaut
-  budgets?: Record<string, number>; // plafond mensuel par catégorie de dépense, en Ar (module 4) : admin seulement, jamais envoyé à un opérateur
-  acct_close?: import('../utils/accounting').CloseState; // clôture de la comptabilité (M14.6) : écrite par le serveur seulement (route accounting-close), jamais envoyée à un opérateur
+  budgets?: Record<string, number>; // plafond mensuel par catégorie de dépense, en Ar (module 4) : admin seulement, jamais envoyé à un employé
+  acct_close?: import('../utils/accounting').CloseState; // clôture de la comptabilité (M14.6) : écrite par le serveur seulement (route accounting-close), jamais envoyée à un employé
   company_log?: CompanyLogEntry[]; // historique des changements des Conditions (écrit par le serveur, admin seulement)
 }
 
@@ -113,7 +113,7 @@ export interface CompanySettings {
   clients: { new_days: number; regular_missions: number; regular_months: number; strategic_top_pct: number; strategic_months: number; strategic_min_missions: number; inactive_days: number };
   options: { invoice_per: 'client_month' | 'mission'; quotes_enabled: boolean; employee_sees_badges: boolean; employee_sees_attention: boolean; mission_requires_client: boolean; badges_enabled: boolean; keep_originals: boolean };
   texts: { internal_rules: string; customer_terms: string };
-  modules: { hidden: string }; // pages cachées du menu (liste d'identifiants séparés par des virgules) ; les opérateurs la reçoivent aussi
+  modules: { hidden: string }; // pages cachées du menu (liste d'identifiants séparés par des virgules) ; les employés la reçoivent aussi
   watch: { validate_hours: number; active_no_end_hours: number; late_count: number; late_window_days: number; absent_streak_days: number; refusal_rate_pct: number; refusal_min_missions: number; min_periods: number; ignore_days: number; min_duration_minutes: number; advance_pending_days: number; inactive_days: number; strategic_silent_days: number; dormant_days: number; others_pct: number; backup_max_hours: number; error_hours: number }; // seuils de la Santé du site partagés par toute l'équipe d'admins ; 0 = valeur de départ
   work: { business_model: string; pay_default: 'mission' | 'day' | 'hour' | 'piece' | 'commission' | 'fixed'; rate_day_ar: number; rate_hour_ar: number; rate_piece_ar: number; rate_commission_ar: number; rate_fixed_ar: number; stock_gap_pct: number; stats_lines: 'money' | 'all' | 'none'; late_rule: 'never' | 'per_minute' | 'per_15'; absence_paid_sick: boolean; absence_paid_leave: boolean; absence_paid_none: boolean; absence_paid_other: boolean; employee_entry: boolean; sheet_reminder: 'on' | 'off'; sheet_reminder_hour: string }; // module 26 : types de travail et paie (jamais envoyé à un employé)
 }
@@ -130,14 +130,14 @@ export interface ProfileChangeRequest {
   id: string;
   user_id: string;
   status: 'pending' | 'rejected';
-  reason?: string; // motif du refus (visible par le opérateur)
+  reason?: string; // motif du refus (visible par le employé)
   created_at: string;
   old: { name: string; username: string; phone: string; avatar_url: string };
   name: string;
   username: string;
   phone: string;
   avatar_url: string;
-  note?: string; // description facultative du opérateur
+  note?: string; // description facultative du employé
 }
 
 export type UserRole = 'admin' | 'employee' | 'accountant' | 'team_lead';
@@ -156,7 +156,7 @@ export interface User {
   pay_mode?: 'mission' | 'day' | 'hour' | 'piece' | 'commission' | 'fixed'; // module 26 : mode de paie de CET employé (absent = celui de l'entreprise, sinon « par mission »)
   pay_rate_ar?: number; // module 26 : son tarif (par jour, heure ou pièce, ou salaire fixe) ; absent = celui de l'entreprise
   is_online: boolean;
-  team?: string; // équipe (texte court, choisi par l'admin) : un Chef d'équipe valide les sessions des opérateurs de la même équipe
+  team?: string; // équipe (texte court, choisi par l'admin) : un Chef d'équipe valide les sessions des employés de la même équipe
   access_mode?: 'auto' | 'allow' | 'block'; // accès selon le shift : auto (défaut), toute heure, bloqué
   force_logout_at?: string; // déconnexion forcée par le responsable : heure prévue
   access_until?: string; // autorisation du responsable (demande hors horaires) : connexion permise jusqu'à cette heure
@@ -212,10 +212,10 @@ export interface PostSession {
   rejection_reason?: string;
   calculated_ar?: number; // 1M score = 1,000 Ar
   client_price_ar?: number; // prix client figé à la validation (les anciennes missions : calculé au besoin)
-  client_id?: string; // fiche client (module 1) : jamais envoyé à un opérateur ; copié depuis la mission
+  client_id?: string; // fiche client (module 1) : jamais envoyé à un employé ; copié depuis la mission
   notes?: string;
   tasks_done?: string[]; // identifiants des tâches cochées de la mission (module 6, M6.3)
-  start_notes?: string; // description facultative du opérateur au début de session
+  start_notes?: string; // description facultative du employé au début de session
   admin_notes?: string; // description facultative de l'admin à la validation
   /** Heures posées par le serveur (2026-11-01) : demande de début envoyée, début validé, fin envoyée, fin validée (ISO). Absentes des anciennes missions. */
   start_sent_at?: string;
@@ -302,7 +302,7 @@ export interface ChatMessage {
   poll?: { question: string; kind?: 'poll' | 'date' | 'ack'; options: { id: string; text: string }[]; closed: boolean; votes?: Record<string, string | string[]>; counts?: Record<string, number>; my?: string | string[] }; // auteur : tous les votes ; autre participant : comptes + son vote (le serveur cache les noms) // sondage dans la discussion (messagerie S1) : les votes sont visibles de tous les participants
 }
 
-// Groupe de discussion créé par l'admin ou un opérateur (recipient_id des messages = id du groupe, « grp_… »)
+// Groupe de discussion créé par l'admin ou un employé (recipient_id des messages = id du groupe, « grp_… »)
 export interface ChatGroup {
   id: string;
   name: string;
@@ -336,12 +336,12 @@ export interface ClientContract {
   target_rank: string;
   initial_score: number; // Début : modifiable par l'admin seulement
   current_score?: number; // Actuel du compte (mis à jour à la validation d'une fin de session)
-  account_proof_urls?: string[]; // Preuves du compte client (5 photos max) : l'admin les gère, les opérateurs les voient
+  account_proof_urls?: string[]; // Preuves du compte client (5 photos max) : l'admin les gère, les employés les voient
   target_score: number;
   recommended_shift: ShiftType | 'any';
   estimated_reward_ar: number;
   client_price_ar?: number; // prix client propre à cette mission (sinon : prix du type, sinon prix par défaut)
-  client_id?: string; // fiche client (module 1) ; les anciennes missions gardent leur texte libre `client_name` ; jamais envoyé à un opérateur
+  client_id?: string; // fiche client (module 1) ; les anciennes missions gardent leur texte libre `client_name` ; jamais envoyé à un employé
   priority: 'Haute' | 'Normale' | 'Urgente';
   due_date?: string; // date limite AAAA-MM-JJ (module 6, M6.1) ; facultative
   due_time?: string; // heure limite HH:MM ; seulement avec une date
@@ -369,7 +369,7 @@ export interface SearchResultItem {
   clientName?: string;
 }
 
-// Demande d'inscription d'un nouveau opérateur (validée par l'admin)
+// Demande d'inscription d'un nouveau employé (validée par l'admin)
 export interface SignupRequest {
   id: string;
   name: string;
@@ -378,11 +378,11 @@ export interface SignupRequest {
   shift: ShiftType;
   status: 'pending';
   created_at: string;
-  note?: string; // description facultative du opérateur
+  note?: string; // description facultative du employé
 }
 
-// Présence d'un opérateur (signe de vie, temps de connexion du jour, file d'attente « sans mission »)
-// Arrivée d'un opérateur un jour donné (première connexion) et temps connecté
+// Présence d'un employé (signe de vie, temps de connexion du jour, file d'attente « sans mission »)
+// Arrivée d'un employé un jour donné (première connexion) et temps connecté
 export interface AttendanceRow {
   user_id: string;
   day: string;

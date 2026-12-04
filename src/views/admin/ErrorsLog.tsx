@@ -1,4 +1,4 @@
-// Journal des erreurs : plantages, erreurs serveur et signalements des opérateurs, regroupés, à marquer résolus ou à copier pour Claude.
+// Journal des erreurs : plantages, erreurs serveur et signalements des employés, regroupés, à marquer résolus ou à copier pour Claude.
 // Utilisé par : App.tsx.
 // Pour modifier : les lignes sont chargées par db.fetchErrors et modifiées par db.updateError (pas de collection locale). Le texte du bouton « Copier pour Claude » est construit dans la fonction forClaude. Textes en français seulement.
 import { BUG_FIXES } from '../../data/bugFixes';
@@ -39,7 +39,7 @@ const KIND_CLS = (L: boolean): Record<Row['kind'], string> => ({
 });
 const when = (iso: string) => new Date(iso).toLocaleString('fr-FR', { timeZone: 'Indian/Antananarivo', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
 
-// Journal des erreurs : plantages, erreurs serveur et signalements des opérateurs, regroupés
+// Journal des erreurs : plantages, erreurs serveur et signalements des employés, regroupés
 export const ErrorsLog: React.FC = () => {
   const L = useApp().theme === 'light';
   const [rows, setRows] = useState<Row[]>([]);
@@ -70,7 +70,7 @@ export const ErrorsLog: React.FC = () => {
       `Page : ${r.page || '—'} · Rôle : ${r.role || '—'} · Version du site : ${r.version || '—'}`,
       `Appareil : ${r.device || '—'}`,
       r.users?.length ? `Comptes touchés : ${names(r.users)}` : '',
-      r.detail ? `Description de l’opérateur : ${r.detail}` : '',
+      r.detail ? `Description de l’employé : ${r.detail}` : '',
       r.screenshot_url ? `Capture : ${r.screenshot_url}` : '',
       r.stack ? `\nPile :\n${r.stack}` : '',
       '\nDemande : trouve la cause et propose un correctif (recap court puis j\'attends mon « GO » avant de coder).',

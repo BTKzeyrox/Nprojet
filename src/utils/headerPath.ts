@@ -3,7 +3,7 @@
 import { menuFor, locate, type MenuGroup, type MenuTab } from './menuGroups';
 import { goToEntry, goToTab } from './menuNav';
 
-const EXTRA: Record<string, [string, string]> = { notifications: ['Notifications', 'Notifications'], operator: ['Opérateur', 'Operator'], profile: ['Profil', 'Profile'] };
+const EXTRA: Record<string, [string, string]> = { notifications: ['Notifications', 'Notifications'], operator: ['Employé', 'Operator'], profile: ['Profil', 'Profile'] };
 export interface PathPart { key: string; label: string; group?: string; go?: () => void }
 
 /** Les morceaux du chemin : Gestion Pro › Entrée › Onglet (l'onglet n'est ajouté que si l'entrée en a plusieurs). */

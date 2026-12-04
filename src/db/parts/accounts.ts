@@ -24,7 +24,7 @@ export const accountsMethods = defineMethods({
     return [...this.profileRequests];
   },
 
-  // Opérateur : propose de nouvelles infos de profil (validation admin obligatoire)
+  // Employé : propose de nouvelles infos de profil (validation admin obligatoire)
   async submitProfileRequest(p: { name: string; username: string; phone: string; avatarUrl?: string; note?: string }): Promise<{ success: boolean; error?: string }> {
     const r = await this.api('profile-request', {
       method: 'POST',
@@ -46,7 +46,7 @@ export const accountsMethods = defineMethods({
   },
 
   // Demandes de nouveau mot de passe en attente (admin)
-  // Public : un futur opérateur demande un compte (validation par l'admin ensuite)
+  // Public : un futur employé demande un compte (validation par l'admin ensuite)
   async requestSignup(p: { name: string; username: string; password: string; phone: string; shift: string; note?: string; code?: string }): Promise<{ success: boolean; error?: string; company?: string }> {
     const r = await this.api('signup', { method: 'POST', body: JSON.stringify(p) });
     return r.ok ? { success: true, company: typeof r.data?.company === 'string' ? r.data.company : undefined } : { success: false, error: r.data?.error || 'Envoi impossible. Réessayez.' };
@@ -79,7 +79,7 @@ export const accountsMethods = defineMethods({
     return r.ok ? { success: true } : { success: false, error: r.data?.error || 'Erreur.' };
   },
 
-  // Arrivées du jour (admin : tous les opérateurs ; opérateur : la sienne)
+  // Arrivées du jour (admin : tous les employés ; employé : la sienne)
   async fetchAttendance(day: string): Promise<AttendanceRow[]> {
     const r = await this.api(`attendance?day=${encodeURIComponent(day)}`);
     return r.ok && Array.isArray(r.data?.rows) ? r.data.rows : [];
@@ -93,7 +93,7 @@ export const accountsMethods = defineMethods({
     return this.myQueue;
   },
 
-  // Opérateur : « je n'ai pas de mission » (join = true) ou quitter la file (join = false)
+  // Employé : « je n'ai pas de mission » (join = true) ou quitter la file (join = false)
   async setWaiting(join: boolean): Promise<{ success: boolean; error?: string }> {
     const r = await this.api('queue', { method: 'POST', body: JSON.stringify({ join }) });
     if (r.ok) await this.pull(true);
@@ -142,7 +142,7 @@ export const accountsMethods = defineMethods({
   getUsers(): User[] {
     return [...this.users];
   },
-  // Admin : accès d'un opérateur selon son shift (auto / toute heure / bloqué)
+  // Admin : accès d'un employé selon son shift (auto / toute heure / bloqué)
   setAccessMode(userId: string, mode: 'auto' | 'allow' | 'block'): { success: boolean } {
     const user = this.users.find(u => u.id === userId);
     if (!user || user.role === 'admin') return { success: false }; // le responsable n'est jamais limité

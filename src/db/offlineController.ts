@@ -2,7 +2,7 @@
 // Le magasin reste le SEUL à envoyer au serveur. Ce contrôleur : (1) garde sur l'appareil une copie des données et le miroir des changements en attente ;
 // (2) au démarrage, remet ces changements sur les données ; (3) permet d'ouvrir l'appli sans réseau avec la dernière copie ; (4) garde dans « À revoir »
 // ce que le serveur refuse ou ce qui est en conflit. Il ne parle jamais au réseau. Jamais actif en mode démo.
-// Opérateur : copie automatique, sans code. Admin : seulement avec un code de verrouillage (écran du M13.6) ; tant qu'il n'y en a pas, rien n'est gardé.
+// Employé : copie automatique, sans code. Admin : seulement avec un code de verrouillage (écran du M13.6) ; tant qu'il n'y en a pas, rien n'est gardé.
 import { clearImageCache } from '../utils/imageCache';
 import type { User } from '../types';
 import { OFFLINE_DEFAULTS, type Bilingual, type OfflineLimits, type OfflineOp, type Queue, type Role, collectionPolicy, copyText, discard, requeue as requeueOp, reviewList, summary } from '../utils/offline';
@@ -52,7 +52,7 @@ export interface OfflineOptions { lock?: WriterLock; kv?: KV; queueDelayMs?: num
 export interface OfflineStatus {
   enabled: boolean; locked: boolean; problem: string | null; pending: number; photos: number; review: OfflineOp[]; skipped: Skipped[]; copy_saved_at: string | null; oldest_pending: string | null;
   // Écrans (M13.6)
-  role: Role | null; can_offline: boolean; // ce rôle a le droit de travailler hors ligne (admin, opérateur)
+  role: Role | null; can_offline: boolean; // ce rôle a le droit de travailler hors ligne (admin, employé)
   has_vault: boolean; // une copie existe sur cet appareil (ouverte ou verrouillée)
   encrypted: boolean; needs_code: boolean; // needs_code : admin sans code, rien n'est gardé sur l'appareil
   wait_seconds: number; // attente imposée après des erreurs de code
@@ -345,7 +345,7 @@ export class OfflineController {
     });
   }
 
-  /** Opérateur seulement : retire le code (la copie n'est plus chiffrée). L'admin ne peut pas : son code est obligatoire. */
+  /** Employé seulement : retire le code (la copie n'est plus chiffrée). L'admin ne peut pas : son code est obligatoire. */
   async removePin(): Promise<PinResult> {
     if (!this.vault) return failPin(this.locked ? 'locked' : 'none');
     const v = this.vault;
@@ -372,7 +372,7 @@ export class OfflineController {
     this.writeWho(null);
     const again = this.lastUser;
     this.attachedFor = null; this.user = null; this.noVault = false;
-    if (again) await this.attach(again); // opérateur : une copie neuve est recréée ; admin : « pas encore de code »
+    if (again) await this.attach(again); // employé : une copie neuve est recréée ; admin : « pas encore de code »
     this.host.emit();
   }
 

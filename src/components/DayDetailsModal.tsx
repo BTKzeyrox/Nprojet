@@ -1,6 +1,6 @@
 // Fenêtre du détail d'une journée du calendrier : missions du jour, points gagnés, présence, preuves et contrats à échéance.
 // Utilisé par : App.tsx et prefetch.ts.
-// Pour modifier : props isOpen, dateStr, shifts, attendance, onBack et onOpenProofLightbox. Le nom de l'opérateur n'est montré qu'au responsable. Heures décalées à l'heure de Madagascar (+3 h).
+// Pour modifier : props isOpen, dateStr, shifts, attendance, onBack et onOpenProofLightbox. Le nom de l'employé n'est montré qu'au responsable. Heures décalées à l'heure de Madagascar (+3 h).
 import React from 'react';
 import { X, ArrowLeft, Calendar, Clock, Trophy, Eye, CheckCircle2, AlertTriangle, Lock } from 'lucide-react';
 import { PostSession, AttendanceRow } from '../types';
@@ -261,7 +261,7 @@ export const DayDetailsModal: React.FC<DayDetailsModalProps> = ({
                               imageUrl: shift.start_proof_url,
                               gallery: proofsOf(shift),
                               title: `Justificatif de départ - ${shift.client_name}`,
-                              subtitle: `Opérateur: ${shift.employee_name} · Quantité initiale : ${formatScoreM(shift.initial_score)}`,
+                              subtitle: `Employé: ${shift.employee_name} · Quantité initiale : ${formatScoreM(shift.initial_score)}`,
                               score: shift.initial_score,
                               clientTag: shift.client_name,
                               operatorName: shift.employee_name,
@@ -294,7 +294,7 @@ export const DayDetailsModal: React.FC<DayDetailsModalProps> = ({
                               onOpenProofLightbox({
                                 imageUrl: shift.end_proof_url!,
                                 title: `Justificatif de Fin - ${shift.client_name}`,
-                                subtitle: `Opérateur: ${shift.employee_name} · Quantité finale : ${formatScoreM(finalScore)}`,
+                                subtitle: `Employé: ${shift.employee_name} · Quantité finale : ${formatScoreM(finalScore)}`,
                                 score: finalScore,
                                 clientTag: shift.client_name,
                                 operatorName: shift.employee_name,

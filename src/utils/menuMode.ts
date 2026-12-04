@@ -10,7 +10,7 @@ clearOldMenuMode(); // dès le chargement du site
 export const useMenuMode = (): MenuMode => {
   return getMenuMode();
 };
-/** Le menu simplifié ne concerne que le responsable, le Comptable et le Chef d'équipe (l'opérateur garde sa vue simple). */
+/** Le menu simplifié ne concerne que le responsable, le Comptable et le Chef d'équipe (l'employé garde sa vue simple). */
 export const mergedFor = (role: unknown, mode: MenuMode): boolean => mode === 'merged' && (role === 'admin' || role === 'accountant' || role === 'team_lead');
 
 export const getLastTabs = (): Record<string, string> => { try { const o = JSON.parse(localStorage.getItem(LAST_KEY) || '{}'); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch { return {}; } };

@@ -101,13 +101,13 @@ function workingReply(i: SnapshotInput): Reply {
   const { live, wait, idle } = workingNow(i), from = src(i, 'les missions en cours et la liste des employés actifs', 'ongoing missions and the active employees list');
   const title = b(`Maintenant : ${live.length} en mission`, `Now: ${live.length} on a mission`);
   const lines: Bi[] = [];
-  for (const p of live.slice(0, SHOWN)) lines.push(b(`• ${p.employee_name || 'Un opérateur'} · ${p.client_name || 'une mission'}`, `• ${p.employee_name || 'An operator'} · ${p.client_name || 'a mission'}`));
+  for (const p of live.slice(0, SHOWN)) lines.push(b(`• ${p.employee_name || 'Un employé'} · ${p.client_name || 'une mission'}`, `• ${p.employee_name || 'An employee'} · ${p.client_name || 'a mission'}`));
   if (live.length > SHOWN) lines.push(b(`… et ${live.length - SHOWN} autre${live.length - SHOWN > 1 ? 's' : ''} en mission.`, `… and ${live.length - SHOWN} more on a mission.`));
   if (live.length === 0) lines.push(b('Personne n\'est en mission pour le moment.', 'Nobody is on a mission right now.'));
   if (wait.length) lines.push(b(`${wait.length} ${plural(wait.length, 'étape attend', 'étapes attendent')} ta validation.`, `${wait.length} ${plural(wait.length, 'step is', 'steps are')} waiting for your validation.`));
   lines.push(b(`${idle.length} employé${idle.length > 1 ? 's' : ''} actif${idle.length > 1 ? 's' : ''} sans mission en ce moment (les absences et congés ne sont pas comptés ici).`, `${idle.length} active employee${idle.length === 1 ? '' : 's'} without a mission right now (absences and leave are not counted here).`));
   const seen = new Set<string>(), who = [...live, ...wait].filter(p => !seen.has(p.employee_id) && seen.add(p.employee_id)).slice(0, 3);
-  return reply('shortcut', title, lines, [...who.map(p => ({ label: b((p.employee_name || 'Un opérateur').slice(0, 48), (p.employee_name || 'An operator').slice(0, 48)), go: { view: 'employees', nav: `emp-${p.employee_id}` } })), { label: b('Ouvrir Employés', 'Open Employees'), go: { view: 'employees' } }], from);
+  return reply('shortcut', title, lines, [...who.map(p => ({ label: b((p.employee_name || 'Un employé').slice(0, 48), (p.employee_name || 'An employee').slice(0, 48)), go: { view: 'employees', nav: `emp-${p.employee_id}` } })), { label: b('Ouvrir Employés', 'Open Employees'), go: { view: 'employees' } }], from);
 }
 
 function moneyReply(i: SnapshotInput): Reply {

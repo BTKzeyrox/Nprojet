@@ -343,14 +343,14 @@ export const demoMethods = defineMethods({
     this.token = null;
     this.demo = true;
     const d = buildDemoData();
-    // Les fiches clients ne sont pas visibles par un opérateur : ni les fiches, ni le lien client_id sur les missions (comme le vrai serveur)
+    // Les fiches clients ne sont pas visibles par un employé : ni les fiches, ni le lien client_id sur les missions (comme le vrai serveur)
     const strip = <T extends object>(x: T): T => { const { client_id, ...rest } = x as any; return rest as T; };
     this.users = role === 'admin' ? d.users : d.users.map(u => (u.id === 'demo_u1' ? u : { ...u, hr: undefined })); this.contracts = role === 'admin' ? d.contracts : d.contracts.map(strip); this.posts = role === 'admin' ? d.posts : d.posts.map(strip); this.advanceRequests = d.advances;
     this.clients = role === 'admin' ? d.clients : [];
     this.messages = d.messages; this.groups = d.groups; this.news = d.news;
     this.signups = d.signups; this.resets = d.resets; this.profileRequests = d.profileRequests; this.presence = d.presence; this.myQueue = null;
     this.demoErrors = d.errors;
-    this.settings = [{ ...DEFAULT_SETTINGS, ...DEMO_CLIENT_PRICES, ...DEMO_GOALS, ...(role === 'admin' ? { budgets: DEMO_BUDGETS, team_goals: DEMO_TEAM_GOALS, monthly_plan: DEMO_MONTHLY_PLAN, recurring_missions: DEMO_RECURRING } : {}), company: role === 'admin' ? readCompany(DEMO_COMPANY) : (companyForEmployee(DEMO_COMPANY as any) as any) }]; // prix client, objectifs et conditions inventés ; l'opérateur de la démo ne reçoit que le règlement et les congés, comme avec le vrai serveur
+    this.settings = [{ ...DEFAULT_SETTINGS, ...DEMO_CLIENT_PRICES, ...DEMO_GOALS, ...(role === 'admin' ? { budgets: DEMO_BUDGETS, team_goals: DEMO_TEAM_GOALS, monthly_plan: DEMO_MONTHLY_PLAN, recurring_missions: DEMO_RECURRING } : {}), company: role === 'admin' ? readCompany(DEMO_COMPANY) : (companyForEmployee(DEMO_COMPANY as any) as any) }]; // prix client, objectifs et conditions inventés ; l'employé de la démo ne reçoit que le règlement et les congés, comme avec le vrai serveur
     this.cash = role === 'admin' ? d.cash : []; // les finances ne sont visibles que par le responsable, même en démo
     this.products = role === 'admin' ? d.products : []; // le stock aussi
     this.stockMoves = role === 'admin' ? d.stock : [];
@@ -360,7 +360,7 @@ export const demoMethods = defineMethods({
     this.purchases = role === 'admin' ? d.purchases : [];
     this.entries = role === 'admin' ? d.entries : [];
     this.reviews = role === 'admin' ? d.reviews : d.reviews.filter(r => r.employee_id === 'demo_u1' && r.status === 'shared').map(r => forEmployeeReview(r) as Review);
-    this.sheets = role === 'admin' ? demoSheets(new Date().toISOString()).map(x => ({ ...x, owner_id: 'demo_u1', owner_name: 'Camille Durand' })) : []; // l'opérateur démo reçoit ses exemples à l'ouverture de la page
+    this.sheets = role === 'admin' ? demoSheets(new Date().toISOString()).map(x => ({ ...x, owner_id: 'demo_u1', owner_name: 'Camille Durand' })) : []; // l'employé démo reçoit ses exemples à l'ouverture de la page
     this.leaves = role === 'admin' ? d.leaves : d.leaves.filter(l => l.employee_id === 'demo_u1'); // un salarié ne voit que ses congés, même en démo
     this.shifts = role === 'admin' ? d.shifts : d.shifts.filter(s => s.employee_id === 'demo_u1'); // idem pour le planning
     this.demoBackups = [{ id: 1, taken_at: new Date(Date.now() - 20 * 3600 * 1000).toISOString(), tables: 20, bytes: 204800 }];

@@ -142,6 +142,6 @@ export const getGuide = (type?: string): MissionGuide => {
   return GUIDES.find(g => norm(g.type) === k) || GENERAL;
 };
 
-// Étape en cours pour l'opérateur, selon l'état de sa mission (1 à 4)
+// Étape en cours pour l'employé, selon l'état de sa mission (1 à 4)
 export const stepOfStatus = (status?: string): number =>
   status === 'pending_start' ? 1 : status === 'active' ? 2 : status === 'pending_end' ? 4 : status === 'completed' ? 4 : 1;

@@ -10,7 +10,7 @@ import type { AccessRequest, AppSettings } from '../types';
 import { effShift } from '../utils/shiftMode';
 import { fb } from '../utils/actionFeedback';
 
-const ROLE_FR: Record<string, string> = { employee: 'Opérateur', accountant: 'Comptable', team_lead: "Chef d'équipe" };
+const ROLE_FR: Record<string, string> = { employee: 'Employé', accountant: 'Comptable', team_lead: "Chef d'équipe" };
 
 // Choix de la fin d'autorisation : fin de la vacation (par défaut), 1/2/4/8/12 h, ou une heure précise
 const EndChoice: React.FC<{ r: AccessRequest; cfg: AppSettings; value: string; onChange: (v: string) => void; clock: string; onClock: (v: string) => void }> = ({ r, cfg, value, onChange, clock, onClock }) => {

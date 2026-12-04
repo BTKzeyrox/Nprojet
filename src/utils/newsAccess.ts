@@ -95,7 +95,7 @@ export function canEditNews(post: { author_id?: string; status?: string } | null
   return cleanNewsPolicy(policy).allow_edit && publishModeFor(me.role, policy, me.id) !== 'off';
 }
 
-const LABELS: Record<NewsRole, [string, string]> = { employee: ['Opérateurs', 'Operators'], team_lead: ['Chefs d\'équipe', 'Team leads'], accountant: ['Comptables', 'Accountants'] };
+const LABELS: Record<NewsRole, [string, string]> = { employee: ['Employés', 'Operators'], team_lead: ['Chefs d\'équipe', 'Team leads'], accountant: ['Comptables', 'Accountants'] };
 export const roleLabel = (r: NewsRole, lang: 'fr' | 'en'): string => LABELS[r][lang === 'en' ? 1 : 0];
 /** Étiquette du public (« Tous » si non restreint). `users` = personnes choisies (leurs noms si on les connaît, sinon leur nombre). */
 export function audienceLabel(aud: unknown, lang: 'fr' | 'en', users?: unknown, nameOf?: (id: string) => string | undefined): string {

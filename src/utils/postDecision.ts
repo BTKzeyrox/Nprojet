@@ -1,6 +1,6 @@
 // Décision sur une session (M7.1 d) : valider ou refuser. Règles pures, sans écran ni serveur.
 // Le serveur (bloc DECIDE de df-api) a la même copie ; `npm run check:team-lead` compare les deux.
-// Pourquoi côté serveur : valider fige la paie de l'opérateur et le prix client, que le Chef d'équipe ne doit pas voir. Le calcul se fait donc chez le serveur, jamais dans son navigateur.
+// Pourquoi côté serveur : valider fige la paie de l'employé et le prix client, que le Chef d'équipe ne doit pas voir. Le calcul se fait donc chez le serveur, jamais dans son navigateur.
 import { isWorkLine, postPayAr, workLineClientPrice } from './postPay';
 export interface PostDecision { ok: boolean; error?: string; kind?: 'start_ok' | 'end_ok' | 'refused'; post?: any; contract?: any; employee?: any; payAr?: number }
 

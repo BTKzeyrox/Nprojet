@@ -36,7 +36,7 @@ export interface TourStep {
 
 const isRole = (r: unknown): r is TourRole => r === 'admin' || r === 'employee' || r === 'accountant' || r === 'team_lead';
 
-/** Les étapes de la visite : bienvenue, puis une étape par page. Un rôle inconnu est traité comme un opérateur (le moins de droits). */
+/** Les étapes de la visite : bienvenue, puis une étape par page. Un rôle inconnu est traité comme un employé (le moins de droits). */
 export function tourSteps(role: unknown): TourStep[] {
   const r: TourRole = isRole(role) ? role : 'employee';
   const steps: TourStep[] = [{ page: null, title: WELCOME_TITLE, text: WELCOME[r], tip: null, tips: TOUR_WELCOME_TIPS[r] || [] }];

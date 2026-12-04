@@ -1,6 +1,6 @@
 // Page des Conditions de l'entreprise : identité, taxes, facturation, paie, congés, missions, pages du menu à cacher, règlement et seuils de surveillance.
 // Utilisé par : SettingsView.tsx. Contrôlé par : npm run check:company-page.
-// Pour modifier : un nouveau réglage s'ajoute dans SECTIONS et FIELDS (textes fr/en et aide). Le responsable modifie ; CompanyForEmployee donne à l'opérateur la lecture du règlement et des congés.
+// Pour modifier : un nouveau réglage s'ajoute dans SECTIONS et FIELDS (textes fr/en et aide). Le responsable modifie ; CompanyForEmployee donne à l'employé la lecture du règlement et des congés.
 import { CustomWorkTypes } from './CustomWorkTypes';
 import React, { useEffect, useMemo, useState } from 'react';
 import { ChevronDown, ChevronRight, HelpCircle, Save, RotateCcw, History, Building2, CalendarDays } from 'lucide-react';
@@ -13,7 +13,7 @@ import { BUSINESS_MODELS, PAY_MODES, PAY_LABEL, WORK_SETTINGS_LIVE } from '../ut
 import type { CompanySettings } from '../types';
 import { fb } from '../utils/actionFeedback';
 
-// Conditions de l'entreprise (module 0). Admin : modifie. Opérateur : lit seulement le règlement et les congés (le serveur ne lui envoie rien d'autre).
+// Conditions de l'entreprise (module 0). Admin : modifie. Employé : lit seulement le règlement et les congés (le serveur ne lui envoie rien d'autre).
 type Kind = 'text' | 'area' | 'int' | 'num' | 'bool' | 'select' | 'lines' | 'time';
 interface F { sec: keyof CompanySettings; key: string; kind: Kind; fr: string; en: string; help: [string, string]; dflt: [string, string]; opts?: [string, string, string][]; unit?: [string, string] }
 interface Sec { id: keyof CompanySettings; fr: string; en: string; note?: [string, string]; shared?: boolean }
@@ -91,8 +91,8 @@ const ALL_FIELDS: F[] = [
   { sec: 'options', key: 'employee_sees_badges', kind: 'bool', fr: 'Le salarié voit ses badges et son score', en: 'Employee sees own badges and score', help: ['Il ne verra jamais le score des autres.', 'He or she will never see other people\'s scores.'], dflt: ['Oui.', 'Yes.'] },
   { sec: 'options', key: 'employee_sees_attention', kind: 'bool', fr: 'Le salarié voit ses points d\'attention', en: 'Employee sees own watch points', help: ['Sinon il ne voit que ses réussites.', 'Otherwise he or she only sees achievements.'], dflt: ['Non.', 'No.'] },
   { sec: 'options', key: 'mission_requires_client', kind: 'bool', fr: 'Une mission a toujours un client', en: 'A mission always has a client', help: ['Pour le futur module des clients.', 'For the future clients module.'], dflt: ['Oui.', 'Yes.'] },
-  { sec: 'texts', key: 'internal_rules', kind: 'area', fr: 'Règlement intérieur (visible par les opérateurs)', en: 'Internal rules (visible to operators)', help: ['Texte lu par les salariés dans leurs Réglages, en lecture seule.', 'Text read by employees in their Settings, read-only.'], dflt: NOT_SURE },
-  { sec: 'texts', key: 'customer_terms', kind: 'area', fr: 'Conditions pour les clients', en: 'Terms for clients', help: ['Texte imprimé plus tard sur les devis et factures. Les opérateurs ne le voient pas.', 'Text printed later on quotes and invoices. Operators cannot see it.'], dflt: NOT_SURE },
+  { sec: 'texts', key: 'internal_rules', kind: 'area', fr: 'Règlement intérieur (visible par les employés)', en: 'Internal rules (visible to employees)', help: ['Texte lu par les salariés dans leurs Réglages, en lecture seule.', 'Text read by employees in their Settings, read-only.'], dflt: NOT_SURE },
+  { sec: 'texts', key: 'customer_terms', kind: 'area', fr: 'Conditions pour les clients', en: 'Terms for clients', help: ['Texte imprimé plus tard sur les devis et factures. Les employés ne le voient pas.', 'Text printed later on quotes and invoices. Employees cannot see it.'], dflt: NOT_SURE },
   { sec: 'modules', key: 'hidden', kind: 'text', fr: 'Pages cachées', en: 'Hidden pages', help: ['La liste des pages cachées, gérée par les cases ci-dessous.', 'The list of hidden pages, managed by the boxes below.'], dflt: ['Aucune page cachée.', 'No page hidden.'] },
   ...WATCH_F,
 ];
@@ -171,7 +171,7 @@ export const CompanyConditions: React.FC<{ lang: 'fr' | 'en'; openAll?: boolean;
         return (
           <section key={sec.id} className={boxCls}>
             <button type="button" aria-expanded={isOpen} onClick={() => setOpen(p => ({ ...p, [sec.id]: !p[sec.id] }))} className="w-full min-h-[48px] px-4 flex items-center justify-between gap-2 text-left cursor-pointer">
-              <span className="font-tactical font-bold text-white">{t(sec.fr, sec.en)}{sec.shared && <span className="ml-2 text-[11px] font-mono font-normal text-emerald-400">{t('visible par les opérateurs', 'visible to operators')}</span>}</span>
+              <span className="font-tactical font-bold text-white">{t(sec.fr, sec.en)}{sec.shared && <span className="ml-2 text-[11px] font-mono font-normal text-emerald-400">{t('visible par les employés', 'visible to employees')}</span>}</span>
               {isOpen ? <ChevronDown className="w-5 h-5 text-slate-400 shrink-0" /> : <ChevronRight className="w-5 h-5 text-slate-400 shrink-0" />}
             </button>
             {isOpen && (
@@ -219,7 +219,7 @@ export const CompanyConditions: React.FC<{ lang: 'fr' | 'en'; openAll?: boolean;
   );
 };
 
-// Ce que voit un opérateur : le règlement intérieur et les règles de congés/présence, en lecture seule (rien d'argent : le serveur ne l'envoie pas).
+// Ce que voit un employé : le règlement intérieur et les règles de congés/présence, en lecture seule (rien d'argent : le serveur ne l'envoie pas).
 export const CompanyForEmployee: React.FC<{ lang: 'fr' | 'en' }> = ({ lang }) => {
   const t = (fr: string, en: string) => (lang === 'en' ? en : fr);
   const c = readCompany(db.getSettings().company);

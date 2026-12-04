@@ -27,7 +27,7 @@ export interface PerfRowLike { id: string; name: string; done: number; rejected:
 /** En-têtes et lignes du tableau Performance. Sans `scores` : les 6 colonnes d'origine (rien ne change pour qui n'utilise pas les badges). */
 export function performanceAoa(rows: PerfRowLike[], total: PerfRowLike, scores: Map<string, ScoreCells> | null, windowDays: number, lang: string): Cell[][] {
   const base = (r: PerfRowLike): Cell[] => [r.name, r.done, r.rejected, r.open, r.rate ?? '', r.avgMin ?? ''];
-  const head: Cell[] = ['Opérateur', 'Terminées', 'Refusées', 'En cours', 'Taux d’acceptation (%)', 'Délai moyen (min)'];
+  const head: Cell[] = ['Employé', 'Terminées', 'Refusées', 'En cours', 'Taux d’acceptation (%)', 'Délai moyen (min)'];
   if (!scores) return [head, ...rows.map(base), base(total)];
   const t = (fr: string, e: string) => (en(lang) ? e : fr);
   const extra = (r: PerfRowLike): Cell[] => { const c = scores.get(r.id); return c ? [c.score ?? '', c.trend ?? '', c.badges, c.attention] : ['', '', '', '']; };

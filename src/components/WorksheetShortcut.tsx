@@ -27,7 +27,7 @@ export const WorksheetShortcut: React.FC = () => {
       <ClipboardList className="w-6 h-6 shrink-0" />
       <span className="flex-1 min-w-0">
         <span className="block font-bold text-sm">{en ? 'Fill in the daily sheet' : 'Saisir la feuille du jour'}</span>
-        <span className={`block text-xs ${L ? 'text-emerald-800' : 'text-emerald-200/80'}`}>{en ? 'Presence, hours or quantity of your operators' : 'Présence, heures ou quantité de tes opérateurs'}</span>
+        <span className={`block text-xs ${L ? 'text-emerald-800' : 'text-emerald-200/80'}`}>{en ? 'Presence, hours or quantity of your employees' : 'Présence, heures ou quantité de tes employés'}</span>
         {prog.total > 0 && (
           <span data-worksheet-progress className="block mt-1.5">
             <span className={`block text-xs font-semibold ${prog.done === prog.total ? (L ? 'text-emerald-800' : 'text-emerald-300') : (L ? 'text-amber-800' : 'text-amber-300')}`}>{en ? `${prog.done} of ${prog.total} entered today` : `${prog.done} sur ${prog.total} saisis aujourd'hui`}</span>

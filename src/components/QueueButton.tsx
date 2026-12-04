@@ -1,12 +1,12 @@
-// Bouton de l'opérateur « Je n'ai pas de mission » : entre dans la file d'attente vue par le responsable, ou la quitte.
+// Bouton de l'employé « Je n'ai pas de mission » : entre dans la file d'attente vue par le responsable, ou la quitte.
 // Utilisé par : EmployeeDashboard.tsx.
-// Pour modifier : prop userId ; file lue par db.getMyQueue() et changée par db.setWaiting. Le bouton disparaît si l'opérateur a déjà une mission ouverte. Textes en français seulement.
+// Pour modifier : prop userId ; file lue par db.getMyQueue() et changée par db.setWaiting. Le bouton disparaît si l'employé a déjà une mission ouverte. Textes en français seulement.
 import React, { useEffect, useState } from 'react';
 import { Hourglass } from 'lucide-react';
 import { db } from '../db/store';
 import { hasOpenPost } from '../utils/presence';
 
-// Opérateur : « Je n'ai pas de mission » -> entre dans la file d'attente vue par l'admin
+// Employé : « Je n'ai pas de mission » -> entre dans la file d'attente vue par l'admin
 export const QueueButton: React.FC<{ userId: string }> = ({ userId }) => {
   const [, force] = useState(0);
   const [busy, setBusy] = useState(false);

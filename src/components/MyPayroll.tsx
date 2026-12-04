@@ -1,4 +1,4 @@
-// Page de l'opérateur pour sa paie : période en cours, fiches de paie détaillées, impression, PDF et Excel, plus le plafond d'avance (useAdvanceRoom, AdvanceRoomInfo).
+// Page de l'employé pour sa paie : période en cours, fiches de paie détaillées, impression, PDF et Excel, plus le plafond d'avance (useAdvanceRoom, AdvanceRoomInfo).
 // Utilisé par : EmployeeDashboard.tsx.
 // Pour modifier : données lues sur le serveur par db.payrollCall('payroll-mine') ; bulletins construits par utils/payslip.ts. Le texte est surtout en français ; seul le bulletin suit la langue.
 import React, { useEffect, useState } from 'react';
@@ -16,7 +16,7 @@ export interface AdvanceRoom {
   cap_pct: number; max: number | null; used: number; available: number | null;
 }
 
-// Plafond d'avance possible pour le opérateur connecté (lu sur le serveur)
+// Plafond d'avance possible pour le employé connecté (lu sur le serveur)
 export const useAdvanceRoom = (active: boolean): AdvanceRoom | null => {
   const [room, setRoom] = useState<AdvanceRoom | null>(null);
   useEffect(() => {

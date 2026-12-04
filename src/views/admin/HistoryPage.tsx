@@ -91,8 +91,8 @@ export const HistoryPage: React.FC<{ initialOperatorId?: string }> = ({ initialO
           <select aria-label="Statut" className={sel} value={status} onChange={e => { setStatus(e.target.value as any); setLimit(50); }}>
             <option value="all">Tous les statuts</option><option value="pending">En attente</option><option value="accepted">Accepté</option><option value="refused">Refusé</option>
           </select>
-          <select aria-label="Opérateur" className={sel} value={operator} onChange={e => { setOperator(e.target.value); setLimit(50); }}>
-            <option value="all">Tous les opérateurs</option>
+          <select aria-label="Employé" className={sel} value={operator} onChange={e => { setOperator(e.target.value); setLimit(50); }}>
+            <option value="all">Tous les employés</option>
             {operators.map(u => <option key={u.id} value={u.id}>{u.name}</option>)}
           </select>
           <select aria-label="Période" className={sel} value={period} onChange={e => { setPeriod(e.target.value as any); setLimit(50); }}>

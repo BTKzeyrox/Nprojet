@@ -121,7 +121,7 @@ export const ImportDialog: React.FC<{ kind: ImportKind; onClose: () => void; onS
             {kind !== 'sheet' && (
               <div className="text-xs text-slate-400">
                 {t('Colonnes reconnues : ', 'Recognised columns: ')}{fields.map(f => `${en ? f.en : f.fr}${f.required ? ' *' : ''}`).join(', ')}. {t('(* obligatoire)', '(* required)')}
-                {kind === 'employees' && <> {t("Le rôle n'est jamais lu dans le fichier : tous les comptes créés sont des opérateurs.", 'The role is never read from the file: every account created is an operator.')}</>}
+                {kind === 'employees' && <> {t("Le rôle n'est jamais lu dans le fichier : tous les comptes créés sont des employés.", 'The role is never read from the file: every account created is an operator.')}</>}
                 {kind === 'products' && <> {t('Les quantités en stock ne sont pas importées : ajoute-les ensuite avec des entrées de stock.', 'Stock quantities are not imported: add them afterwards with stock entries.')}</>}
               </div>
             )}

@@ -454,7 +454,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({ currentUser, onSelec
     [posts]
   );
 
-  // Première activité de chaque opérateur (début du suivi des absences)
+  // Première activité de chaque employé (début du suivi des absences)
   const firstActivity = useMemo(() => {
     const map: Record<string, string> = {};
     posts.forEach(p => {
@@ -463,7 +463,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({ currentUser, onSelec
     return map;
   }, [posts]);
 
-  // Jours du mois pour un opérateur (avec filtre de compte client)
+  // Jours du mois pour un employé (avec filtre de compte client)
   const buildDays = (operatorId: string) => {
     const mine = posts.filter(p => p.employee_id === operatorId);
     return Array.from({ length: daysInMonth }).map((_, i) => {
@@ -476,7 +476,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({ currentUser, onSelec
     });
   };
 
-  // Liste filtrée des opérateurs (admin)
+  // Liste filtrée des employés (admin)
   const list = useMemo(() => {
     const q = search.trim().toLowerCase();
     return operators.filter(u => {
@@ -496,7 +496,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({ currentUser, onSelec
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [operators, posts, leaves, search, shiftFilter, statusFilter, leaveFilter, clientFilter, year, month]);
 
-  // Opérateur affiché : choix, sinon premier de la liste
+  // Employé affiché : choix, sinon premier de la liste
   const globalMode = isAdmin && selectedId === 'all';
   const activeId = globalMode ? '' : isAdmin ? (list.some(u => u.id === selectedId) ? selectedId : list[0]?.id || '') : currentUser?.id || '';
   const activeUser = users.find(u => u.id === activeId) || null;
@@ -593,11 +593,11 @@ export const CalendarView: React.FC<CalendarViewProps> = ({ currentUser, onSelec
     <div className="space-y-3 max-w-none mx-auto px-1.5 sm:px-3 lg:px-4 py-2 sm:py-3">
       <RemindersCard />
       <div className={`grid gap-3 ${isAdmin ? 'lg:grid-cols-[18rem_1fr]' : ''}`}>
-        {/* ===== Opérateurs + filtres (responsable) ===== */}
+        {/* ===== Employés + filtres (responsable) ===== */}
         {isAdmin && (
           <aside className={`${card} p-4 space-y-3 lg:self-start lg:sticky lg:top-[5rem] lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto lg:overscroll-y-contain`} data-calendar-aside>
             <div className={`flex items-center gap-2 font-bold text-sm ${txt}`}>
-              <Users className="w-4 h-4 text-blue-500" /> Opérateurs
+              <Users className="w-4 h-4 text-blue-500" /> Employés
               <span className={`ml-auto text-xs font-semibold ${sub}`}>{list.length}/{operators.length}</span>
             </div>
 
@@ -654,7 +654,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({ currentUser, onSelec
                 <span className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 ${L ? 'bg-blue-100 text-blue-600' : 'bg-blue-500/20 text-blue-400'}`}><Users className="w-4 h-4" /></span>
                 <div className="min-w-0 flex-1"><div className={`text-sm font-semibold leading-tight ${txt}`}>Tous les employés</div><div className={`text-[11px] ${sub}`}>Calendrier global · {list.length}</div></div>
               </button>
-              {list.length === 0 && <div className={`p-3 text-sm ${sub}`}>Aucun opérateur trouvé.</div>}
+              {list.length === 0 && <div className={`p-3 text-sm ${sub}`}>Aucun employé trouvé.</div>}
               {list.map(u => (
                 <button key={u.id} onClick={() => setSelectedId(u.id)} className={`w-full flex items-center gap-2.5 p-2 rounded-2xl text-left transition-colors cursor-pointer ${u.id === activeId ? (L ? 'bg-blue-50 ring-1 ring-blue-300' : 'bg-blue-500/15 ring-1 ring-blue-500/40') : (L ? 'hover:bg-slate-100' : 'hover:bg-white/5')}`}>
                   <Avatar src={u.avatar_url} name={u.name} className="w-9 h-9" />
@@ -741,7 +741,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({ currentUser, onSelec
               onSelectDay={onSelectDay} onPickEmployee={id => setSelectedId(id)} onOpenDay={setPopDay}
               st={{ L, card, txt, sub, TINT, pill, roundBtn }} />
           ) : !activeUser ? (
-            <div className={`${card} p-6 text-center text-sm ${sub}`}>Choisissez un opérateur dans la liste pour afficher son calendrier.</div>
+            <div className={`${card} p-6 text-center text-sm ${sub}`}>Choisissez un employé dans la liste pour afficher son calendrier.</div>
           ) : (
             <div className={`${card} p-2 sm:p-3`}>
               <div className={`grid grid-cols-7 gap-1 sm:gap-1.5 text-center text-[11px] sm:text-xs font-semibold pb-1.5 ${sub}`}>

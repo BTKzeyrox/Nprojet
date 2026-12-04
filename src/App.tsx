@@ -191,7 +191,7 @@ export default function App() {
       bubbleHide();
     };
   }, [activeView]);
-  const [focusOperatorId, setFocusOperatorId] = useState<string | null>(null); // opérateur ouvert depuis la recherche
+  const [focusOperatorId, setFocusOperatorId] = useState<string | null>(null); // employé ouvert depuis la recherche
   const menuMode = useMenuMode(); // menu simplifié (12 entrées + onglets) ou ancien menu, réglage de cet appareil
   const [, setStatsTick] = useState(0);
   useEffect(() => { const on = () => setStatsTick(n => n + 1); window.addEventListener('df-stats-tab', on); return () => window.removeEventListener('df-stats-tab', on); }, []); // l'onglet de Statistiques change : la rangée d'onglets se remet à jour
@@ -364,7 +364,7 @@ export default function App() {
   useEffect(() => {
     document.documentElement.style.setProperty('--sbw', sbWidth);
   }, [sbWidth]);
-  // Admin : peut jouer son propre rôle de opérateur, puis revenir en admin
+  // Admin : peut jouer son propre rôle de employé, puis revenir en admin
   // « Voir comme » (responsable seulement) : affichage d'un autre type de compte, sans changer aucun droit (le serveur reste juge)
   const [viewAs, setViewAs] = useState<ViewAs>('admin');
   const operatorMode = viewAs !== 'admin';
@@ -439,7 +439,7 @@ export default function App() {
   const handleLoginSuccess = (user: User) => {
     setCurrentUser(user);
     setIsWelcomeAnimating(true);
-    // Accueil d'abord : admin = vue générale, opérateur = grille des missions. Menu fermé.
+    // Accueil d'abord : admin = vue générale, employé = grille des missions. Menu fermé.
     setActiveView('feed');
     setIsMobileSidebarOpen(false);
   };
@@ -556,7 +556,7 @@ export default function App() {
     );
   }
 
-  // Utilisateur « vu » par l'interface : en mode opérateur, l'admin est traité comme un opérateur
+  // Utilisateur « vu » par l'interface : en mode employé, l'admin est traité comme un employé
   const realIsAdmin = currentUser.role === 'admin';
   kbRef.current.admin = realIsAdmin && !operatorMode;
   const viewUser: User = realIsAdmin && operatorMode ? { ...currentUser, role: viewAs } : currentUser;
@@ -808,7 +808,7 @@ export default function App() {
             const u = db.getCurrentUser();
             if (u) setCurrentUser({ ...u });
             setFocusOperatorId(null);
-            setActiveView('grid'); // photo enregistrée : on arrive sur l'accueil du opérateur
+            setActiveView('grid'); // photo enregistrée : on arrive sur l'accueil du employé
           }}
           onLogout={handleLogout}
         />

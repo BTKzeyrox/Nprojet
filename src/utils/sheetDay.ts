@@ -1,5 +1,5 @@
 // Feuille du jour : qui manque, total du jour, avancement du jour (M27.1, M27.2, M27.6, 2026-11-09). Règles pures, sans écran ni serveur.
-// Une ligne de la feuille est une mission « we-<date>-<id de l'opérateur>-<type> » (voir workEntry.ts). Utilisé par : WorksheetView.tsx, WorksheetShortcut.tsx.
+// Une ligne de la feuille est une mission « we-<date>-<id de l'employé>-<type> » (voir workEntry.ts). Utilisé par : WorksheetView.tsx, WorksheetShortcut.tsx.
 export type DayPost = { id?: unknown; status?: string; calculated_ar?: unknown; presence?: string };
 export type DayPerson = { id: string; status?: string };
 type Row = { presence?: string; hours?: string; quantity?: string };

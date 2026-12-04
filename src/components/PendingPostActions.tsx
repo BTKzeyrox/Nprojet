@@ -1,4 +1,4 @@
-// Boutons Modifier et Annuler sur la carte d'une mission en attente de validation, côté opérateur.
+// Boutons Modifier et Annuler sur la carte d'une mission en attente de validation, côté employé.
 // Utilisé par : PostsGrid20.tsx.
 // Pour modifier : reçoit post et onGoToPost. Début en attente : on change la quantité et la photo (db.updatePendingStartPost) ; fin en attente : db.cancelPendingEndPost reprend la session. Textes en français seulement.
 import { createPortal } from 'react-dom';
@@ -12,7 +12,7 @@ import { ScoreInput } from './ScoreInput';
 import { compressProofImage } from '../utils/imageUtils';
 import { fb } from '../utils/actionFeedback';
 
-// Boutons « Modifier » et « Annuler » directement sur la carte d'une mission en attente de validation (opérateur)
+// Boutons « Modifier » et « Annuler » directement sur la carte d'une mission en attente de validation (employé)
 export const PendingPostActions: React.FC<{ post: PostSession; onGoToPost: () => void }> = ({ post, onGoToPost }) => {
   const [editing, setEditing] = useState(false);
   useLockBodyScroll(editing);

@@ -1,4 +1,4 @@
-// Feuille du jour (module 26, M26.5b) : le responsable ou le Chef d'équipe saisit présence, heures, quantité et refus des opérateurs sans réseau.
+// Feuille du jour (module 26, M26.5b) : le responsable ou le Chef d'équipe saisit présence, heures, quantité et refus des employés sans réseau.
 // Utilisé par : App.tsx (vue « worksheet »). Règles : utils/workEntry.ts (les mêmes que le serveur). Enregistrement : db.addWorkEntries.
 // Pour modifier : les types proposés viennent du modèle d'entreprise (Réglages > Entreprise) ; le brouillon est gardé sur l'appareil (localStorage) tant que la feuille n'est pas enregistrée.
 import React, { useEffect, useMemo, useState } from 'react';
@@ -21,10 +21,10 @@ import { fb } from '../utils/actionFeedback';
 
 type Row = { presence?: string; hours?: string; quantity?: string; rejected?: string; sales?: string; late_minutes?: string; absence_reason?: string };
 const REASON_FR: Record<string, string> = {
-  employee: "Cet opérateur n'est pas dans ta liste", type: 'Type de travail inconnu', presence: 'Présence inconnue', hours: 'Heures : 0 à 24', late_minutes: 'Minutes de retard : un nombre entier de 0 à 600', absence_reason: "Motif d'absence inconnu", quantity: 'Quantité impossible (0 à 100 000)',
+  employee: "Cet employé n'est pas dans ta liste", type: 'Type de travail inconnu', presence: 'Présence inconnue', hours: 'Heures : 0 à 24', late_minutes: 'Minutes de retard : un nombre entier de 0 à 600', absence_reason: "Motif d'absence inconnu", quantity: 'Quantité impossible (0 à 100 000)',
   rejected: 'Refusées : pas plus que les faites', empty: 'Rien à enregistrer', duplicate: 'Déjà saisi pour ce jour et ce type', bad: 'Ligne illisible',
 };
-const REASON_EN: Record<string, string> = { employee: 'This operator is not in your list', type: 'Unknown work type', presence: 'Unknown presence', hours: 'Hours: 0 to 24', late_minutes: 'Minutes late: a whole number from 0 to 600', absence_reason: 'Unknown reason for absence', quantity: 'Impossible quantity (0 to 100,000)', rejected: 'Rejected: no more than made', empty: 'Nothing to save', duplicate: 'Already entered for this day and type', bad: 'Unreadable line' };
+const REASON_EN: Record<string, string> = { employee: 'This employee is not in your list', type: 'Unknown work type', presence: 'Unknown presence', hours: 'Hours: 0 to 24', late_minutes: 'Minutes late: a whole number from 0 to 600', absence_reason: 'Unknown reason for absence', quantity: 'Impossible quantity (0 to 100,000)', rejected: 'Rejected: no more than made', empty: 'Nothing to save', duplicate: 'Already entered for this day and type', bad: 'Unreadable line' };
 const SHEET_ERR_EN: Record<string, string> = { date: 'Impossible date: today or the last 31 days.', empty: 'The sheet is empty.', too_many: 'Too many lines (100 at most).' };
 const SHEET_ERR: Record<string, string> = { date: "Date impossible : aujourd'hui ou les 31 derniers jours.", empty: 'La feuille est vide.', too_many: 'Trop de lignes (100 au plus).' };
 const madaToday = () => new Date(Date.now() + 3 * 3600000).toISOString().slice(0, 10);
@@ -147,7 +147,7 @@ export const WorksheetView: React.FC<{ currentUser: User }> = ({ currentUser }) 
           )}
 
           {people.length === 0 ? (
-            <div className={`${card} text-sm ${L ? 'text-slate-600' : 'text-slate-300'}`}>{t('Aucun opérateur dans ta liste', 'No operator in your list')}{me.role === 'team_lead' ? t(' (ton équipe est vide ou non renseignée)', ' (your team is empty or not set)') : ''}.</div>
+            <div className={`${card} text-sm ${L ? 'text-slate-600' : 'text-slate-300'}`}>{t('Aucun employé dans ta liste', 'No employee in your list')}{me.role === 'team_lead' ? t(' (ton équipe est vide ou non renseignée)', ' (your team is empty or not set)') : ''}.</div>
           ) : (
             <div className="space-y-2 lg:space-y-0 lg:grid lg:grid-cols-2 2xl:grid-cols-3 lg:gap-3 lg:items-start" data-worksheet-people>
               {people.map(u => {
@@ -211,7 +211,7 @@ export const WorksheetView: React.FC<{ currentUser: User }> = ({ currentUser }) 
           )}
           {missing.length > 0 && (
             <div data-worksheet-missing role="status" className={`rounded-xl border p-3 text-sm ${L ? 'bg-amber-50 border-amber-300 text-amber-900' : 'bg-amber-950 border-amber-600 text-amber-100'}`}>
-              {missing.length} {missing.length > 1 ? t('opérateurs sans ligne', 'operators without a line') : t('opérateur sans ligne', 'operator without a line')} :{' '}
+              {missing.length} {missing.length > 1 ? t('employés sans ligne', 'employees without a line') : t('employé sans ligne', 'employee without a line')} :{' '}
               {missing.slice(0, 6).map((u, i) => (
                 <React.Fragment key={u.id}>{i > 0 && ', '}<button type="button" data-missing-name onClick={() => document.querySelector(`[data-worksheet-row="${u.id}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'center' })} className="underline font-semibold cursor-pointer min-h-[44px]">{u.name}</button></React.Fragment>
               ))}

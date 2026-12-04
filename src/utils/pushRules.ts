@@ -39,8 +39,8 @@ export const LATE_WINDOW_MS = 3 * 24 * 3600 * 1000; // un retard plus vieux que 
 
 /**
  * Rappels à envoyer maintenant. Règles :
- *  - « dans moins de 24 h » (et plus d'1 h) et « dans moins d'1 h » (seulement si la mission a une heure) : prévient l'opérateur qui a une session ouverte sur la mission ;
- *  - « en retard » (jusqu'à 3 jours de retard) : l'opérateur et les responsables ;
+ *  - « dans moins de 24 h » (et plus d'1 h) et « dans moins d'1 h » (seulement si la mission a une heure) : prévient l'employé qui a une session ouverte sur la mission ;
+ *  - « en retard » (jusqu'à 3 jours de retard) : l'employé et les responsables ;
  *  - une mission terminée, sans titre ou « sans compte » ne déclenche rien ;
  *  - la clé identifie rappel + échéance : changer la date limite remet le rappel à zéro.
  */

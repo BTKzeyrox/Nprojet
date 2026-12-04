@@ -65,7 +65,7 @@ export const hiddenToCsv = (ids: string[]): string => parseRules(ids.join(',')).
 export const isViewHidden = (csv: unknown, view: string, role?: unknown): boolean => parseHidden(csv, role).includes(view);
 
 // Préréglage « Boutique » (M22.9) : un petit commerce garde Stock, Clients, Argent, Messages ; le reste est caché (rien n'est supprimé).
-// Toujours visibles quand même : Actualités, Équipe (Opérateurs), Argent > Trésorerie / Comptabilité, Contrôle (réglages, santé).
+// Toujours visibles quand même : Actualités, Équipe (Employés), Argent > Trésorerie / Comptabilité, Contrôle (réglages, santé).
 export const BOUTIQUE_KEEP = ['clients', 'invoices', 'pos', 'storage', 'purchasing', 'stats', 'chat', 'calendar'] as const;
 export const boutiqueHidden = (): string => hiddenToCsv(HIDEABLE_MODULES.map(m => m.id).filter(id => !(BOUTIQUE_KEEP as readonly string[]).includes(id)));
 /** La liste cachée actuelle est-elle exactement « Boutique » ? (même ordre ou non) */

@@ -11,7 +11,7 @@ import { ClientContract, Client } from '../../types';
 import { TASKS_MESSAGE, DEADLINE_MESSAGE } from '../storeShared';
 
 export const clientsMethods = defineMethods({
-  getClients(): Client[] { return [...this.clients]; }, // admin seulement (l'opérateur n'en reçoit jamais)
+  getClients(): Client[] { return [...this.clients]; }, // admin seulement (l'employé n'en reçoit jamais)
 
   // Clients (responsable seulement ; le serveur revérifie chaque fiche). Codes d'erreur : 'admin' | 'name' | 'email' | 'terms' | 'price' | 'price_by_type' | 'duplicate' | 'missing' | 'in_use'.
   // Le statut d'un client n'est jamais enregistré : il se calcule (src/utils/clients.ts).

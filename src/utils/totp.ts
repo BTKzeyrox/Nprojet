@@ -5,7 +5,7 @@
 
 export const TOTP = { stepSec: 30, digits: 6, window: 1, secretBytes: 20, backupCount: 8, backupLen: 10 };
 export const TOTP_ROLES = ['admin', 'accountant'] as const;
-/** La sécurité en deux étapes est proposée seulement à ces rôles (les opérateurs et chefs d'équipe n'y ont pas accès). */
+/** La sécurité en deux étapes est proposée seulement à ces rôles (les employés et chefs d'équipe n'y ont pas accès). */
 export const canUseTotp = (role: unknown): boolean => role === 'admin' || role === 'accountant';
 
 const B32 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';

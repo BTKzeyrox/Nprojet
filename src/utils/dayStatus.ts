@@ -1,4 +1,4 @@
-// Statut d'une journée pour un opérateur (calendrier individuel ET calendrier global : la MÊME règle, donc les mêmes chiffres). Pur, sans écran.
+// Statut d'une journée pour un employé (calendrier individuel ET calendrier global : la MÊME règle, donc les mêmes chiffres). Pur, sans écran.
 import type { AppSettings, DayStatus, PostSession } from '../types';
 import { hasApprovedStart, isLateDay } from './attendance';
 import { isWorkDay } from './workDays';

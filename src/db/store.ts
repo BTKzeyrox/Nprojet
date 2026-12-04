@@ -59,7 +59,7 @@ export class AppStore {
   quotes: Quote[] = []; // devis (admin et Comptable)
   suppliers: Supplier[] = []; // fournisseurs (admin seulement)
   purchases: PurchaseOrder[] = []; // bons de commande (admin seulement)
-  sheets: Sheet[] = []; // « Mes tableaux » (module 12) : un opérateur ne reçoit que les siens ; l'admin lit tous (lecture seule)
+  sheets: Sheet[] = []; // « Mes tableaux » (module 12) : un employé ne reçoit que les siens ; l'admin lit tous (lecture seule)
   entries: Entry[] = []; // écritures comptables (M14) : responsable et Comptable seulement ; JAMAIS écrites par la synchro (routes accounting-*)
   reviews: Review[] = []; // fiches d'évaluation (M5.4) : le responsable voit tout ; un salarié ne voit que ses fiches partagées, sans les points à améliorer
   leaves: Leave[] = []; // demandes de congé (M5.2) : l'admin voit tout, un salarié ne voit que les siennes
@@ -69,8 +69,8 @@ export class AppStore {
   accessRequests: AccessRequest[] = [];
   signups: SignupRequest[] = [];
   profileRequests: ProfileChangeRequest[] = [];
-  presence: PresenceRow[] = []; // admin : tous les opérateurs
-  myQueue: QueueInfo | null = null; // opérateur : sa place dans la file « sans mission »
+  presence: PresenceRow[] = []; // admin : tous les employés
+  myQueue: QueueInfo | null = null; // employé : sa place dans la file « sans mission »
   currentUser: User | null = null;
   demo = false; // mode démo : données inventées, aucun appel au serveur
   demoErrors: any[] = []; // mode démo : journal d'erreurs inventé
@@ -410,7 +410,7 @@ export class AppStore {
   }
 
   // Économie de quota : sans action depuis 2 min le délai double. JAMAIS plus que ×2 (40 s) : l'appli ouverte doit rester « en ligne » (90 s de marge côté responsable,
-  // dont 40 s de retard du téléphone + 40 s de retard de l'ordinateur ; avant, le ×3 à 60 s faisait passer un opérateur présent en « Hors ligne »).
+  // dont 40 s de retard du téléphone + 40 s de retard de l'ordinateur ; avant, le ×3 à 60 s faisait passer un employé présent en « Hors ligne »).
   // Une seule action (clic, touche, toucher) remet la vitesse normale et recharge tout de suite.
   // Temps écoulé depuis la dernière action de la personne (pour ralentir aussi les autres rechargements)
   idleMs(): number { return Date.now() - this.lastActivity; }
@@ -526,7 +526,7 @@ export class AppStore {
     this.since = r.data.serverTime || this.since;
     setServerClock(r.data.serverTime); // écart serveur - appareil : les statuts « En ligne » se comparent à l'heure du serveur, pas à celle du PC ou du téléphone
 
-    // Demandes de modification de profil (admin : toutes ; opérateur : la sienne)
+    // Demandes de modification de profil (admin : toutes ; employé : la sienne)
     if (Array.isArray(r.data.profileRequests)) {
       const nextPr = r.data.profileRequests as ProfileChangeRequest[];
       if (JSON.stringify(nextPr) !== JSON.stringify(this.profileRequests)) {
@@ -535,7 +535,7 @@ export class AppStore {
       }
     }
 
-    // Présence (admin : tous les opérateurs) et file d'attente (opérateur : sa place)
+    // Présence (admin : tous les employés) et file d'attente (employé : sa place)
     if (Array.isArray(r.data.reads)) {
       const nextReads = r.data.reads as ChatRead[];
       if (JSON.stringify(nextReads) !== JSON.stringify(this.reads)) { this.reads = nextReads; changedAny = true; }

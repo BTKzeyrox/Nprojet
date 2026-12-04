@@ -1,4 +1,4 @@
-// Page du chef d'équipe : valider ou refuser le début et la fin de session des opérateurs de son équipe, sans aucun montant affiché.
+// Page du chef d'équipe : valider ou refuser le début et la fin de session des employés de son équipe, sans aucun montant affiché.
 // Utilisé par : App.tsx.
 // Pour modifier : la liste vient de teamPendingPosts (utils/teamLead.ts) selon l'équipe du chef ; décider passe par db.decidePostNow et une session refusée revient en attente si le serveur échoue.
 import { tap } from '../utils/haptic';
@@ -16,7 +16,7 @@ import { EmpTrackingSheet } from '../components/EmpTrackingSheet';
 
 type Lightbox = (p: { imageUrl: string; gallery?: string[]; title: string; subtitle?: string; score?: number; clientTag?: string; operatorName?: string; timestamp?: string }) => void;
 
-/** Validations de l'équipe (Chef d'équipe) : début et fin de session des opérateurs de son équipe. Aucun montant n'est affiché : la paie et le prix client sont calculés par le serveur. */
+/** Validations de l'équipe (Chef d'équipe) : début et fin de session des employés de son équipe. Aucun montant n'est affiché : la paie et le prix client sont calculés par le serveur. */
 export const TeamValidations: React.FC<{ currentUser: User; onOpenProofLightbox: Lightbox }> = ({ currentUser, onOpenProofLightbox }) => {
   const [, force] = useState(0);
   useEffect(() => db.subscribe(() => force(n => n + 1)), []);
@@ -50,7 +50,7 @@ export const TeamValidations: React.FC<{ currentUser: User; onOpenProofLightbox:
     <section className="space-y-3 max-w-3xl lg:max-w-none lg:px-4 mx-auto">
       <h2 className="font-tactical font-bold text-white text-lg flex items-center gap-2"><Clock className="w-5 h-5 text-emerald-400" /> Validations de mon équipe</h2>
       <WorksheetShortcut />
-      {!team && <div className="text-sm text-amber-300 bg-amber-950/40 border border-amber-800 rounded-xl p-3">Tu n'as pas encore d'équipe. Demande au responsable de t'en attribuer une : tu verras alors les sessions des opérateurs de la même équipe.</div>}
+      {!team && <div className="text-sm text-amber-300 bg-amber-950/40 border border-amber-800 rounded-xl p-3">Tu n'as pas encore d'équipe. Demande au responsable de t'en attribuer une : tu verras alors les sessions des employés de la même équipe.</div>}
       {team && <div className="text-[12px] text-slate-400">Équipe : <span className="text-white font-semibold">{team}</span> · {list.length} en attente</div>}
       {error && <div role="alert" className="text-sm text-rose-300">{error}</div>}
       {team && list.length === 0 && <div className="text-sm text-slate-300 bg-[#0f1722] border border-slate-700 rounded-xl p-4">Rien à valider pour le moment.</div>}

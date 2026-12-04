@@ -134,7 +134,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           { id: 'grid', label: t('nav_grid'), icon: Layers, badge: String(db.getContracts().length), tone: 'info' as const },
         ]),
     ...(isAdmin ? [{ id: 'direction', label: 'Direction', icon: Gauge }] : []),
-    // Responsable : « Suivi des sessions » est fusionné dans « Opérateurs et sessions » (deux onglets dans la même page) ; les autres rôles gardent « Ma mission »
+    // Responsable : « Suivi des sessions » est fusionné dans « Employés et sessions » (deux onglets dans la même page) ; les autres rôles gardent « Ma mission »
     ...(isAdmin ? [] : [{ id: 'active-post', label: t('nav_active_post_user'), icon: ClipboardList }]),
     isAdmin
       ? { id: 'employees', label: t('nav_employees'), icon: Users }
@@ -273,7 +273,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           </nav>
         </div>
 
-        {/* 4. Bas : vue opérateur, signaler un problème, déconnexion */}
+        {/* 4. Bas : vue employé, signaler un problème, déconnexion */}
         <div className={`shrink-0 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] border-t space-y-2 ${isLight ? 'border-slate-200' : 'border-slate-800'}`}>
 
           {onReportProblem && !isAdmin && db.getSettings().err_report_button !== false && (

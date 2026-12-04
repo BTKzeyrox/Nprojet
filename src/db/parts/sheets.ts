@@ -13,7 +13,7 @@ export const sheetsMethods = defineMethods({
 
   // « Mes tableaux » (module 12). Le serveur revérifie tout (bloc SHEETS) ; ici on range seulement les tableaux de la personne connectée.
   getSheets(): Sheet[] { return [...this.sheets]; },
-  /** M18.6 : prépare le tableau de la session (un seul : identifiant imposé). Seulement pour l'opérateur lui-même ; le serveur revérifie que la session est la sienne. */
+  /** M18.6 : prépare le tableau de la session (un seul : identifiant imposé). Seulement pour l'employé lui-même ; le serveur revérifie que la session est la sienne. */
   prepareMissionSheet(post: PostSession, force = false): Sheet | null {
     const me = this.currentUser;
     if (!me || !needsMissionSheet(post, me.id, me.role, this.sheets.map(x => x.id))) return null;

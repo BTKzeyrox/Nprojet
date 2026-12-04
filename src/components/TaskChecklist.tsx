@@ -1,4 +1,4 @@
-// Tâches d'une mission : barre de progression sur la carte, liste à cocher pour l'opérateur et éditeur de la liste.
+// Tâches d'une mission : barre de progression sur la carte, liste à cocher pour l'employé et éditeur de la liste.
 // Utilisé par : PostsGrid20.tsx, AdminDashboard.tsx et EmployeeDashboard.tsx. Contrôlé par : npm run check:tasks-store.
 // Pour modifier : TaskBar (lecture), TaskChecklist (onToggle absent = lecture seule) et TaskListEditor ; limites dans TASK_LIMITS (utils/taskList.ts). Textes FR/EN.
 import React from 'react';
@@ -23,7 +23,7 @@ export const TaskBar: React.FC<{ tasks?: MissionTask[]; done?: string[] }> = ({ 
   );
 };
 
-/** Liste à cocher (opérateur). `onToggle` absent = lecture seule. */
+/** Liste à cocher (employé). `onToggle` absent = lecture seule. */
 export const TaskChecklist: React.FC<{ tasks: MissionTask[]; done?: string[]; required?: boolean; onToggle?: (id: string) => void }> = ({ tasks, done, required, onToggle }) => {
   const { lang } = useApp();
   const t = (fr: string, en: string) => (lang === 'en' ? en : fr);

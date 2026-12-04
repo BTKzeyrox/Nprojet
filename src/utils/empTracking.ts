@@ -12,7 +12,7 @@ const num = (v: unknown): number => { const n = Number(v); return Number.isFinit
 const r2 = (n: number): number => Math.round(n * 100) / 100;
 const isPending = (p: any): boolean => p && (p.status === 'pending_start' || p.status === 'pending_end');
 
-/** Les employés qu'une personne peut suivre : le responsable voit tous les opérateurs ; le chef d'équipe seulement ceux de SON équipe (jamais lui-même) ; les autres rôles personne. */
+/** Les employés qu'une personne peut suivre : le responsable voit tous les employés ; le chef d'équipe seulement ceux de SON équipe (jamais lui-même) ; les autres rôles personne. */
 export function trackedEmployees(viewer: any, users: User[]): User[] {
   if (!viewer || !Array.isArray(users)) return [];
   const ops = users.filter(u => isOperator(u.role));
@@ -21,7 +21,7 @@ export function trackedEmployees(viewer: any, users: User[]): User[] {
   return [];
 }
 
-/** Seul le responsable voit les salaires et les montants. Le chef d'équipe, le comptable et les opérateurs : jamais. */
+/** Seul le responsable voit les salaires et les montants. Le chef d'équipe, le comptable et les employés : jamais. */
 export const canSeeTrackingPay = (viewer: any): boolean => !!viewer && viewer.role === 'admin';
 
 export interface TypeMeasure {

@@ -1,4 +1,4 @@
-// Statut EN DIRECT d'un opérateur : En cours / En ligne / En pause / Hors ligne. Règles pures, sans écran, sans réseau ; contrôlé par `npm run check:live-status`.
+// Statut EN DIRECT d'un employé : En cours / En ligne / En pause / Hors ligne. Règles pures, sans écran, sans réseau ; contrôlé par `npm run check:live-status`.
 // Il n'y a pas de bouton « pause » : le statut se DÉDUIT de ce que le site sait vraiment (mission ouverte ou non, dernier signe de vie de l'appli).
 //   En cours   = une mission est ouverte (à valider, en cours ou fin à valider) ET l'appli a donné signe de vie il y a moins de 120 s ;
 //   En ligne   = aucune mission ouverte, appli active (on ajoute « attend une mission » s'il est dans la file) ;

@@ -1,4 +1,4 @@
-// Fiche d'un opérateur : son état, ses missions ouvertes et toutes les actions possibles (profil, modifier, bloquer, supprimer, déconnexion forcée).
+// Fiche d'un employé : son état, ses missions ouvertes et toutes les actions possibles (profil, modifier, bloquer, supprimer, déconnexion forcée).
 // Utilisé par : EmployeesManagement.tsx. Contrôlé par : npm run check:operator-list.
 // Pour modifier : tout arrive par props (user, cfg, posts, live, et les callbacks onEdit, onToggleBlock, onDelete, onSetAccess, onForceLogout). La fiche ne lit pas db elle-même. Textes FR/EN avec t(fr, en).
 import React, { useRef, useState } from 'react';
@@ -43,7 +43,7 @@ export interface OperatorSheetProps {
   onOpen?: (view: 'operator' | 'calendar' | 'chat') => void;
 }
 
-/** Fiche d'un opérateur : son état, sa session et TOUTES les actions possibles (voir, gérer, supprimer). S'ouvre en touchant une ligne de la liste. */
+/** Fiche d'un employé : son état, sa session et TOUTES les actions possibles (voir, gérer, supprimer). S'ouvre en touchant une ligne de la liste. */
 export const OperatorSheet: React.FC<OperatorSheetProps> = ({ user, cfg, lang, nowMs, live, posts, onlineSec, chips, onClose, onProfile, onEdit, onToggleBlock, onDelete, onSetAccess, onForceLogout, onCancelForce, onOpen }) => {
   const [fMin, setFMin] = useState(10);
   const [fMsg, setFMsg] = useState<string | null>(null);
@@ -119,7 +119,7 @@ export const OperatorSheet: React.FC<OperatorSheetProps> = ({ user, cfg, lang, n
             <div className={sec}>{t('Voir', 'See')}</div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <button type="button" onClick={onProfile} className={neutral} data-testid="act-profile"><FileText className="w-5 h-5 text-cyan-300 shrink-0" /> {t('Profil et CV', 'Profile and CV')}</button>
-              {onOpen && <button type="button" onClick={() => onOpen('operator')} className={neutral} data-testid="act-operator"><ExternalLink className="w-5 h-5 text-sky-300 shrink-0" /> {t('Page de l\'opérateur', 'Operator page')}</button>}
+              {onOpen && <button type="button" onClick={() => onOpen('operator')} className={neutral} data-testid="act-operator"><ExternalLink className="w-5 h-5 text-sky-300 shrink-0" /> {t('Page de l\'employé', 'Employee page')}</button>}
               {onOpen && <button type="button" onClick={() => onOpen('calendar')} className={neutral} data-testid="act-calendar"><CalendarDays className="w-5 h-5 text-emerald-300 shrink-0" /> {t('Son calendrier', 'Calendar')}</button>}
               {onOpen && <button type="button" onClick={() => onOpen('chat')} className={neutral} data-testid="act-chat"><MessageSquare className="w-5 h-5 text-violet-300 shrink-0" /> {t('Lui écrire', 'Message')}</button>}
             </div>

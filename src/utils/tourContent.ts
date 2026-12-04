@@ -1,4 +1,4 @@
-// Contenu de la visite guidée, écrit SÉPARÉMENT pour chaque rôle (M-guide) : l'opérateur apprend à FAIRE son travail, le responsable apprend à DÉCIDER et à CONTRÔLER.
+// Contenu de la visite guidée, écrit SÉPARÉMENT pour chaque rôle (M-guide) : l'employé apprend à FAIRE son travail, le responsable apprend à DÉCIDER et à CONTRÔLER.
 // Chaque page : une explication simple (300 signes au plus) + des astuces courtes. Si une page n'a pas de texte ici, la visite retombe sur la carte du site (siteKnowledge.ts).
 // Pure donnée : aucun écran, aucun serveur. Contrôlé par `npm run check:tour`.
 import type { Bi } from './siteKnowledge';
@@ -51,11 +51,11 @@ export const TOUR_CONTENT: Record<TourRole, Record<string, TourPageContent>> = {
     dashboard: c(
       b("Ton poste de contrôle. En haut, les alertes (à valider, argent, stock). Dessous, l'avancement du mois comparé à tes objectifs. Clique une alerte pour ouvrir la bonne page.", 'Your control post. At the top, alerts (to approve, money, stock). Below, the month progress against your goals. Click an alert to open the right page.'),
       b("Commence chaque matin par les alertes rouges.", 'Start each morning with the red alerts.'),
-      b("Les objectifs se règlent dans Réglages et ne sont jamais montrés aux opérateurs.", 'Goals are set in Settings and never shown to operators.'),
+      b("Les objectifs se règlent dans Réglages et ne sont jamais montrés aux employés.", 'Goals are set in Settings and never shown to operators.'),
     ),
     validations: c(
       b("Tout ce que tu dois accepter ou refuser : débuts et fins de mission, avances, inscriptions, mots de passe oubliés. Le chiffre sur le menu compte ce qui attend.", 'Everything you must accept or refuse: mission starts and ends, advances, sign-ups, forgotten passwords. The number on the menu counts what is waiting.'),
-      b("Regarde toujours les preuves avant d'accepter. Un refus demande un motif : écris-le clairement, l'opérateur le lit.", 'Always look at the proofs before accepting. A refusal needs a reason: write it clearly, the operator reads it.'),
+      b("Regarde toujours les preuves avant d'accepter. Un refus demande un motif : écris-le clairement, l'employé le lit.", 'Always look at the proofs before accepting. A refusal needs a reason: write it clearly, the employee reads it.'),
       b("Le prix client et la paie sont calculés par le serveur : tu ne les saisis pas.", 'The client price and pay are calculated by the server: you do not type them.'),
     ),
     clients: c(
@@ -74,7 +74,7 @@ export const TOUR_CONTENT: Record<TourRole, Record<string, TourPageContent>> = {
       b("Un chiffre étrange ? Vérifie d'abord les missions refusées et les dépenses du mois.", 'A strange figure? First check the refused missions and the expenses of the month.'),
     ),
     employees: c(
-      b("Les comptes de l'équipe : créer un opérateur, changer son équipe ou son poste, changer son mot de passe, voir ses résultats et son dossier.", 'The team accounts: create an operator, change team or shift, reset a password, see results and file.'),
+      b("Les comptes de l'équipe : créer un employé, changer son équipe ou son poste, changer son mot de passe, voir ses résultats et son dossier.", 'The team accounts: create an employee, change team or shift, reset a password, see results and file.'),
       b("Pour un oubli de mot de passe, change-le ici et donne le nouveau en main propre.", 'For a forgotten password, change it here and hand over the new one in person.'),
       b("Avant de supprimer un compte, pense à son historique : une sauvegarde est conseillée.", 'Before deleting an account, think of its history: a backup is advised.'),
     ),
@@ -116,12 +116,12 @@ export const TOUR_CONTENT: Record<TourRole, Record<string, TourPageContent>> = {
 
   team_lead: {
     validations: c(
-      b("Le travail de ton équipe à valider : débuts et fins de mission de tes opérateurs. Tu acceptes ou tu refuses, et la mission change tout de suite.", 'Your team\'s work to approve: mission starts and ends of your operators. You accept or refuse, and the mission changes right away.'),
+      b("Le travail de ton équipe à valider : débuts et fins de mission de tes employés. Tu acceptes ou tu refuses, et la mission change tout de suite.", 'Your team\'s work to approve: mission starts and ends of your operators. You accept or refuse, and the mission changes right away.'),
       b("Regarde les preuves avant d'accepter. Un refus demande un motif clair.", 'Look at the proofs before accepting. A refusal needs a clear reason.'),
       b("Tu ne vois aucun montant : la paie est calculée par le serveur.", 'You see no amounts: pay is calculated by the server.'),
     ),
     chat: c(
-      b("Les messages avec le responsable et ton équipe. Préviens ici si un opérateur est bloqué ou absent.", 'Messages with the manager and your team. Say here if an operator is stuck or absent.'),
+      b("Les messages avec le responsable et ton équipe. Préviens ici si un employé est bloqué ou absent.", 'Messages with the manager and your team. Say here if an employee is stuck or absent.'),
       b("Les messages épinglés restent en haut : utile pour une consigne du jour.", 'Pinned messages stay at the top: handy for the instruction of the day.'),
     ),
     settings: c(

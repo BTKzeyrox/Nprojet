@@ -1,7 +1,7 @@
 // Tableau préparé par mission (module 18, M18.6). Règles pures : sans écran, sans serveur. Contrôlé par `npm run check:mission-sheet`.
-// Quand un opérateur démarre une session de mission, le site lui prépare UN tableau (dans « Mes tableaux »), avec les colonnes qui conviennent au TYPE de la mission.
+// Quand un employé démarre une session de mission, le site lui prépare UN tableau (dans « Mes tableaux »), avec les colonnes qui conviennent au TYPE de la mission.
 // Identifiant imposé : `sp-` + id de la session, donc un seul tableau par session, même si le site le prépare deux fois. Le lien avec la session (`post_id`) ne change jamais.
-// Le serveur revérifie tout (cleanSheetWrite, bloc SHEETS de df-api) : la session doit être celle de l'opérateur. Le responsable lit ces tableaux, sans les modifier.
+// Le serveur revérifie tout (cleanSheetWrite, bloc SHEETS de df-api) : la session doit être celle de l'employé. Le responsable lit ces tableaux, sans les modifier.
 import { addRow, fromTemplate, LIMITS, type ColType, type Sheet, type Template } from './sheets';
 import { addRowAuto } from './sheetAuto';
 
@@ -59,7 +59,7 @@ export function buildMissionSheet(i: MissionSheetInput): Sheet | null {
   return { ...withRow, id: missionSheetId(i.postId), post_id: i.postId };
 }
 
-/** Faut-il préparer un tableau pour cette session ? Oui si c'est l'opérateur lui-même, si la session est ouverte (demande de départ ou en cours) et si son tableau n'existe pas encore. */
+/** Faut-il préparer un tableau pour cette session ? Oui si c'est l'employé lui-même, si la session est ouverte (demande de départ ou en cours) et si son tableau n'existe pas encore. */
 export function needsMissionSheet(p: { id: string; employee_id: string; status: string }, meId: string, meRole: string, existingIds: Iterable<string>): boolean {
   if (meRole !== 'employee' || meId !== p.employee_id) return false;
   if (p.status !== 'pending_start' && p.status !== 'active') return false;

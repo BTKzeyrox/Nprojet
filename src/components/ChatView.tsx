@@ -99,7 +99,7 @@ const readAsDataUrl = (file: File): Promise<string> =>
     r.readAsDataURL(file);
   });
 
-// Un « fil » : groupe général, groupe créé par quelqu'un, discussion 1 à 1, ou (vue admin) discussion entre deux opérateurs
+// Un « fil » : groupe général, groupe créé par quelqu'un, discussion 1 à 1, ou (vue admin) discussion entre deux employés
 type Thread = {
   id: string;
   kind: 'all' | 'user' | 'group' | 'pair';
@@ -127,7 +127,7 @@ export const ChatView: React.FC<{ currentUser: User; initialThreadId?: string; o
   const lang = app.lang;
   const chatLang: 'fr' | 'en' = lang === 'en' ? 'en' : 'fr';
   const nowMs = useNow(15000); // les statuts changent d'eux-mêmes (En ligne → En pause → Hors ligne)
-  // Statut EN DIRECT d'un opérateur : seul le responsable reçoit les signes de vie ; pour les autres on n'affiche rien plutôt qu'un faux « Hors ligne »
+  // Statut EN DIRECT d'un employé : seul le responsable reçoit les signes de vie ; pour les autres on n'affiche rien plutôt qu'un faux « Hors ligne »
   const liveOf = (u?: User | null): LiveInfo | null => (isAdmin && u && isTracked(u.role) ? liveStatus(u, db.getPosts(), db.getPresence(), nowMs) : null);
   // Couleurs de la messagerie (clair par défaut, sombre en option)
   const P = {
@@ -259,7 +259,7 @@ export const ChatView: React.FC<{ currentUser: User; initialThreadId?: string; o
   };
 
   const threads: Thread[] = useMemo(() => {
-    const list: Thread[] = [{ id: 'all', kind: 'all', title: 'Groupe général', subtitle: 'Tous les opérateurs + responsable' }];
+    const list: Thread[] = [{ id: 'all', kind: 'all', title: 'Groupe général', subtitle: 'Tous les employés + responsable' }];
     groups.forEach(g => list.push({ id: g.id, kind: 'group', title: g.name, subtitle: `${g.members.length} membres`, group: g }));
     const withMsgs = new Set<string>();
     messages.forEach(m => {
@@ -275,7 +275,7 @@ export const ChatView: React.FC<{ currentUser: User; initialThreadId?: string; o
       const u = users.find(x => x.id === id);
       if (u && !u.entry_only && id !== currentUser.id) list.push({ id, kind: 'user', title: u.name, subtitle: u.role === 'admin' ? 'Conversation privée' : `@${u.username}`, user: u });
     });
-    // Vue admin : discussions entre deux opérateurs (l'admin voit tout)
+    // Vue admin : discussions entre deux employés (l'admin voit tout)
     if (isAdmin) {
       const pairs = new Map<string, string>();
       messages.forEach(m => {
@@ -284,7 +284,7 @@ export const ChatView: React.FC<{ currentUser: User; initialThreadId?: string; o
         const [a, b] = [m.sender_id, rid].sort();
         pairs.set(`pair:${a}:${b}`, `${nameOf(a)} ↔ ${nameOf(b)}`);
       });
-      pairs.forEach((title, id) => list.push({ id, kind: 'pair', title, subtitle: 'Entre opérateurs (lecture seule)', readOnly: true }));
+      pairs.forEach((title, id) => list.push({ id, kind: 'pair', title, subtitle: 'Entre employés (lecture seule)', readOnly: true }));
     }
     return list;
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -711,7 +711,7 @@ export const ChatView: React.FC<{ currentUser: User; initialThreadId?: string; o
     const hash = Array.from(t.id).reduce((a, c) => a + c.charCodeAt(0), 0);
     const accent = {
       bar: t.kind === 'all' ? 'border-l-blue-600' : t.kind === 'group' ? 'border-l-violet-600' : t.kind === 'pair' ? 'border-l-slate-400' : palette[hash % palette.length],
-      label: t.kind === 'all' ? 'Équipe' : t.kind === 'group' ? 'Groupe' : t.kind === 'pair' ? 'Entre opérateurs' : '',
+      label: t.kind === 'all' ? 'Équipe' : t.kind === 'group' ? 'Groupe' : t.kind === 'pair' ? 'Entre employés' : '',
       labelCls: t.kind === 'all' ? 'bg-blue-100 text-blue-700' : t.kind === 'group' ? 'bg-violet-100 text-violet-700' : 'bg-slate-100 text-slate-600',
     };
     return (
@@ -1160,7 +1160,7 @@ export const ChatView: React.FC<{ currentUser: User; initialThreadId?: string; o
           </>
         ) : (
           <div className={`p-3 ${P.head} border-t text-center text-[11px] shrink-0 ${P.sub}`}>
-            Lecture seule : tu consultes une discussion entre deux opérateurs.
+            Lecture seule : tu consultes une discussion entre deux employés.
           </div>
         )}
       </div>

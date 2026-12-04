@@ -1,4 +1,4 @@
-// Arrivée, départ et pastille « en ligne / hors ligne » pour TOUS les rôles suivis (opérateur, chef d'équipe, comptable).
+// Arrivée, départ et pastille « en ligne / hors ligne » pour TOUS les rôles suivis (employé, chef d'équipe, comptable).
 // Règles pures, sans écran ni réseau ; contrôlées par `npm run check:attendance-view`. Heures à Madagascar (+3 h), jamais l'heure du téléphone.
 // Arrivée = première connexion du jour. Départ = déconnexion si la personne s'est déconnectée, sinon dernier signe de vie (« estimé »).
 import type { AttendanceRow } from '../types';

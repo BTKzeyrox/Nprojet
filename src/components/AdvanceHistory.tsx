@@ -1,6 +1,6 @@
-// Historique des demandes d'avance de salaire avec recherche, filtres (statut, mois, opérateur, montant), totaux par statut et liste des demandes.
+// Historique des demandes d'avance de salaire avec recherche, filtres (statut, mois, employé, montant), totaux par statut et liste des demandes.
 // Utilisé par : EmployeesManagement.tsx et EmployeeDashboard.tsx.
-// Pour modifier : reçoit advances ; showOperator active le filtre par opérateur (vue du responsable). Montants en Ar via formatCurrencyAr. Textes en français seulement.
+// Pour modifier : reçoit advances ; showOperator active le filtre par employé (vue du responsable). Montants en Ar via formatCurrencyAr. Textes en français seulement.
 import React, { useMemo, useState } from 'react';
 import { Search, X, CheckCircle2, XCircle, Hourglass, HandCoins } from 'lucide-react';
 import { SalaryAdvanceRequest, AdvanceStatus } from '../types';
@@ -8,7 +8,7 @@ import { formatCurrencyAr } from '../utils/formatUtils';
 
 interface Props {
   advances: SalaryAdvanceRequest[];
-  showOperator?: boolean; // admin : filtre par opérateur
+  showOperator?: boolean; // admin : filtre par employé
 }
 
 type StatusFilter = 'all' | AdvanceStatus;
@@ -28,7 +28,7 @@ const monthLabel = (ym: string) => {
   return `${MONTHS[(m || 1) - 1]} ${y}`;
 };
 
-// Historique des avances : recherche + filtres (statut, mois, opérateur, montant) + totaux
+// Historique des avances : recherche + filtres (statut, mois, employé, montant) + totaux
 export const AdvanceHistory: React.FC<Props> = ({ advances, showOperator = false }) => {
   const [q, setQ] = useState('');
   const [status, setStatus] = useState<StatusFilter>('all');
@@ -86,7 +86,7 @@ export const AdvanceHistory: React.FC<Props> = ({ advances, showOperator = false
           type="text"
           value={q}
           onChange={e => setQ(e.target.value)}
-          placeholder={showOperator ? 'Rechercher un opérateur, un motif…' : 'Rechercher un motif…'}
+          placeholder={showOperator ? 'Rechercher un employé, un motif…' : 'Rechercher un motif…'}
           autoCapitalize="off"
           autoCorrect="off"
           spellCheck={false}
@@ -109,7 +109,7 @@ export const AdvanceHistory: React.FC<Props> = ({ advances, showOperator = false
         ))}
       </div>
 
-      {/* Mois, opérateur, montant */}
+      {/* Mois, employé, montant */}
       <div className={`grid gap-2 ${showOperator ? 'grid-cols-2 lg:grid-cols-4' : 'grid-cols-2'}`}>
         <select value={month} onChange={e => setMonth(e.target.value)} className={field}>
           <option value="all">Tous les mois</option>
@@ -117,7 +117,7 @@ export const AdvanceHistory: React.FC<Props> = ({ advances, showOperator = false
         </select>
         {showOperator && (
           <select value={operator} onChange={e => setOperator(e.target.value)} className={field}>
-            <option value="all">Tous les opérateurs</option>
+            <option value="all">Tous les employés</option>
             {operators.map(b => (<option key={b} value={b}>{b}</option>))}
           </select>
         )}

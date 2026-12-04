@@ -1,6 +1,6 @@
-// Page « Mes tableaux » : saisie de tableaux type Excel (formules, filtres, import, export Excel, Word et impression) pour l'opérateur.
+// Page « Mes tableaux » : saisie de tableaux type Excel (formules, filtres, import, export Excel, Word et impression) pour l'employé.
 // Utilisé par : App.tsx. Contrôlé par : npm run check:import-page et npm run check:mission-sheet.
-// Pour modifier : l'opérateur modifie ses tableaux ; le responsable les lit sans rien changer (ro). Données par db.getSheets ; formules dans utils/sheetFormula.ts. Fichier long. Textes FR/EN avec t(fr, en).
+// Pour modifier : l'employé modifie ses tableaux ; le responsable les lit sans rien changer (ro). Données par db.getSheets ; formules dans utils/sheetFormula.ts. Fichier long. Textes FR/EN avec t(fr, en).
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowDown, ArrowLeft, ArrowUp, BarChart3, ChevronLeft, ChevronRight, Copy, Download, FileSpreadsheet, FileText, Paintbrush, Plus, Redo2, Search, Table2, Trash2, Undo2, Upload, X } from 'lucide-react';
 import { useApp } from '../context/AppContext';
@@ -20,7 +20,7 @@ import { applyTypeHint, dismissHint, firstHint, retypeColumn } from '../utils/sh
 import { TypeHintBanner } from './TypeHintBanner';
 import { fb } from '../utils/actionFeedback';
 
-// « Mes tableaux » (module 12) : saisie type Excel pour l'opérateur. Rangement provisoire sur l'appareil jusqu'à l'étape serveur (M12.4).
+// « Mes tableaux » (module 12) : saisie type Excel pour l'employé. Rangement provisoire sur l'appareil jusqu'à l'étape serveur (M12.4).
 const COLOR_CLS: Record<S.CondRule['color'], string> = { red: 'bg-red-500/25 text-red-200', green: 'bg-emerald-500/25 text-emerald-200', amber: 'bg-amber-500/25 text-amber-200', blue: 'bg-sky-500/25 text-sky-200' };
 const btn = 'inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-600 text-slate-200 text-xs font-semibold hover:bg-slate-700/60 disabled:opacity-40 cursor-pointer';
 const inp = 'bg-transparent w-full min-w-0 px-2 py-1.5 text-sm text-slate-100 outline-none focus:bg-sky-500/10';
@@ -141,13 +141,13 @@ export const MySheets: React.FC = () => {
           <h2 className="font-tactical font-black text-white text-base sm:text-lg flex items-center gap-2"><Table2 className="w-5 h-5" />{ro ? t('Tableaux de l\'équipe', 'Team tables') : t('Mes tableaux', 'My tables')}</h2>
         </div>
         {!ro && <WorkModeCard uid={uid} lang={lang === 'en' ? 'en' : 'fr'} today={today} onMerge={sh => { setSheets(db.getSheets().filter(x => x.owner_id === uid)); setMergeInto(sh); }} onOpen={sh => { const l = db.getSheets().filter(x => x.owner_id === uid); setSheets(l); open(l.find(x => x.id === sh.id) || sh); }} />}
-        <p className="text-xs text-slate-400">{ro ? t('Tu lis les tableaux de tes opérateurs. Tu ne peux rien y modifier.', 'You read your operators\' tables. You cannot change anything in them.') : t('Entre tes données ici comme dans Excel : les formules marchent (=SOMME(B1:B10)). Télécharge ensuite en Excel, Word ou PDF.', 'Enter your data here like in Excel: formulas work (=SUM(B1:B10)). Then download as Excel, Word or PDF.')}</p>
+        <p className="text-xs text-slate-400">{ro ? t('Tu lis les tableaux de tes employés. Tu ne peux rien y modifier.', 'You read your employees\' tables. You cannot change anything in them.') : t('Entre tes données ici comme dans Excel : les formules marchent (=SOMME(B1:B10)). Télécharge ensuite en Excel, Word ou PDF.', 'Enter your data here like in Excel: formulas work (=SUM(B1:B10)). Then download as Excel, Word or PDF.')}</p>
         {!saveOk && <p className="text-xs text-red-300">{t('Cet appareil refuse l\'enregistrement (plein ou navigation privée). Télécharge ton travail avant de quitter.', 'This device refuses saving (full or private browsing). Download your work before leaving.')}</p>}
         {!ro && <div>
           <p data-tour="sheets-new" className="text-xs font-semibold text-slate-300 mb-2">{t('Nouveau tableau', 'New table')}</p>
           <div className="flex flex-wrap gap-2">{S.TEMPLATES.map(tp => <button key={tp.id} className={btn} onClick={() => addSheet(S.fromTemplate(tp, '', nowIso(), lang === 'en' ? 'en' : 'fr'))}><Plus className="w-3.5 h-3.5" />{lang === 'en' ? tp.en : tp.fr}</button>)}<button className={btn} onClick={() => setImporting(true)}><FileSpreadsheet className="w-3.5 h-3.5" />{t('Importer (Excel, CSV)', 'Import (Excel, CSV)')}</button></div>
         </div>}
-        {list.length === 0 && missionList.length === 0 ? <p className="text-sm text-slate-400">{ro ? t('Aucun opérateur n\'a encore de tableau.', 'No operator has a table yet.') : t('Aucun tableau pour le moment.', 'No table yet.')}</p> : (
+        {list.length === 0 && missionList.length === 0 ? <p className="text-sm text-slate-400">{ro ? t('Aucun employé n\'a encore de tableau.', 'No employee has a table yet.') : t('Aucun tableau pour le moment.', 'No table yet.')}</p> : (
           <>
             {list.length > 0 && <ul className="space-y-2">{list.map(item)}</ul>}
             {missionList.length > 0 && (

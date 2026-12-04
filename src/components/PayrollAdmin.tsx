@@ -1,4 +1,4 @@
-// Paie : choix de la période, fiches de paie des opérateurs, primes, retenues, paiement, clôture, réouverture et exports (CSV, Excel, PDF).
+// Paie : choix de la période, fiches de paie des employés, primes, retenues, paiement, clôture, réouverture et exports (CSV, Excel, PDF).
 // Utilisé par : EmployeesManagement.tsx.
 // Pour modifier : sans props ; les données viennent du serveur par db.payrollCall (routes payroll-period, payroll-close, payroll-reopen...). Les textes sont écrits en français seulement. Une période clôturée est figée.
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
@@ -111,7 +111,7 @@ export const PayrollAdmin: React.FC = () => {
     onSubmit: reason => void act('payroll-reopen', { reason }),
   });
   const exportCsv = () => downloadCsv(`paie-${pid}${isClosed ? '' : '-apercu'}.csv`, [
-    ['Opérateur', 'Pseudo', 'Téléphone', 'Gagné (Ar)', 'Primes (Ar)', 'Retenues (Ar)', 'Avances retenues (Ar)', 'Net à payer (Ar)', 'Payé le', 'Mode', 'Référence'],
+    ['Employé', 'Pseudo', 'Téléphone', 'Gagné (Ar)', 'Primes (Ar)', 'Retenues (Ar)', 'Avances retenues (Ar)', 'Net à payer (Ar)', 'Payé le', 'Mode', 'Référence'],
     ...slips.map(s => [s.name, s.username, s.phone, s.gross, sum(s.bonuses), s.penalty_applied, s.advance_deducted, s.net, s.paid?.at || '', s.paid?.method || '', s.paid?.ref || '']),
   ]);
 
@@ -185,7 +185,7 @@ export const PayrollAdmin: React.FC = () => {
         </details>
       )}
 
-      {/* Fiche d'un opérateur */}
+      {/* Fiche d'un employé */}
       {open && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-3 bg-black/75 overflow-y-auto" onClick={() => setOpen(null)} role="dialog" aria-modal="true">
           <div className="rounded-3xl w-full max-w-2xl bg-[#0d1624] border border-slate-600 p-4 space-y-3 text-slate-100 my-auto" onClick={e => e.stopPropagation()}>

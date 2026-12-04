@@ -211,7 +211,7 @@ const PostCard: React.FC<{ post: NewsPost; me: User; isAdmin: boolean; light: bo
   const published = status === 'published';
   const mine = post.author_id === me.id;
   const canEdit = published && canEditNews(post, me, db.getNewsPolicy());
-  const personAuthor = !!post.author_role && post.author_role !== 'admin'; // opérateur, chef d'équipe ou comptable : photo et nom de la personne
+  const personAuthor = !!post.author_role && post.author_role !== 'admin'; // employé, chef d'équipe ou comptable : photo et nom de la personne
   const files = post.files || [];
   const images = files.filter(f => f.kind === 'image');
   const others = files.filter(f => f.kind !== 'image');
@@ -323,7 +323,7 @@ const PostCard: React.FC<{ post: NewsPost; me: User; isAdmin: boolean; light: bo
           : <button type="button" onClick={() => openProfile(post.author_id)} className="shrink-0 cursor-pointer" title="Voir le profil"><div className="w-10 h-10 rounded-full bg-emerald-600 text-white flex items-center justify-center font-bold text-sm">GP</div></button>}
         <div className="min-w-0 flex-1">
           {personAuthor
-            ? <button type="button" onClick={() => openProfile(post.author_id)} className="block max-w-full text-left font-bold text-sm truncate cursor-pointer" title="Voir le profil">{post.author_name || 'Opérateur'}</button>
+            ? <button type="button" onClick={() => openProfile(post.author_id)} className="block max-w-full text-left font-bold text-sm truncate cursor-pointer" title="Voir le profil">{post.author_name || 'Employé'}</button>
             : <button type="button" onClick={() => openProfile(post.author_id)} className="block max-w-full text-left font-bold text-sm truncate cursor-pointer" title="Voir le profil">{post.author_name || 'Responsable'}</button>}
           <div className={`text-xs ${muted}`}>{timeAgo(post.created_at)}{post.edited_at ? ' · modifiée' : ''}</div>
         </div>
@@ -481,7 +481,7 @@ const PostCard: React.FC<{ post: NewsPost; me: User; isAdmin: boolean; light: bo
   );
 };
 
-// Zone de publication : le responsable publie tout de suite, l'opérateur envoie pour validation
+// Zone de publication : le responsable publie tout de suite, l'employé envoie pour validation
 const Composer: React.FC<{ isAdmin: boolean; mode: 'direct' | 'review'; light: boolean }> = ({ isAdmin, mode, light }) => {
   const direct = mode === 'direct'; // le responsable, ou un rôle que le responsable a autorisé à publier sans validation
   const [aud, setAud] = useState<Aud>({ roles: [], users: [] }); // rien de choisi = visible par tous
@@ -628,7 +628,7 @@ export const FeedView: React.FC<{ currentUser: User; onOpenProfile?: (u: User) =
   const pubMode = publishModeFor(currentUser.role, db.getNewsPolicy(), currentUser.id); // direct (responsable ou réglage), review (validation) ou off (ne peut pas publier)
   const listOf = () => {
     const a = db.getNews();
-    // Aperçu du responsable (bascule opérateur / chef d'équipe / comptable) : on simule ce rôle, avec un autre compte, pour ne voir que ce que ce rôle verrait vraiment
+    // Aperçu du responsable (bascule employé / chef d'équipe / comptable) : on simule ce rôle, avec un autre compte, pour ne voir que ce que ce rôle verrait vraiment
     const preview = db.getCurrentUser()?.role === 'admin' && currentUser.role !== 'admin';
     const seen = preview ? a.filter(p => canSeeNews(p, { id: '__apercu__', role: currentUser.role })) : a;
     return isAdmin ? seen.filter(p => p.status !== 'pending') : seen;

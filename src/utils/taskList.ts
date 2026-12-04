@@ -1,5 +1,5 @@
 // Liste de tâches dans une mission (module 6, M6.3). Règles pures : sans écran, sans serveur. Contrôlé par `npm run check:tasks`.
-// Le responsable écrit les lignes dans la mission (`tasks`) ; l'opérateur coche sur SA session (`tasks_done` = identifiants cochés).
+// Le responsable écrit les lignes dans la mission (`tasks`) ; l'employé coche sur SA session (`tasks_done` = identifiants cochés).
 // Option « tout doit être coché avant d'envoyer » : `tasks_required`. Le serveur revérifie les mêmes règles (bloc MISSIONS de df-api).
 
 export interface MissionTask { id: string; text: string }

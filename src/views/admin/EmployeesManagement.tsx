@@ -1,4 +1,4 @@
-// Page Opérateurs et avances : liste des opérateurs avec statut en direct, ajout, modification, blocage, suppression, et validation des avances sur salaire.
+// Page Employés et avances : liste des employés avec statut en direct, ajout, modification, blocage, suppression, et validation des avances sur salaire.
 // Utilisé par : App.tsx et prefetch.ts.
 // Pour modifier : la prop section choisit l'affichage : 'employees' (équipe) ou 'advances' (paie et avances). Données lues dans db (users, posts, presence, profileRequests). Téléphone au format fixe « 261 34 12 345 67 », mot de passe de 6 caractères au moins. Beaucoup de textes sont écrits en français seulement.
 import { PAY_MODES, PAY_LABEL, WORK_SETTINGS_LIVE, isPayMode } from '../../utils/workTypes';
@@ -57,7 +57,7 @@ import { fb } from '../../utils/actionFeedback';
 interface EmployeesManagementProps {
   onOpenEmployeeCV: (employee: User) => void;
   onNavigate?: (view: string) => void; // pastilles « à valider » cliquables
-  onOpenOperator?: (id: string, view: 'operator' | 'calendar' | 'chat') => void; // fiche : page de l'opérateur, son calendrier, lui écrire
+  onOpenOperator?: (id: string, view: 'operator' | 'calendar' | 'chat') => void; // fiche : page de l'employé, son calendrier, lui écrire
   section?: 'employees' | 'advances';
 }
 
@@ -104,7 +104,7 @@ export const EmployeesManagement: React.FC<EmployeesManagementProps> = ({
   const [cfg, setCfg] = useState<AppSettings>(db.getSettings());
   const [, setTick] = useState(0); // rafraîchit les statuts même sans nouvelle donnée
   const [filters, setFilters] = useState<OpFilters>(OP_FILTERS_DEFAULT);
-  const [sheetId, setSheetId] = useState<string | null>(null); // opérateur dont la fiche est ouverte
+  const [sheetId, setSheetId] = useState<string | null>(null); // employé dont la fiche est ouverte
 
   // Edit User Modal
   const [editingUser, setEditingUser] = useState<User | null>(null);
@@ -165,7 +165,7 @@ export const EmployeesManagement: React.FC<EmployeesManagementProps> = ({
     };
   }, []);
 
-  // Ce qui attend la décision de l'admin pour un opérateur
+  // Ce qui attend la décision de l'admin pour un employé
   const pendingOf = (empId: string) => {
     const items: { key: string; label: string; filter: ValFilter; n: number }[] = [];
     if (cfg.badge_start) items.push({ key: 'start', label: 'Début de mission à valider', filter: 'starts', n: posts.filter(p => p.employee_id === empId && p.status === 'pending_start').length });
@@ -316,7 +316,7 @@ export const EmployeesManagement: React.FC<EmployeesManagementProps> = ({
   // Comptables et chefs d'équipe : ils ne sont ni dans les vacations ni dans la paie, on les gère ici
   const staff = users.filter(u => u.role !== 'employee' && u.role !== 'admin');
 
-  // Opérateurs : recherche + filtres + tri (règles pures dans utils/operatorList.ts) ; chacun avec son statut en direct
+  // Employés : recherche + filtres + tri (règles pures dans utils/operatorList.ts) ; chacun avec son statut en direct
   const en = lang === 'en';
   const allEmployees = users.filter(u => u.role === 'employee');
   const lvCfg = cleanLevels(cfg.perf_levels), today = todayMada();
@@ -370,7 +370,7 @@ export const EmployeesManagement: React.FC<EmployeesManagementProps> = ({
         {importing && <ImportDialog kind="employees" onClose={() => setImporting(false)} />}
       </div>
 
-      {/* ===== LISTE DES OPÉRATEURS : compacte, sans boutons de gestion sur chaque ligne. Toucher une ligne ouvre la fiche (OperatorSheet) avec toutes les actions. ===== */}
+      {/* ===== LISTE DES EmployéS : compacte, sans boutons de gestion sur chaque ligne. Toucher une ligne ouvre la fiche (OperatorSheet) avec toutes les actions. ===== */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3" data-testid="live-counters">
         {(['working', 'online', 'pause', 'offline'] as const).map(s => (
           <button key={s} type="button" onClick={() => setFilters(f => ({ ...f, live: f.live === s ? 'all' : s }))} data-testid={`live-counter-${s}`}

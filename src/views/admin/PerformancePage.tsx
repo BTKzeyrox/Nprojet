@@ -1,4 +1,4 @@
-// Page Performance : tableau par opérateur (terminées, refusées, taux, délai) avec export Excel et CSV, et onglets Niveaux, Scores et Objectifs.
+// Page Performance : tableau par employé (terminées, refusées, taux, délai) avec export Excel et CSV, et onglets Niveaux, Scores et Objectifs.
 // Utilisé par : App.tsx. Contrôlé par : npm run check:performance-page.
 // Pour modifier : l'onglet Scores et badges ne s'affiche que si les badges sont activés (Réglages > Conditions > Choix de fonctionnement). Dans l'export, le score porte sur la fenêtre des Réglages, pas sur la période choisie. Textes FR/EN avec t(fr, en) en partie.
 import React, { useEffect, useMemo, useState } from 'react';
@@ -71,7 +71,7 @@ export const PerformancePage: React.FC = () => {
       <div className="bg-[#0f1722] border rounded-xl border-slate-700 p-3 sm:p-4 space-y-3">
         <div className="flex items-center justify-between gap-2">
           <h2 className="font-tactical font-black text-white text-base sm:text-lg">Performance</h2>
-          <span className="text-xs font-mono text-slate-400">{rows.length} opérateur{rows.length > 1 ? 's' : ''}</span>
+          <span className="text-xs font-mono text-slate-400">{rows.length} employé{rows.length > 1 ? 's' : ''}</span>
         </div>
         <div className="flex flex-wrap items-center gap-1.5 text-xs font-mono">
           {PERIODS.map(([k, label]) => (
@@ -94,7 +94,7 @@ export const PerformancePage: React.FC = () => {
           <table className="w-full">
             <thead>
               <tr className="text-[11px] font-mono text-slate-400">
-                <th className={`${cell} text-left font-normal`}>Opérateur</th>
+                <th className={`${cell} text-left font-normal`}>Employé</th>
                 <th className={`${cell} text-right font-normal`}>Terminées</th>
                 <th className={`${cell} text-right font-normal`}>Refusées</th>
                 <th className={`${cell} text-right font-normal`}>En cours</th>

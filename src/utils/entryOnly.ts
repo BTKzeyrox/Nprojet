@@ -3,7 +3,7 @@
 // ===== BEGIN ENTRYONLY =====
 /** Employé « suivi par saisie seulement » : sans compte, sans mot de passe, sans téléphone. Il ne se connecte jamais, n'est jamais « en ligne » ; le responsable ou le Chef d'équipe saisit son travail. */
 export const isEntryOnly = (u: any): boolean => !!u && u.entry_only === true;
-/** Le dossier créé par le responsable : toujours un opérateur actif, jamais en ligne, un pseudo interne qui ne sert à rien (aucun mot de passe n'existe). Refus : nom de moins de 2 lettres. */
+/** Le dossier créé par le responsable : toujours un employé actif, jamais en ligne, un pseudo interne qui ne sert à rien (aucun mot de passe n'existe). Refus : nom de moins de 2 lettres. */
 export function entryOnlyRecord(user: any, nowMs: number): { ok: true; rec: any } | { ok: false; error: string } {
   const name = String((user && user.name) ?? "").replace(/[\u0000-\u001f\u007f<>]/g, " ").replace(/\s+/g, " ").trim().slice(0, 80);
   if (name.length < 2) return { ok: false, error: "name" };

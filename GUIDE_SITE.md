@@ -72,7 +72,7 @@ Chaque fiche ci-dessous est la même que celle que l'assistant du site utilise (
 - **Règles** :
   - Les objectifs d'argent ne sont jamais envoyés aux employés.
   - Les objectifs se règlent dans Réglages (missions, bénéfice, plafond de dépenses).
-  - Carte « Équipe connectée » : opérateurs (En cours, En ligne, En pause, Hors ligne) ; chefs d'équipe et comptables (En ligne ou Hors ligne).
+  - Carte « Équipe connectée » : employés (En cours, En ligne, En pause, Hors ligne) ; chefs d'équipe et comptables (En ligne ou Hors ligne).
   - « En ligne » = signe de vie de l'appli il y a moins de 120 s, à l'heure du serveur (une horloge d'appareil fausse ne change rien). La carte se recharge toute seule (8 s).
 - **Chiffres et formules** :
   - Objectif du mois : Chiffre du mois (du 1er au dernier jour) comparé à l'objectif réglé : missions validées, bénéfice, dépenses.
@@ -268,7 +268,7 @@ Chaque fiche ci-dessous est la même que celle que l'assistant du site utilise (
 
 ### Missions  `grid`
 - **Qui** : opérateur
-- **À quoi ça sert** : La liste des missions disponibles pour l'opérateur.
+- **À quoi ça sert** : La liste des missions disponibles pour l'employé.
 - **Comment l'utiliser** : 1. Choisir une mission libre. 2. Le réserver et commencer la mission à l'heure. 3. Envoyer les preuves demandées à la fin.
 - **Règles** :
   - Une mission « sans compte » est grisée : elle n'est pas réservable.
@@ -284,17 +284,17 @@ Chaque fiche ci-dessous est la même que celle que l'assistant du site utilise (
   - La Santé du site signale une mission en cours depuis plus de 12 h sans fin.
 - **Dans le code** : `src/views/employee/EmployeeDashboard.tsx`, `src/views/admin/AdminDashboard.tsx`
 
-### Opérateurs et sessions  `employees`
+### Employés et sessions  `employees`
 - **Qui** : responsable
 - **À quoi ça sert** : La liste de l'équipe (recherche, filtres, statut en direct) et, dans l'autre onglet, le suivi des sessions en cours.
-- **Comment l'utiliser** : 1. Chercher par nom, identifiant, téléphone, jour ou nuit, puis filtrer : vacation, compte, statut en direct, performance. 2. Toucher un opérateur ouvre sa fiche : session en cours, profil, page, calendrier, message, modification, accès, blocage. 3. L'onglet « Suivi des sessions » montre les sessions en cours, à valider ou refuser.
+- **Comment l'utiliser** : 1. Chercher par nom, identifiant, téléphone, jour ou nuit, puis filtrer : vacation, compte, statut en direct, performance. 2. Toucher un employé ouvre sa fiche : session en cours, profil, page, calendrier, message, modification, accès, blocage. 3. L'onglet « Suivi des sessions » montre les sessions en cours, à valider ou refuser.
 - **Règles** :
   - Accès « auto » : la connexion n'est permise que pendant la vacation, avec une marge avant et après.
   - Supprimer un profil est définitif.
-  - Import Excel ou CSV : tous les comptes sont des opérateurs ; un mot de passe provisoire est montré une seule fois à la fin (100 comptes au plus).
+  - Import Excel ou CSV : tous les comptes sont des employés ; un mot de passe provisoire est montré une seule fois à la fin (100 comptes au plus).
   - Statut en direct : En cours (mission ouverte), En ligne (sans mission), En pause (mission ouverte, appli silencieuse 90 s à 30 min), Hors ligne.
   - « Compte actif » veut dire seulement « non bloqué » : cela ne dit rien de la présence, qui est donnée par le statut en direct.
-  - Les boutons de gestion ne sont plus sur chaque ligne : tout passe par la fiche de l'opérateur, avec confirmation pour bloquer et supprimer.
+  - Les boutons de gestion ne sont plus sur chaque ligne : tout passe par la fiche de l'employé, avec confirmation pour bloquer et supprimer.
 - **Dans le code** : `src/views/admin/EmployeesManagement.tsx`
 
 ### Mon profil  `profile`
@@ -304,7 +304,7 @@ Chaque fiche ci-dessous est la même que celle que l'assistant du site utilise (
 - **Règles** :
   - Un changement de profil passe par une validation de l'admin.
   - Le profil s'ouvre en touchant sa photo, en haut à droite (tous les rôles) : statut Disponible / Occupé / Absent sur cet appareil, et mot de passe.
-  - Le responsable y trouve « Voir comme » : Responsable, Opérateur, Comptable ou Chef d'équipe (affichage seulement).
+  - Le responsable y trouve « Voir comme » : Responsable, Employé, Comptable ou Chef d'équipe (affichage seulement).
 - **Dans le code** : `src/views/employee/EmployeeDashboard.tsx`, `src/components/CVViewerModal.tsx`
 
 ### Messagerie  `chat`
@@ -317,7 +317,7 @@ Chaque fiche ci-dessous est la même que celle que l'assistant du site utilise (
   - On ne modifie que ses propres messages, même l'admin.
   - Supprimer pour tous : l'auteur ou l'admin ; le message disparaît sans trace.
   - Une seule réaction par personne et par message.
-  - Pour le responsable, chaque opérateur a un statut en direct : En cours, En ligne, En pause ou Hors ligne. Les autres rôles ne voient pas ce statut.
+  - Pour le responsable, chaque employé a un statut en direct : En cours, En ligne, En pause ou Hors ligne. Les autres rôles ne voient pas ce statut.
   - Dans l'assistant, le bouton « / » ouvre 6 boutons sous le champ : 5 envoient un message prêt, « Rédiger un message » ouvre l'éditeur.
   - Le drapeau en haut ouvre « Importants et épinglés » (cette discussion ou toutes) : toucher un message y mène. « Vu » est une icône : ✓ envoyé, ✓✓ gris vu par certains, ✓✓ bleu vu.
   - « Important pour moi » est privé. « Important pour tous » et épingler le message d'un autre : responsable, chef d'équipe, créateur du groupe (le serveur vérifie).
@@ -481,13 +481,13 @@ Chaque fiche ci-dessous est la même que celle que l'assistant du site utilise (
 
 ### Feuille du jour  `worksheet`
 - **Qui** : responsable
-- **À quoi ça sert** : Saisir pour les opérateurs qui n'ont pas de réseau : présence, heures, quantité faite et refusée, jour par jour.
+- **À quoi ça sert** : Saisir pour les employés qui n'ont pas de réseau : présence, heures, quantité faite et refusée, jour par jour.
 - **Comment l'utiliser** : 1. Choisir la date et le type ; « Tous présents » ou une quantité pour tous remplit d'un coup. 2. Pas de réseau : « Imprimer la feuille papier » (7 jours), à saisir plus tard. 3. Enregistrer : les lignes refusées restent à corriger.
 - **Règles** :
-  - Un opérateur, un jour, un type de travail = une seule ligne ; une ligne déjà saisie est refusée.
+  - Un employé, un jour, un type de travail = une seule ligne ; une ligne déjà saisie est refusée.
   - La date va d'aujourd'hui à 31 jours en arrière, jamais dans le futur.
   - Saisie du responsable : validée tout de suite. Saisie du Chef d'équipe : en attente du responsable ; personne ne valide sa propre saisie.
-  - Le Chef d'équipe ne saisit que pour les opérateurs de son équipe.
+  - Le Chef d'équipe ne saisit que pour les employés de son équipe.
   - Avant d'enregistrer, un résumé montre les lignes, présents, retards, absents et la paie à inscrire. Un jour d'une période de paie clôturée est refusé : rouvre la période.
   - « Présence du mois » (sous la feuille) : P, R, ½, A par jour et par personne, un tiret pour un jour oublié, des tirets pour une ligne en attente ; « Jours » = jours payés.
 - **Dans le code** : `src/views/WorksheetView.tsx`, `src/utils/workEntry.ts`, `src/utils/paperSheet.ts`, `src/utils/workTypes.ts`, `src/utils/entryOnly.ts`, `src/utils/workChecks.ts`
@@ -555,7 +555,7 @@ Tables df_* (Supabase Postgres, aucun accès public : tout passe par df-api)
 | `purchases` | `df_purchase_orders` | après les produits et les fournisseurs : un bon ne se crée que si tout ce qu'il cite existe |
 | `invoices` | `df_invoices` | factures et avoirs (les compteurs de numéros ne sont JAMAIS une collection : uniquement des fonctions SQL) |
 | `reviews` | `df_reviews` | fiches d'évaluation (M5.4) : le salarié ne reçoit que SES fiches partagées, sans « points à améliorer » |
-| `sheets` | `df_sheets` | « Mes tableaux » (M12.4) : l'opérateur écrit et lit les siens, l'admin lit tous (lecture seule) |
+| `sheets` | `df_sheets` | « Mes tableaux » (M12.4) : l'employé écrit et lit les siens, l'admin lit tous (lecture seule) |
 | `leaves` | `df_leaves` | demandes de congé (M5.2) : le salarié ne voit que les siennes, l'admin voit tout |
 | `shifts` | `df_shifts` | planning des équipes (M15.2) : le responsable écrit, le salarié ne voit que SON planning |
 | `entries` | `df_entries` | écritures comptables (M14.3) : JAMAIS écrites par la synchro, seulement par les routes accounting-* ; lecture responsable et Comptable |
@@ -649,7 +649,7 @@ Versions du serveur en ligne : voir `AI_STUDIO.md` (chaque déploiement note la 
 | `assistantShortcuts.ts` | Boutons du bas de l'assistant : chacun montre un vrai chiffre du jour et mène à l'élément exact (À valider, Avances, Factures en retard, Stock bas, Qui travaille, Argent du mois, Clients silencieux, Résumé du jour). |
 | `attachments.ts` | Préparation (compression des photos) et envoi des pièces jointes des publications et commentaires ; touche le navigateur et le réseau. |
 | `attendance.ts` | Retard d'une session (utilisé par le calendrier et par les alertes). Pur, sans écran. |
-| `attendanceView.ts` | Arrivée, départ et pastille « en ligne / hors ligne » pour TOUS les rôles suivis (opérateur, chef d'équipe, comptable). |
+| `attendanceView.ts` | Arrivée, départ et pastille « en ligne / hors ligne » pour TOUS les rôles suivis (employé, chef d'équipe, comptable). |
 | `auditRules.ts` | Journal d'audit (M7.2) : règles pures, sans écran ni serveur. Le serveur (bloc AUDIT de df-api) a la même copie ; `npm run check:audit` compare les deux. |
 | `autoReport.ts` | Rapport automatique (module 15, M15.5). Règles pures : sans écran, sans serveur. Contrôlé par `npm run check:auto-report`. |
 | `avatarColor.ts` | Couleur d'une personne tirée de sa photo de profil (sinon de son nom) ; lit l'image dans le navigateur, aucun serveur. |
@@ -684,7 +684,7 @@ Versions du serveur en ligne : voir `AI_STUDIO.md` (chaque déploiement note la 
 | `customWorkTypes.ts` | Types de travail créés par le responsable (module 26, M26.6b) : « Créer mon type de travail ». Règles pures, sans écran, sans serveur. |
 | `dataUrls.ts` | Photos « collées » dans un enregistrement (module 13, M13.5b) : quand l'envoi d'une photo échoue (pas de réseau), l'appli garde la version compressée |
 | `dayDetail.ts` | Règles pures (sans écran, sans serveur) du détail d'un employé pour un jour : connexions, missions et totaux. |
-| `dayStatus.ts` | Statut d'une journée pour un opérateur (calendrier individuel ET calendrier global : la MÊME règle, donc les mêmes chiffres). Pur, sans écran. |
+| `dayStatus.ts` | Statut d'une journée pour un employé (calendrier individuel ET calendrier global : la MÊME règle, donc les mêmes chiffres). Pur, sans écran. |
 | `deadlines.ts` | Date limite et priorité d'une mission (module 6, M6.1). Règles pures : sans écran, sans serveur. Contrôlé par `npm run check:deadlines`. |
 | `deepLink.ts` | Lien exact d'une notification externe (push) : le clic ouvre la bonne page, au bon élément, avec le même clignotement de 1,5 s que la cloche. |
 | `direction.ts` | Page « Direction » (module 8, M8.1) : UNE page de synthèse pour le responsable. Règle pure, sans écran ni serveur. |
@@ -741,7 +741,7 @@ Versions du serveur en ligne : voir `AI_STUDIO.md` (chaque déploiement note la 
 | `modalGuard.ts` | Fermeture d'une fenêtre par un clic sur le fond sombre. Règles pures, sans écran. Contrôlé par `npm run check:reason-modal`. |
 | `moduleSwitch.ts` | Interrupteur de modules : le responsable peut CACHER des pages du menu (rien n'est supprimé, les données restent). |
 | `monthGrid.ts` | Grille de présence du mois (M27.10) : les personnes en lignes, les jours en colonnes, P / R / ½ / A et le total de jours. Règles pures, sans écran ni serveur. |
-| `monthLevel.ts` | Niveau de performance d'un opérateur = nombre de missions VALIDÉES dans le mois (du 1er au dernier jour, heure de Madagascar). Règle pure, calculée, jamais donnée à la main. |
+| `monthLevel.ts` | Niveau de performance d'un employé = nombre de missions VALIDÉES dans le mois (du 1er au dernier jour, heure de Madagascar). Règle pure, calculée, jamais donnée à la main. |
 | `myDay.ts` | « Envoyer ma journée » (E5b, TODO_SUIVI_PAIE.md) : l'employé envoie lui-même sa ligne ; elle attend la validation du chef d'équipe ou du responsable. |
 | `navIntent.ts` | Filtre à appliquer sur la page Validations quand on arrive depuis une notification |
 | `navMode.ts` | Réglage « Menu du téléphone » : barre du bas (défaut) ou seulement le haut, comme avant. Utilisé par : App.tsx, TopBar.tsx, BottomNav.tsx, ThemeLangControls.tsx. |
@@ -757,7 +757,7 @@ Versions du serveur en ligne : voir `AI_STUDIO.md` (chaque déploiement note la 
 | `offlineSync.ts` | Pont entre le magasin de données et la file d'actions hors ligne (module 13, M13.5) : règles pures, sans réseau, sans stockage. |
 | `offlineText.ts` | Textes et décisions d'affichage du mode hors ligne (module 13, M13.6) : règles pures, sans écran, sans réseau. Contrôlé par `npm run check:offline-ui`. |
 | `offlineVault.ts` | Copie locale du mode hors ligne (module 13, M13.3) : garder sur l'appareil, PAR PERSONNE, la dernière copie des données et la file d'actions, |
-| `operatorList.ts` | Liste des opérateurs : recherche, filtres (vacation, compte, statut en direct, niveau de performance) et tri. Règles pures, sans écran ; |
+| `operatorList.ts` | Liste des employés : recherche, filtres (vacation, compte, statut en direct, niveau de performance) et tri. Règles pures, sans écran ; |
 | `pagePreload.ts` | Prépare la page vers laquelle mène le glissement « Retour » AVANT de la faire apparaître (pas de vide ni de chargement visible). |
 | `pageSwipe.ts` | Glissement « Retour » sur téléphone (comme le retour d'iOS) : règles pures, sans écran. Utilisé par App.tsx. |
 | `pageZoomLock.ts` | Bloque le zoom de TOUTE la page sur ordinateur (pincement à deux doigts sur le pavé tactile, Ctrl + molette, Ctrl +, Ctrl −, Ctrl 0). |
@@ -766,7 +766,7 @@ Versions du serveur en ligne : voir `AI_STUDIO.md` (chaque déploiement note la 
 | `payrollClosed.ts` | Un jour est-il dans une période de paie déjà clôturée (ou payée) ? Règle pure, sans écran ni serveur. |
 | `payslip.ts` | Met en page le bulletin de paie imprimable (A4, FR ou EN) et le CSV ; le serveur calcule les montants, ici on les affiche et on les vérifie. |
 | `pendingCount.ts` | Compte ce que l'admin doit valider (débuts, fins, avances, inscriptions, mots de passe, accès, profils) ; lit le store. |
-| `performance.ts` | Statistiques de performance par opérateur (missions validées, refusées, taux, délai moyen) avec export Excel et CSV ; lit le store. |
+| `performance.ts` | Statistiques de performance par employé (missions validées, refusées, taux, délai moyen) avec export Excel et CSV ; lit le store. |
 | `performanceExport.ts` | Export des scores et des badges (module 3, M3.8) : tableau Excel/CSV de la page Performance et section du rapport mensuel. |
 | `performanceScore.ts` | Performance des salariés (module 3, partie A) : score 0-100, badges à niveaux, tendance, points d'attention, employé du mois. |
 | `phoneUtils.ts` | Téléphone : chiffres uniquement, format fixe « 261 34 12 345 67 » |
@@ -781,9 +781,9 @@ Versions du serveur en ligne : voir `AI_STUDIO.md` (chaque déploiement note la 
 | `prefetch.ts` | Précharge les pages en arrière-plan (quand le navigateur est au repos) : l'ouverture devient instantanée |
 | `prefsRules.ts` | Réglages synchronisés par compte (BTK, 2026-11-02) : le même compte retrouve les mêmes réglages sur tous ses appareils et navigateurs. |
 | `prefsSync.ts` | Réglages synchronisés par compte : branchement navigateur (règles pures dans prefsRules.ts). |
-| `presence.ts` | Présence des opérateurs : file d'attente « sans mission », missions libres, durée de connexion du jour ; lit le store. |
-| `presenceCount.ts` | « Opérateurs en ligne » de l'accueil : compte seulement les opérateurs ACTIFS (non bloqués) qui ont donné un signe de vie il y a moins de 120 s. |
-| `presenceStatus.ts` | Statut EN DIRECT d'un opérateur : En cours / En ligne / En pause / Hors ligne. Règles pures, sans écran, sans réseau ; contrôlé par `npm run check:live-status`. |
+| `presence.ts` | Présence des employés : file d'attente « sans mission », missions libres, durée de connexion du jour ; lit le store. |
+| `presenceCount.ts` | « Employés en ligne » de l'accueil : compte seulement les employés ACTIFS (non bloqués) qui ont donné un signe de vie il y a moins de 120 s. |
+| `presenceStatus.ts` | Statut EN DIRECT d'un employé : En cours / En ligne / En pause / Hors ligne. Règles pures, sans écran, sans réseau ; contrôlé par `npm run check:live-status`. |
 | `printFormat.ts` | Règles communes des documents imprimés et téléchargés (PDF et pages imprimables) : A4, Times New Roman, taille normale (12 pt). |
 | `proofs.ts` | Règle pure (sans écran, sans serveur) : toutes les preuves d'une session, début puis fin, sans doublon. |
 | `purchasing.ts` | Fournisseurs, bons de commande, inventaire et budgets (module 4) : règles pures, sans écran ni serveur. |
@@ -842,10 +842,10 @@ Versions du serveur en ligne : voir `AI_STUDIO.md` (chaque déploiement note la 
 | `taskGuides.ts` | Guides par tâche (guide G3, 2026-11-08) : « Que veux-tu faire ? ». 2 à 3 étapes par tâche, une phrase par étape, mêmes bulles et même doigt que la visite guidée. |
 | `taskList.ts` | Liste de tâches dans une mission (module 6, M6.3). Règles pures : sans écran, sans serveur. Contrôlé par `npm run check:tasks`. |
 | `teamGoals.ts` | Objectifs par salarié et par équipe (module 15, M15.3). Règles pures : sans écran, sans serveur. Contrôlé par `npm run check:team-goals`. |
-| `teamLead.ts` | Règle pure (sans écran, sans serveur) : sessions en attente des opérateurs de l'équipe d'un Chef d'équipe, les plus anciennes d'abord. |
+| `teamLead.ts` | Règle pure (sans écran, sans serveur) : sessions en attente des employés de l'équipe d'un Chef d'équipe, les plus anciennes d'abord. |
 | `totp.ts` | Sécurité en deux étapes (module 16, M16.4) : règles pures, sans écran, sans serveur. |
 | `tour.ts` | Visite guidée (module 16, M16.2) : règles pures, sans écran, sans serveur. Les textes viennent de la carte du site (siteKnowledge.ts) : |
-| `tourContent.ts` | Contenu de la visite guidée, écrit SÉPARÉMENT pour chaque rôle (M-guide) : l'opérateur apprend à FAIRE son travail, le responsable apprend à DÉCIDER et à CONTRÔLER. |
+| `tourContent.ts` | Contenu de la visite guidée, écrit SÉPARÉMENT pour chaque rôle (M-guide) : l'employé apprend à FAIRE son travail, le responsable apprend à DÉCIDER et à CONTRÔLER. |
 | `treasuryCharts.ts` | Règles pures (sans écran, sans serveur) des graphiques de Trésorerie : reçu, dépenses et solde cumulé par jour, jamais de salaires. |
 | `unsentCopy.ts` | Filet de sécurité des textes envoyés SANS réseau et SANS copie protégée (BTK, 2026-11-12) : un responsable qui n'a pas créé son code de coffre n'a rien de gardé sur l'appareil ; |
 | `updateBusy.ts` | La personne est-elle occupée ? (règle pure, sans réseau) : à l'ouverture du site, la mise à jour automatique n'a lieu que si c'est faux. En cours d'utilisation, rien n'est rechargé : c'est le bouton « Mettre à jour » de l'en-tête. |
@@ -917,8 +917,8 @@ Versions du serveur en ligne : voir `AI_STUDIO.md` (chaque déploiement note la 
 | `BudgetsCard.tsx` | Carte Budgets du mois : un plafond mensuel par catégorie de dépense, avec barre d'avancement (attention dès 80 %, dépassé au-delà de 100 %). |
 | `ClientsPage.tsx` | Page Clients : liste, fiche, création, modification, archivage et import des clients, avec statut et chiffres calculés. |
 | `DirectionPage.tsx` | Page Direction : synthèse du mois en cours (argent, retards de paiement, comptabilité, prévu contre réel, meilleurs clients, stock, alertes). |
-| `EmployeesManagement.tsx` | Page Opérateurs et avances : liste des opérateurs avec statut en direct, ajout, modification, blocage, suppression, et validation des avances sur salaire. |
-| `ErrorsLog.tsx` | Journal des erreurs : plantages, erreurs serveur et signalements des opérateurs, regroupés, à marquer résolus ou à copier pour Claude. |
+| `EmployeesManagement.tsx` | Page Employés et avances : liste des employés avec statut en direct, ajout, modification, blocage, suppression, et validation des avances sur salaire. |
+| `ErrorsLog.tsx` | Journal des erreurs : plantages, erreurs serveur et signalements des employés, regroupés, à marquer résolus ou à copier pour Claude. |
 | `FinanceInsights.tsx` | Chiffres financiers de la période : bénéfice, marge, à encaisser, trésorerie, coût et gain par mission, factures. Les GRAPHIQUES sont dans la page Graphiques (bouton en bas). |
 | `FinanceTab.tsx` | Onglet Finances : paiements reçus des clients et dépenses de la période, avec ajout, modification et suppression, et les cartes finance en dessous. |
 | `GraphsPage.tsx` | Page « Graphiques » du responsable : tous les graphiques du site sur une seule page (20 cartes), avec un filtre Tout / Missions / Argent / Stock et UNE période pour toutes les cartes. |
@@ -926,10 +926,10 @@ Versions du serveur en ligne : voir `AI_STUDIO.md` (chaque déploiement note la 
 | `HistoryPage.tsx` | Page Historique : liste filtrable des demandes d'avance, sessions, profils, inscriptions et mots de passe oubliés, avec leur statut. |
 | `InventorySection.tsx` | Section Inventaire de la page Achats : on saisit les quantités comptées, l'écart s'affiche et un clic crée les ajustements de stock. |
 | `InvoicesView.tsx` | Page Facturation : liste des factures, brouillon, émission, paiement, avoir, créances à relancer, et onglet Devis si les devis sont activés. |
-| `LevelsHistory.tsx` | Tableau de l'historique mensuel des niveaux : pour chaque opérateur et chacun des 6 derniers mois, missions validées et niveau. |
+| `LevelsHistory.tsx` | Tableau de l'historique mensuel des niveaux : pour chaque employé et chacun des 6 derniers mois, missions validées et niveau. |
 | `MissionsToLink.tsx` | Outil « Rattacher les anciennes missions » de la page Clients : propose le client de même nom et rattache une ligne à la fois. |
-| `OperatorPage.tsx` | Page d'un opérateur : profil, état en direct, niveau, mission en cours, dernières sessions et liens vers son calendrier, ses messages et son historique. |
-| `PerformancePage.tsx` | Page Performance : tableau par opérateur (terminées, refusées, taux, délai) avec export Excel et CSV, et onglets Niveaux, Scores et Objectifs. |
+| `OperatorPage.tsx` | Page d'un employé : profil, état en direct, niveau, mission en cours, dernières sessions et liens vers son calendrier, ses messages et son historique. |
+| `PerformancePage.tsx` | Page Performance : tableau par employé (terminées, refusées, taux, délai) avec export Excel et CSV, et onglets Niveaux, Scores et Objectifs. |
 | `PerformanceScores.tsx` | Onglet Scores et badges : employé du mois, classement des derniers jours et fiche détaillée de chaque salarié. |
 | `PlanVsActualCard.tsx` | Carte Prévu contre réel de l'onglet Finances : compare revenus, dépenses, paie et bénéfice prévus aux chiffres réels des 6 derniers mois. |
 | `PosPage.tsx` | Page Caisse (point de vente) : le responsable cherche un produit, le touche, encaisse en espèces ; le stock et l'argent suivent tout seuls. |
@@ -969,8 +969,8 @@ Versions du serveur en ligne : voir `AI_STUDIO.md` (chaque déploiement note la 
 | `FeedView.tsx` | Page Actualités : fil de publications avec images, fichiers, réactions, commentaires, épinglage, partage et validation des publications. |
 | `LoginView.tsx` | Écran de connexion : identifiant et mot de passe, code de sécurité en double étape, demande de compte et mot de passe oublié. |
 | `NotificationsPage.tsx` | Centre de notifications : liste filtrable (non lues, archivées), recherche, « tout marquer comme lu » et ouverture de l'écran concerné. |
-| `TeamValidations.tsx` | Page du chef d'équipe : valider ou refuser le début et la fin de session des opérateurs de son équipe, sans aucun montant affiché. |
-| `WorksheetView.tsx` | Feuille du jour (module 26, M26.5b) : le responsable ou le Chef d'équipe saisit présence, heures, quantité et refus des opérateurs sans réseau. |
+| `TeamValidations.tsx` | Page du chef d'équipe : valider ou refuser le début et la fin de session des employés de son équipe, sans aucun montant affiché. |
+| `WorksheetView.tsx` | Feuille du jour (module 26, M26.5b) : le responsable ou le Chef d'équipe saisit présence, heures, quantité et refus des employés sans réseau. |
 
 **Écran de l'opérateur (`src/views/employee/`)**
 
@@ -985,14 +985,14 @@ Versions du serveur en ligne : voir `AI_STUDIO.md` (chaque déploiement note la 
 | `AccessBanner.tsx` | Bandeau fixe en haut qui compte à rebours avant la déconnexion : rouge si le responsable l'ordonne, orange dans les 15 dernières minutes d'accès. |
 | `AccessRequestsCard.tsx` | Carte du responsable : demandes de connexion hors horaires à autoriser ou refuser, et autorisations en cours dont on peut changer l'heure de fin. |
 | `AdvPayTabs.tsx` | Petit sélecteur à deux onglets, « Avances » et « Paie », pour filtrer la page Avances sans ouvrir une autre page. |
-| `AdvanceHistory.tsx` | Historique des demandes d'avance de salaire avec recherche, filtres (statut, mois, opérateur, montant), totaux par statut et liste des demandes. |
+| `AdvanceHistory.tsx` | Historique des demandes d'avance de salaire avec recherche, filtres (statut, mois, employé, montant), totaux par statut et liste des demandes. |
 | `AiSettingsSection.tsx` | Section des Réglages pour activer ou non l'IA externe de l'assistant (Gemini), avec l'avertissement de confidentialité et le nombre de questions restantes. |
 | `AssistantChat.tsx` | Assistant « Admin IA Pro » (niveau A) DANS la messagerie : conversation épinglée, ADMIN SEULEMENT. |
 | `AudiencePicker.tsx` | Choix « Visible par » d'une publication ou d'une story : Tous (par défaut), des rôles entiers, et/ou des personnes choisies une à une (BTK 2026-11-09). Le responsable et l'auteur voient toujours le contenu. |
 | `AuditSection.tsx` | Journal d'audit des Réglages : qui a fait quoi et quand, avec filtres par action, texte et dates, regroupé par jour. |
 | `Avatar.tsx` | Photo de profil ronde, ou les initiales du nom sur fond bleu quand il n'y a pas de photo. |
 | `BackupsSection.tsx` | Section des Réglages pour les sauvegardes : liste des sauvegardes de nuit, sauvegarde immédiate, export, import d'un fichier et restauration protégée par code. |
-| `BadgeCongrats.tsx` | Composant invisible qui affiche un petit message « Bravo ! » quand l'opérateur gagne un nouveau badge de performance. |
+| `BadgeCongrats.tsx` | Composant invisible qui affiche un petit message « Bravo ! » quand l'employé gagne un nouveau badge de performance. |
 | `BottomNav.tsx` | Barre de navigation du bas, sur téléphone seulement : Accueil, Tableau de bord, Messages, Calendrier et le menu (3 barres). |
 | `CVViewerModal.tsx` | Fenêtre « Profil » d'une personne : photo, nom, horaires, téléphone, statut, badges, changement de mot de passe et demande de modification du profil. |
 | `ChatAbout.tsx` | Fiche « À propos » de la messagerie : qui est la personne ou le groupe, ses informations et les actions possibles (écrire, épingler, cacher, voir le profil). |
@@ -1035,9 +1035,9 @@ Versions du serveur en ligne : voir `AI_STUDIO.md` (chaque déploiement note la 
 | `MissionGuide.tsx` | Guide d'une mission en quatre étapes avec le justificatif attendu : contenu (MissionGuideContent), bouton d'aide (MissionGuideButton) et liste de contrôle du responsable (AdminChecklist). |
 | `MissionTemplatesSection.tsx` | Section des Réglages pour gérer les modèles de mission : créer, modifier et supprimer, avec le type et le justificatif demandé. |
 | `MyDayCard.tsx` | « Envoyer ma journée » (E5b, TODO_SUIVI_PAIE.md) : l'employé envoie lui-même sa ligne (présence, heures, quantité ou montant vendu) ; elle attend la validation |
-| `MyPayroll.tsx` | Page de l'opérateur pour sa paie : période en cours, fiches de paie détaillées, impression, PDF et Excel, plus le plafond d'avance (useAdvanceRoom, AdvanceRoomInfo). |
-| `MyPerformance.tsx` | Page « Ma performance » de l'opérateur : son score et ses badges avec le pourquoi, jamais ceux des autres. |
-| `MySheets.tsx` | Page « Mes tableaux » : saisie de tableaux type Excel (formules, filtres, import, export Excel, Word et impression) pour l'opérateur. |
+| `MyPayroll.tsx` | Page de l'employé pour sa paie : période en cours, fiches de paie détaillées, impression, PDF et Excel, plus le plafond d'avance (useAdvanceRoom, AdvanceRoomInfo). |
+| `MyPerformance.tsx` | Page « Ma performance » de l'employé : son score et ses badges avec le pourquoi, jamais ceux des autres. |
+| `MySheets.tsx` | Page « Mes tableaux » : saisie de tableaux type Excel (formules, filtres, import, export Excel, Word et impression) pour l'employé. |
 | `NewsPublishSettings.tsx` | Section des Réglages : qui peut publier dans les Actualités (pas du tout, avec validation ou direct) et si l'auteur peut modifier ses publications. |
 | `NewsShareSheet.tsx` | Fenêtre pour partager une publication : envoyer le lien dans un message à des personnes ou groupes, copier le lien, ou utiliser le partage du téléphone. |
 | `NotificationsCard.tsx` | Carte des Réglages pour recevoir les notifications sur cet appareil : activer, choisir les catégories, envoyer un test et désactiver. |
@@ -1046,23 +1046,23 @@ Versions du serveur en ligne : voir `AI_STUDIO.md` (chaque déploiement note la 
 | `OfflinePin.tsx` | Formulaire du code de verrouillage hors ligne (4 à 8 chiffres) pour ouvrir la copie, créer ou changer le code (PinForm). |
 | `OfflineUnlockView.tsx` | Écran affiché quand l'appli s'ouvre sans réseau : on tape le code pour ouvrir la dernière copie des données, ou on efface la copie. |
 | `OpenGraphsButton.tsx` | Bouton « Voir les graphiques » des anciennes pages : les graphiques sont maintenant tous dans la page Graphiques (responsable). |
-| `OperatorSheet.tsx` | Fiche d'un opérateur : son état, ses missions ouvertes et toutes les actions possibles (profil, modifier, bloquer, supprimer, déconnexion forcée). |
-| `OperatorsTabs.tsx` | Barre à deux onglets de la page Opérateurs et sessions : la liste des opérateurs et le suivi des sessions. |
+| `OperatorSheet.tsx` | Fiche d'un employé : son état, ses missions ouvertes et toutes les actions possibles (profil, modifier, bloquer, supprimer, déconnexion forcée). |
+| `OperatorsTabs.tsx` | Barre à deux onglets de la page Employés et sessions : la liste des employés et le suivi des sessions. |
 | `PageHelp.tsx` | Bouton « ? » : l'aide de la page ouverte en 3 lignes (celles de la carte du site : siteKnowledge.ts), sans visite ni surbrillance. Guide G2 (2026-11-08). |
 | `PageSkeleton.tsx` | Page « squelette » grise et animée, affichée tout de suite pendant qu'une page se charge. |
 | `PagesPicker.tsx` | Choix des pages affichées : présélections, recherche, groupes repliables, cartes avec interrupteur, « cachée pour qui ? », message « Annuler ». |
 | `PasteImageButton.tsx` | Bouton « Coller » : prend l'image copiée (capture d'écran, image copiée ailleurs) et l'envoie comme « choisir un fichier ». Sur téléphone, c'est la façon fiable de coller. |
-| `PayrollAdmin.tsx` | Paie : choix de la période, fiches de paie des opérateurs, primes, retenues, paiement, clôture, réouverture et exports (CSV, Excel, PDF). |
+| `PayrollAdmin.tsx` | Paie : choix de la période, fiches de paie des employés, primes, retenues, paiement, clôture, réouverture et exports (CSV, Excel, PDF). |
 | `PendingMark.tsx` | Petite marque « En attente » sur un élément modifié ici et pas encore reçu par le serveur, avec deux aides pour les actions qui exigent le réseau. |
-| `PendingPostActions.tsx` | Boutons Modifier et Annuler sur la carte d'une mission en attente de validation, côté opérateur. |
-| `PerformanceBadges.tsx` | Affiche les scores et badges de performance d'un opérateur : pastilles, détail, anneau du score, tendance, barres et carte complète. |
+| `PendingPostActions.tsx` | Boutons Modifier et Annuler sur la carte d'une mission en attente de validation, côté employé. |
+| `PerformanceBadges.tsx` | Affiche les scores et badges de performance d'un employé : pastilles, détail, anneau du score, tendance, barres et carte complète. |
 | `PerformanceSettings.tsx` | Réglages de la performance : période du score, minimums de missions, poids du score et seuils des badges Bronze, Argent, Or. |
 | `PollBlock.tsx` | Sondage d'une publication des Actualités (étape C2) : un vote par personne (changer ou retirer son vote est possible), |
 | `PostsGrid20.tsx` | Grille des missions : liste filtrable et triable, et pour le responsable l'ajout d'une mission (client, modèle, échéance, tâches). |
 | `PresenceMonthGrid.tsx` | Grille de présence du mois (M27.10) sous la Feuille du jour : personnes × jours, avec P / R / ½ / A, les jours oubliés en tiret et le total de jours payés. Lecture seule. |
 | `ProfilePhotoGate.tsx` | Écran obligatoire : l'employé doit ajouter sa photo de profil (appareil photo ou galerie) avant d'utiliser le site. |
 | `PullToRefresh.tsx` | Tirer la page vers le bas en haut de page : une roue tourne puis les données sont actualisées. |
-| `QueueButton.tsx` | Bouton de l'opérateur « Je n'ai pas de mission » : entre dans la file d'attente vue par le responsable, ou la quitte. |
+| `QueueButton.tsx` | Bouton de l'employé « Je n'ai pas de mission » : entre dans la file d'attente vue par le responsable, ou la quitte. |
 | `Reactions.tsx` | Briques des réactions emoji : choix d'un emoji, pastilles de réactions sous un message et trois points « en train d'écrire ». |
 | `ReasonModal.tsx` | Fenêtre qui demande un motif (obligatoire) ou une description facultative avant une action comme un refus, une réouverture ou une annulation. |
 | `RecurringMissionsSection.tsx` | Réglages, section Missions : crée, modifie, met en pause ou supprime les missions qui reviennent toutes seules (chaque jour, semaine ou mois). |
@@ -1081,10 +1081,10 @@ Versions du serveur en ligne : voir `AI_STUDIO.md` (chaque déploiement note la 
 | `StartAssistant.tsx` | Assistant de départ (E6, TODO_SUIVI_PAIE.md) : une carte en haut du tableau de bord de l'admin, tant qu'aucun métier n'est choisi. 4 questions, une par écran, |
 | `StatCard.tsx` | Carte de chiffre clé : libellé, valeur, unité, variation en pourcentage et mini-courbe. |
 | `Stories.tsx` | Stories (24 h) en haut des Actualités : rangée de ronds, lecteur plein écran, création (photo ou texte sur fond de couleur). |
-| `TaskChecklist.tsx` | Tâches d'une mission : barre de progression sur la carte, liste à cocher pour l'opérateur et éditeur de la liste. |
+| `TaskChecklist.tsx` | Tâches d'une mission : barre de progression sur la carte, liste à cocher pour l'employé et éditeur de la liste. |
 | `ThemeLangControls.tsx` | Petit interrupteur soleil et lune pour le thème, et petite liste pour la langue, dans les Réglages. |
 | `ToastHost.tsx` | Petite notification arrondie en bas de l'écran (courte, sans bouton, elle disparaît seule), qui remplace aussi les fenêtres alert() du navigateur. |
-| `TopBar.tsx` | Barre du haut : logo avec son nom (téléphone), recherche globale (pages, missions, opérateurs, comptes, dates), cloche de notifications et profil. |
+| `TopBar.tsx` | Barre du haut : logo avec son nom (téléphone), recherche globale (pages, missions, employés, comptes, dates), cloche de notifications et profil. |
 | `TourGuide.tsx` | Guide animé « vidéo courte » : ouvre la vraie page, entoure un élément, simule le geste et explique, scène par scène. |
 | `TwoStepCard.tsx` | Réglages, carte de sécurité en deux étapes : activer, désactiver et refaire les codes de secours. |
 | `TypeHintBanner.tsx` | Bandeau qui propose de transformer une colonne de tableau (code, date, heure, téléphone, nombre ou liste de choix), avec Oui ou Non merci. |

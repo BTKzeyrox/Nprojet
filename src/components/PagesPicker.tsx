@@ -8,7 +8,7 @@ import { boutiqueHidden, isBoutique, parseHidden, parseRules, rulesToCsv, SCOPE_
 const ICONS: Record<string, React.ElementType> = {
   dashboard: LayoutDashboard, validations: ClipboardCheck, history: History, 'active-post': Briefcase, grid: FileText, clients: Building2, invoices: Receipt, purchasing: Truck, pos: ShoppingCart, storage: Package, advances: Wallet, stats: BarChart3, direction: Compass, charts: LineChart, performance: Gauge, 'my-performance': Gauge, hr: Users, sheets: Table2, chat: MessageSquare, calendar: Calendar,
 };
-const ROLE_FR: Record<ScopeRole, [string, string]> = { team_lead: ['Chef d\'équipe', 'Team lead'], employee: ['Opérateur', 'Operator'], accountant: ['Comptable', 'Accountant'] };
+const ROLE_FR: Record<ScopeRole, [string, string]> = { team_lead: ['Chef d\'équipe', 'Team lead'], employee: ['Employé', 'Operator'], accountant: ['Comptable', 'Accountant'] };
 
 export const PagesPicker: React.FC<{ csv: string; lang: 'fr' | 'en'; onChange: (next: string) => boolean | void; error?: string }> = ({ csv, lang, onChange, error }) => {
   const t = (fr: string, en: string) => (lang === 'en' ? en : fr);

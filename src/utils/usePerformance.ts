@@ -1,6 +1,6 @@
 // Performance des salariés (module 3, M3.3) : branche les règles pures (performanceScore.ts) sur les données du site.
 // Tout est calculé dans le navigateur, avec les missions déjà reçues : aucun appel serveur, aucune table.
-// Un opérateur reçoit les missions de l'équipe (sans les justificatifs des autres) : il peut donc calculer, mais l'ÉCRAN
+// Un employé reçoit les missions de l'équipe (sans les justificatifs des autres) : il peut donc calculer, mais l'ÉCRAN
 // ne lui montre que SON score et SES badges (`forEmployee`), jamais ceux des autres ni le classement (décisions D8 et D9).
 import { useEffect, useMemo, useState } from 'react';
 import { db } from '../db/store';

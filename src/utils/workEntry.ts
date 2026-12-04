@@ -24,7 +24,7 @@ const weNum = (v: unknown, max: number): number | null | undefined => {
   if (!isFinite(n) || n < 0 || n > max) return null;
   return Math.round(n * 100) / 100;
 };
-/** Qui peut saisir pour qui : le responsable pour tout opérateur ; le Chef d'équipe pour les opérateurs de SON équipe (jamais lui-même) ; l'employé pour LUI SEUL (et seulement si l'entreprise l'a permis : voir `planWorkEntries`) ; personne d'autre. */
+/** Qui peut saisir pour qui : le responsable pour tout employé ; le Chef d'équipe pour les employés de SON équipe (jamais lui-même) ; l'employé pour LUI SEUL (et seulement si l'entreprise l'a permis : voir `planWorkEntries`) ; personne d'autre. */
 export const weCanEnterFor = (me: any, emp: any): boolean => !!me && !!emp && (isOperator(me.role) ? emp.id === me.id : isOperator(emp.role) && emp.id !== me.id && (me.role === "admin" || (me.role === "team_lead" && sameTeam(me, emp))));
 const weSafe = (s: string): string => s.replace(/[^A-Za-z0-9_-]/g, "_");
 /**

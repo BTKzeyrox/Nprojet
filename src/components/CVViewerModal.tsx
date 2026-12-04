@@ -1,6 +1,6 @@
 // Fenêtre « Profil » d'une personne : photo, nom, horaires, téléphone, statut, badges, changement de mot de passe et demande de modification du profil.
 // Utilisé par : App.tsx et prefetch.ts.
-// Pour modifier : props isOpen, onClose, user, onMessage (bouton Message), canSwitchMode, viewAs et onViewAs (vue opérateur du responsable). Les badges ne sont jamais montrés à un collègue.
+// Pour modifier : props isOpen, onClose, user, onMessage (bouton Message), canSwitchMode, viewAs et onViewAs (vue employé du responsable). Les badges ne sont jamais montrés à un collègue.
 import React, { useEffect, useRef, useState } from 'react';
 import { X, Camera, Image as ImageIcon, Sun, Moon, Phone, MessageCircle, Eye, KeyRound } from 'lucide-react';
 import { User } from '../types';
@@ -23,7 +23,7 @@ interface ProfileModalProps {
   user: User | null;
   /** Bouton « Message » : ouvre la discussion privée avec cette personne (absent sur son propre profil). */
   onMessage?: (u: User) => void;
-  /** Responsable, sur son propre profil : passer en vue opérateur et revenir. */
+  /** Responsable, sur son propre profil : passer en vue employé et revenir. */
   canSwitchMode?: boolean;
   viewAs?: ViewAs;
   onViewAs?: (r: ViewAs) => void;
@@ -103,7 +103,7 @@ export const CVViewerModal: React.FC<ProfileModalProps> = ({ isOpen, onClose, us
   const camRef = useRef<HTMLInputElement>(null);
   const galRef = useRef<HTMLInputElement>(null);
 
-  // Opérateur qui modifie son propre profil : tout passe par une demande validée par l'admin
+  // Employé qui modifie son propre profil : tout passe par une demande validée par l'admin
   const [fName, setFName] = useState('');
   const [fUser, setFUser] = useState('');
   const [fPhone, setFPhone] = useState('');

@@ -242,7 +242,7 @@ export const postsMethods = defineMethods({
     return { success: true };
   },
 
-  /** Coche ou décoche une tâche sur une session ouverte. L'opérateur : seulement la sienne. Rend les cases cochées. */
+  /** Coche ou décoche une tâche sur une session ouverte. L'employé : seulement la sienne. Rend les cases cochées. */
   toggleSessionTask(postId: string, taskId: string): { success: boolean; error?: string; done?: string[] } {
     const post = this.posts.find(p => p.id === postId);
     if (!post) return { success: false, error: 'Mission introuvable' };

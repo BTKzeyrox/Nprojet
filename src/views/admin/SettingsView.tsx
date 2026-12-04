@@ -268,7 +268,7 @@ export const SettingsView: React.FC<{ personalOnly?: boolean }> = ({ personalOnl
       {tab === 'team' && (
       <section data-perf-levels className="bg-[#0f1722] border border-slate-700 p-4 space-y-3 rounded-2xl">
         <h3 className="font-tactical font-bold text-white flex items-center gap-2"><Target className="w-4 h-4 text-emerald-400" />Niveaux de performance</h3>
-        <p className="text-[11px] text-slate-400">Le niveau de chaque opérateur se calcule tout seul sur ses missions validées du mois (du 1er au dernier jour). Change les noms et les nombres ici ; rien n'est bloqué, c'est un repère.</p>
+        <p className="text-[11px] text-slate-400">Le niveau de chaque employé se calcule tout seul sur ses missions validées du mois (du 1er au dernier jour). Change les noms et les nombres ici ; rien n'est bloqué, c'est un repère.</p>
         {(() => {
           const raw = (s.perf_levels || {}) as { names?: string[]; mins?: number[]; very_low?: number };
           const L = cleanLevels(raw);
@@ -304,7 +304,7 @@ export const SettingsView: React.FC<{ personalOnly?: boolean }> = ({ personalOnl
       {tab === 'team' && (
       <section data-work-days className="bg-[#0f1722] border border-slate-700 p-4 space-y-3 rounded-2xl">
         <h3 className="font-tactical font-bold text-white flex items-center gap-2"><CalendarDays className="w-4 h-4 text-emerald-400" />Jours de travail</h3>
-        <p className="text-[11px] text-slate-400">Coche les jours où l'équipe travaille. Un jour décoché est un jour de repos : pas d'absence ni de retard, et les opérateurs, comptables et chefs d'équipe ne peuvent pas se connecter (sauf accès « toute heure » ou autorisation du responsable). Un travail fait un jour de repos est quand même compté.</p>
+        <p className="text-[11px] text-slate-400">Coche les jours où l'équipe travaille. Un jour décoché est un jour de repos : pas d'absence ni de retard, et les employés, comptables et chefs d'équipe ne peuvent pas se connecter (sauf accès « toute heure » ou autorisation du responsable). Un travail fait un jour de repos est quand même compté.</p>
         <div className="grid grid-cols-7 gap-1.5">
           {DAY_ORDER.map(d => {
             const on = cleanWorkDays(s.work_days).includes(d);
@@ -321,7 +321,7 @@ export const SettingsView: React.FC<{ personalOnly?: boolean }> = ({ personalOnl
 
       {tab === 'team' && (
       <section className="bg-[#0f1722] border border-slate-700 p-4 space-y-3 rounded-2xl">
-        <h3 className="font-tactical font-bold text-white flex items-center gap-2"><Users className="w-4 h-4 text-emerald-400" />Accès et suivi des opérateurs</h3>
+        <h3 className="font-tactical font-bold text-white flex items-center gap-2"><Users className="w-4 h-4 text-emerald-400" />Accès et suivi des employés</h3>
         <div className="grid grid-cols-2 gap-3">
           <div>
             <label className={labelCls}>Connexion permise avant l'heure de début (min)</label>
@@ -340,7 +340,7 @@ export const SettingsView: React.FC<{ personalOnly?: boolean }> = ({ personalOnl
             <input type="number" min={2} value={s.alert_idle_2_min} onChange={e => set('alert_idle_2_min', Number(e.target.value))} className={inputCls} />
           </div>
         </div>
-        <p className="text-[11px] text-slate-500">Un opérateur hors de sa vacation est refusé à la connexion et déconnecté, sauf s'il a une session en cours. Chaque opérateur peut aussi avoir « toute heure » ou « bloqué » sur la page Employés. Ces durées sont appliquées par le serveur en environ 1 minute.</p>
+        <p className="text-[11px] text-slate-500">Un employé hors de sa vacation est refusé à la connexion et déconnecté, sauf s'il a une session en cours. Chaque employé peut aussi avoir « toute heure » ou « bloqué » sur la page Employés. Ces durées sont appliquées par le serveur en environ 1 minute.</p>
 
         <div className="pt-1 space-y-2">
           <label className="flex items-center gap-2 text-sm text-slate-200 cursor-pointer">
@@ -484,7 +484,7 @@ export const SettingsView: React.FC<{ personalOnly?: boolean }> = ({ personalOnl
       <section className="bg-[#0f1722] border border-slate-700 p-4 space-y-3 rounded-2xl">
         <h3 className="font-tactical font-bold text-white flex items-center gap-2"><SlidersHorizontal className="w-4 h-4 text-emerald-400" />Règles et options</h3>
         <div>
-          <label className={labelCls}>Règles pour les opérateurs (affichées sur leur grille)</label>
+          <label className={labelCls}>Règles pour les employés (affichées sur leur grille)</label>
           <textarea value={s.rules} onChange={e => set('rules', e.target.value)} rows={5} className={inputCls + ' font-sans'} placeholder="ex: pas de lecture de messages, photo de début obligatoire..." />
         </div>
         <div>

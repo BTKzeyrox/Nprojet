@@ -62,19 +62,19 @@ export function waitingItems(i: SnapshotInput): WaitItem[] {
   const out: WaitItem[] = [];
   for (const p of i.posts) {
     if (p.status !== 'pending_start' && p.status !== 'pending_end') continue;
-    const end = p.status === 'pending_end', n = person(p.employee_name, 'un opérateur', 'an operator'), c = person(p.client_name, 'une mission', 'a mission');
+    const end = p.status === 'pending_end', n = person(p.employee_name, 'un employé', 'an employee'), c = person(p.client_name, 'une mission', 'a mission');
     out.push({ kind: end ? 'end' : 'start', id: p.id, label: b(`Valider ${end ? 'la fin' : 'le début'} de ${n.fr} · ${c.fr}`, `Validate the ${end ? 'end' : 'start'} of ${n.en} · ${c.en}`), since: ms(end ? p.end_sent_at : p.start_sent_at), go: { view: 'validations', filter: end ? 'ends' : 'starts', nav: `val-post-${p.id}` } });
   }
   for (const a of i.advances) {
     if (a.status !== 'pending') continue;
-    const n = person(a.employee_name, 'un opérateur', 'an operator'), amt = Number.isFinite(a.amount_ar) ? ` (${ar(a.amount_ar, 'fr')})` : '', amtEn = Number.isFinite(a.amount_ar) ? ` (${ar(a.amount_ar, 'en')})` : '';
+    const n = person(a.employee_name, 'un employé', 'an employee'), amt = Number.isFinite(a.amount_ar) ? ` (${ar(a.amount_ar, 'fr')})` : '', amtEn = Number.isFinite(a.amount_ar) ? ` (${ar(a.amount_ar, 'en')})` : '';
     out.push({ kind: 'advance', id: a.id, who: n.fr, label: b(`Répondre à l'avance de ${n.fr}${amt}`, `Answer the advance request of ${n.en}${amtEn}`), since: ms(a.request_date), coarse: String(a.request_date || '').length <= 10, go: { view: 'validations', filter: 'advances', nav: `val-adv-${a.id}` } });
   }
   const pd = i.pending;
-  for (const r of pd?.resets || []) { const n = person(r.name, 'un opérateur', 'an operator'); out.push({ kind: 'reset', id: r.id, label: b(`Mot de passe oublié : ${n.fr}`, `Forgotten password: ${n.en}`), since: ms(r.created_at), go: { view: 'validations', filter: 'resets', nav: `val-rst-${r.id}` } }); }
+  for (const r of pd?.resets || []) { const n = person(r.name, 'un employé', 'an employee'); out.push({ kind: 'reset', id: r.id, label: b(`Mot de passe oublié : ${n.fr}`, `Forgotten password: ${n.en}`), since: ms(r.created_at), go: { view: 'validations', filter: 'resets', nav: `val-rst-${r.id}` } }); }
   for (const r of pd?.signups || []) { const n = person(r.name, 'une personne', 'a person'); out.push({ kind: 'signup', id: r.id, who: n.fr, label: b(`Répondre à l'inscription de ${n.fr}`, `Answer the sign-up of ${n.en}`), since: ms(r.created_at), go: { view: 'validations', filter: 'signups', nav: `val-sig-${r.id}` } }); }
-  for (const r of pd?.profiles || []) { const n = person(r.old?.name, 'un opérateur', 'an operator'); out.push({ kind: 'profile', id: r.id, label: b(`Valider le changement de profil de ${n.fr}`, `Validate the profile change of ${n.en}`), since: ms(r.created_at), go: { view: 'validations', filter: 'profiles', nav: `val-prf-${r.id}` } }); }
-  for (const r of pd?.access || []) { const n = person(r.name, 'un opérateur', 'an operator'); out.push({ kind: 'access', id: r.id, label: b(`Répondre à la demande d'accès hors horaires de ${n.fr}`, `Answer the out-of-hours access request of ${n.en}`), since: null, go: { view: 'validations', filter: 'access', nav: `val-acc-${r.id}` } }); }
+  for (const r of pd?.profiles || []) { const n = person(r.old?.name, 'un employé', 'an employee'); out.push({ kind: 'profile', id: r.id, label: b(`Valider le changement de profil de ${n.fr}`, `Validate the profile change of ${n.en}`), since: ms(r.created_at), go: { view: 'validations', filter: 'profiles', nav: `val-prf-${r.id}` } }); }
+  for (const r of pd?.access || []) { const n = person(r.name, 'un employé', 'an employee'); out.push({ kind: 'access', id: r.id, label: b(`Répondre à la demande d'accès hors horaires de ${n.fr}`, `Answer the out-of-hours access request of ${n.en}`), since: null, go: { view: 'validations', filter: 'access', nav: `val-acc-${r.id}` } }); }
   return out;
 }
 /** Les éléments en attente regroupés par sorte ; mots de passe oubliés d'abord, puis le groupe dont l'élément est le plus ancien. Dans un groupe : le plus ancien en premier. */
@@ -203,7 +203,7 @@ export function teamReply(i: SnapshotInput): Reply {
   const r = periodRange('month', i.today), inR = (d: string) => d >= r.start && d <= r.end;
   const emps = i.users.filter(u => u.role === 'employee' && (u.status === undefined || u.status === 'active')).sort((a, c) => a.name.localeCompare(c.name));
   const sources = b(`d'après la liste des employés actifs et les missions validées du ${dmy(r.start)} au ${dmy(r.end)}`, `based on the active employees list and missions validated from ${dmy(r.start)} to ${dmy(r.end)}`);
-  if (emps.length === 0) return { intent: 'team', empty: true, title: b('Équipe', 'Team'), lines: [b('Aucun employé actif pour le moment.', 'No active employee for now.')], actions: [{ label: b('Ouvrir Opérateurs et sessions', 'Open Operators and sessions'), go: { view: 'employees' } }], sources };
+  if (emps.length === 0) return { intent: 'team', empty: true, title: b('Équipe', 'Team'), lines: [b('Aucun employé actif pour le moment.', 'No active employee for now.')], actions: [{ label: b('Ouvrir Employés et sessions', 'Open Employees and sessions'), go: { view: 'employees' } }], sources };
   const count = (id: string) => i.posts.filter(p => p.employee_id === id && p.status === 'completed' && inR(p.date)).length;
   const TEAM_MAX = 8; // au-delà, la liste reste lisible : le reste est dans la page Employés
   const shown = emps.slice(0, TEAM_MAX), hidden = emps.length - shown.length;
@@ -238,7 +238,7 @@ export function suggestionsReply(i: SnapshotInput, alerts: HealthAlert[]): Reply
 // ---------- Liens vers les pages citées dans un texte (réponse de l'IA) ----------
 /** Les pages du site citées entre guillemets « … » dans un texte : au plus 3, sans doublon. Seuls les noms exacts des pages de l'admin comptent. */
 /** Anciens noms de pages que l'assistant ou un texte peut encore citer (une page renommée ne doit pas casser ses liens). */
-const PAGE_ALIASES: Record<string, string[]> = { employees: ['Employés', 'Employees', 'Gestion des Opérateurs', 'Operator management'] }; // « Suivi des sessions » reste le nom de la page « Mission en cours / Suivi des sessions » (2e onglet de la page fusionnée)
+const PAGE_ALIASES: Record<string, string[]> = { employees: ['Employés', 'Employees', 'Gestion des Employés', 'Employee management'] }; // « Suivi des sessions » reste le nom de la page « Mission en cours / Suivi des sessions » (2e onglet de la page fusionnée)
 export function pageLinks(text: string, lang: Lang): { label: Bi; go: HealthGo }[] {
   const out: { label: Bi; go: HealthGo }[] = [];
   const quoted = [...String(text || '').matchAll(/[«"“]\s*([^»"”\n]{2,40}?)\s*[»"”]/g)].map(m => normalizeName(m[1]));
@@ -425,7 +425,7 @@ export function detectIntent(text: string, i?: SnapshotInput): Intent {
   if (/\b(rappels?|reminders?|agenda|mes taches|my tasks|a faire aujourd|to do today|rendez vous|rendezvous|appointments?)\b/.test(t)) return { kind: 'reminders' };
   if (/\b(quoi faire|que faire|what to do|todo|priorite|priority)\b/.test(t)) return { kind: 'todo' };
   if (/\b(resume|matin|morning|summary|recap du jour|point du jour)\b/.test(t)) return { kind: 'morning' };
-  if (/\b(liste|lister|listez|montre|montrer|affiche|afficher|list|show|combien|how many|qui sont|who are)\b/.test(t) && /\b(employes?|operateurs?|equipe|operators?|team|employees|staff|personnel)\b/.test(t)) return { kind: 'team' };
+  if (/\b(liste|lister|listez|montre|montrer|affiche|afficher|list|show|combien|how many|qui sont|who are)\b/.test(t) && /\b(employes?|employés?|operateurs?|equipe|operators?|team|employees|staff|personnel)\b/.test(t)) return { kind: 'team' };
   if (i) {
     const emps = i.users.filter(u => u.role === 'employee');
     const hits = emps.filter(u => { const n = normalizeName(u.name); return n.length >= 3 && (t.includes(n) || n.split(' ').some(part => part.length >= 3 && new RegExp(`\\b${part}\\b`).test(t))); });

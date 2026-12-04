@@ -24,7 +24,7 @@ const T = {
   purchases: "df_purchase_orders", // après les produits et les fournisseurs : un bon ne se crée que si tout ce qu'il cite existe
   invoices: "df_invoices", // factures et avoirs (les compteurs de numéros ne sont JAMAIS une collection : uniquement des fonctions SQL)
   reviews: "df_reviews", // fiches d'évaluation (M5.4) : le salarié ne reçoit que SES fiches partagées, sans « points à améliorer »
-  sheets: "df_sheets", // « Mes tableaux » (M12.4) : l'opérateur écrit et lit les siens, l'admin lit tous (lecture seule)
+  sheets: "df_sheets", // « Mes tableaux » (M12.4) : l'employé écrit et lit les siens, l'admin lit tous (lecture seule)
   leaves: "df_leaves", // demandes de congé (M5.2) : le salarié ne voit que les siennes, l'admin voit tout
   shifts: "df_shifts", // planning des équipes (M15.2) : le responsable écrit, le salarié ne voit que SON planning
   entries: "df_entries", // écritures comptables (M14.3) : JAMAIS écrites par la synchro, seulement par les routes accounting-* ; lecture responsable et Comptable
@@ -33,7 +33,7 @@ const T = {
 type Col = keyof typeof T;
 const COLS = Object.keys(T) as Col[];
 
-// ===== BEGIN ROLES (rôles : admin, Comptable, Chef d'équipe, opérateur ; ce bloc est contrôlé par scripts/check-roles.ts) =====
+// ===== BEGIN ROLES (rôles : admin, Comptable, Chef d'équipe, employé ; ce bloc est contrôlé par scripts/check-roles.ts) =====
 const ROLES = ["admin", "accountant", "team_lead", "employee"];
 const CREATABLE_ROLES = ["employee", "accountant", "team_lead"];
 const MONEY_COLS: string[] = ["cash", "products", "stock", "clients", "suppliers", "purchases", "invoices", "quotes", "entries"];
@@ -187,7 +187,7 @@ function cleanCustomTypes(list: unknown): any[] {
 // ===== BEGIN ENTRYONLY (employé suivi par saisie seulement, module 26 M26.7 : copie de src/utils/entryOnly.ts, contrôlée par scripts/check-entry-only.ts) =====
 /** Employé « suivi par saisie seulement » : sans compte, sans mot de passe, sans téléphone. Il ne se connecte jamais, n'est jamais « en ligne » ; le responsable ou le Chef d'équipe saisit son travail. */
 const isEntryOnly = (u: any): boolean => !!u && u.entry_only === true;
-/** Le dossier créé par le responsable : toujours un opérateur actif, jamais en ligne, un pseudo interne qui ne sert à rien (aucun mot de passe n'existe). Refus : nom de moins de 2 lettres. */
+/** Le dossier créé par le responsable : toujours un employé actif, jamais en ligne, un pseudo interne qui ne sert à rien (aucun mot de passe n'existe). Refus : nom de moins de 2 lettres. */
 function entryOnlyRecord(user: any, nowMs: number): { ok: true; rec: any } | { ok: false; error: string } {
   const name = String((user && user.name) ?? "").replace(/[\u0000-\u001f\u007f<>]/g, " ").replace(/\s+/g, " ").trim().slice(0, 80);
   if (name.length < 2) return { ok: false, error: "name" };
@@ -224,7 +224,7 @@ const weNum = (v: unknown, max: number): number | null | undefined => {
   if (!isFinite(n) || n < 0 || n > max) return null;
   return Math.round(n * 100) / 100;
 };
-/** Qui peut saisir pour qui : le responsable pour tout opérateur ; le Chef d'équipe pour les opérateurs de SON équipe (jamais lui-même) ; l'employé pour LUI SEUL (et seulement si l'entreprise l'a permis : voir `planWorkEntries`) ; personne d'autre. */
+/** Qui peut saisir pour qui : le responsable pour tout employé ; le Chef d'équipe pour les employés de SON équipe (jamais lui-même) ; l'employé pour LUI SEUL (et seulement si l'entreprise l'a permis : voir `planWorkEntries`) ; personne d'autre. */
 const weCanEnterFor = (me: any, emp: any): boolean => !!me && !!emp && (isOperator(me.role) ? emp.id === me.id : isOperator(emp.role) && emp.id !== me.id && (me.role === "admin" || (me.role === "team_lead" && sameTeam(me, emp))));
 const weSafe = (s: string): string => s.replace(/[^A-Za-z0-9_-]/g, "_");
 /**
@@ -927,7 +927,7 @@ function cleanLeave(rec: any, existing: any, actor: { id: string; name: string; 
 // END LEAVECLEAN
 // ===== END LEAVES =====
 
-// ===== BEGIN SHEETS (« Mes tableaux » : l'opérateur écrit et lit SES tableaux, l'admin lit tous ; ce bloc est contrôlé par scripts/check-sheets-shared.ts, copie de src/utils/sheets.ts) =====
+// ===== BEGIN SHEETS (« Mes tableaux » : l'employé écrit et lit SES tableaux, l'admin lit tous ; ce bloc est contrôlé par scripts/check-sheets-shared.ts, copie de src/utils/sheets.ts) =====
 const SHEET_MAX_CHARS = 1_500_000;
 const SHEETS_MAX_RECORDS = 60;
 const SHEET_LIMITS = { missionSheets: 400, sheetsPerPerson: 20, columns: 200, rows: 5000, cellLen: 500, title: 80, colName: 60, prefix: 12, digits: 8, rules: 20, options: 50 };
@@ -989,7 +989,7 @@ function cleanSheet(raw: unknown, now: string): any | null {
   if (typeof r.post_id === "string" && r.post_id) s.post_id = r.post_id.slice(0, 60);
   return s;
 }
-/** Écriture d'un tableau : opérateur seulement, jamais celui d'un autre ; le propriétaire est celui qui écrit. `counts` = ses tableaux PERSONNELS déjà au serveur (hors celui-ci, hors tableaux de mission) ; `counts.mission` = ses tableaux de mission déjà au serveur.
+/** Écriture d'un tableau : employé seulement, jamais celui d'un autre ; le propriétaire est celui qui écrit. `counts` = ses tableaux PERSONNELS déjà au serveur (hors celui-ci, hors tableaux de mission) ; `counts.mission` = ses tableaux de mission déjà au serveur.
  *  Tableau de mission (M18.6, `post_id`) : l'identifiant est imposé (`sp-` + id de la session, donc UN seul par session), la session doit être la SIENNE (`post`), le lien ne change jamais et ne s'ajoute jamais après coup ; ces tableaux ont leur propre limite (400) et ne comptent pas dans les 20 tableaux personnels. */
 function cleanSheetWrite(rec: any, existing: any, me: { id: string; name: string; role: string }, now: string, counts: { active: number; total: number; mission?: number }, post?: { employee_id?: unknown } | null): { ok: true; save: any } | { ok: false; reason: string } {
   if (me.role !== "employee") return { ok: false, reason: "forbidden" };
@@ -1350,7 +1350,7 @@ function cleanTasksDone(done: unknown, tasks: any[]): string[] {
   const set = new Set(done.filter((x) => typeof x === 'string'));
   return tasks.filter((t) => set.has(t.id)).map((t) => t.id);
 }
-/** Envoi de fin de mission par un opérateur : refusé si la mission exige tout coché et que ce n'est pas le cas. */
+/** Envoi de fin de mission par un employé : refusé si la mission exige tout coché et que ce n'est pas le cas. */
 function tasksBlockSubmit(contract: any, done: unknown): boolean {
   if (!contract || contract.tasks_required !== true || !Array.isArray(contract.tasks) || contract.tasks.length === 0) return false;
   return cleanTasksDone(done, contract.tasks).length !== contract.tasks.length;
@@ -1409,8 +1409,8 @@ const LATE_WINDOW_MS = 3 * 24 * 3600 * 1000; // un retard plus vieux que 3 jours
 
 /**
  * Rappels à envoyer maintenant. Règles :
- *  - « dans moins de 24 h » (et plus d'1 h) et « dans moins d'1 h » (seulement si la mission a une heure) : prévient l'opérateur qui a une session ouverte sur la mission ;
- *  - « en retard » (jusqu'à 3 jours de retard) : l'opérateur et les responsables ;
+ *  - « dans moins de 24 h » (et plus d'1 h) et « dans moins d'1 h » (seulement si la mission a une heure) : prévient l'employé qui a une session ouverte sur la mission ;
+ *  - « en retard » (jusqu'à 3 jours de retard) : l'employé et les responsables ;
  *  - une mission terminée, sans titre ou « sans compte » ne déclenche rien ;
  *  - la clé identifie rappel + échéance : changer la date limite remet le rappel à zéro.
  */
@@ -2867,7 +2867,7 @@ const effShift = (shift: unknown, mode: unknown): 'day' | 'night' => {
   return m === 'night' ? 'night' : m === 'day' || m === 'normal' ? 'day' : shift === 'night' ? 'night' : 'day';
 };
 // ===== END SHIFTMODE =====
-// Opérateur, Comptable et Chef d'équipe (jamais le responsable) : « auto » = seulement pendant sa vacation ET un jour de travail ; « allow » = toute heure ; « block » = jamais.
+// Employé, Comptable et Chef d'équipe (jamais le responsable) : « auto » = seulement pendant sa vacation ET un jour de travail ; « allow » = toute heure ; « block » = jamais.
 // Une session en cours (début ou fin à valider) garde l'accès jusqu'à sa fin.
 async function shiftAccess(user: any): Promise<{ ok: boolean; message?: string; block?: boolean }> {
   if (user.role === 'admin' || !['employee', 'accountant', 'team_lead'].includes(user.role)) return { ok: true };
@@ -2901,7 +2901,7 @@ async function maintenanceMessage(user: any): Promise<string | null> {
 // ---------- présence (en ligne, temps de connexion, file d'attente « sans poste ») ----------
 const dayOf = (d: Date) => new Date(d.getTime() + 3 * 3600 * 1000).toISOString().slice(0, 10); // jour à Madagascar (UTC+3)
 const ALIVE_MS = 5 * 60 * 1000;
-// Rôles dont on suit l'arrivée, le départ et le « en ligne » : opérateur, chef d'équipe, comptable (pas l'administrateur). Seul l'opérateur compte pour la file d'attente et les vacations (voir `isOperator`).
+// Rôles dont on suit l'arrivée, le départ et le « en ligne » : employé, chef d'équipe, comptable (pas l'administrateur). Seul l'employé compte pour la file d'attente et les vacations (voir `isOperator`).
 const isTrackedRole = (role: unknown): boolean => role === "employee" || role === "team_lead" || role === "accountant";
 async function touchPresence(me: any) {
   const now = new Date();
@@ -2980,7 +2980,7 @@ const queueOf = (rows: any[], meId: string) => {
   return i < 0 ? null : { waiting_since: waiting[i].waiting_since, position: i + 1, total: waiting.length };
 };
 async function queueRoute(req: any, res: any, me: any) {
-  if (me.role !== 'employee') return res.status(403).json({ error: 'Réservé aux opérateurs.' });
+  if (me.role !== 'employee') return res.status(403).json({ error: 'Réservé aux employés.' });
   const join = req.body?.join === true;
   if (join) {
     if (await hasOpenMission(me.id)) return res.status(409).json({ error: 'Tu as déjà une mission en cours.' });
@@ -3292,7 +3292,7 @@ async function forceLogout(req: any, res: any, me: any) {
   const { userId, minutes, cancel } = req.body || {};
   const user = typeof userId === 'string' ? await getUserRow(userId) : null;
   if (!user) return res.status(404).json({ error: 'Compte introuvable.' });
-  if (!ACCESS_ROLES.includes(user.role)) return res.status(400).json({ error: 'Seuls les opérateurs, comptables et chefs d\'équipe peuvent être déconnectés ainsi.' });
+  if (!ACCESS_ROLES.includes(user.role)) return res.status(400).json({ error: 'Seuls les employés, comptables et chefs d\'équipe peuvent être déconnectés ainsi.' });
   const label = { type: 'users', id: String(user.id), label: auditLabelOf(user) };
   const now = new Date().toISOString();
   if (cancel === true) {
@@ -3968,14 +3968,14 @@ async function state(req: any, res: any, me: any) {
   const serverTime = new Date(Date.now() - 3000).toISOString();
   const out: Record<string, { changed: any[]; ids: string[] }> = {};
   const admin = me.role === 'admin';
-  if (isTrackedRole(me.role)) await touchPresence(me); // opérateur, chef d'équipe, comptable : arrivée, départ, en ligne (la file d'attente et les vacations restent aux opérateurs : `waiting_since` n'est posé que par la route `queue`)
+  if (isTrackedRole(me.role)) await touchPresence(me); // employé, chef d'équipe, comptable : arrivée, départ, en ligne (la file d'attente et les vacations restent aux employés : `waiting_since` n'est posé que par la route `queue`)
 
   // Groupes : chacun ne reçoit que les groupes dont il est membre (l'admin voit tout)
   const { data: groupRows } = await sb.from(T.groups).select('id, data, updated_at');
   const myGroups = (groupRows || []).filter((r: any) => admin || (r.data.members || []).includes(me.id));
   const myGroupIds = myGroups.map((r: any) => r.id).filter((id: string) => /^[A-Za-z0-9_]+$/.test(id));
 
-  // Chef d'équipe : il voit les preuves (photos) des opérateurs de SON équipe, pas celles des autres
+  // Chef d'équipe : il voit les preuves (photos) des employés de SON équipe, pas celles des autres
   let teamMates: Set<string> | undefined;
   if (me.role === 'team_lead') {
     const { data: tu } = await sb.from(T.users).select('id, data');
@@ -3994,7 +3994,7 @@ async function state(req: any, res: any, me: any) {
       if (col === 'advances') return q.eq('data->>employee_id', me.id);
       if (col === 'leaves') return q.eq('data->>employee_id', me.id); // un salarié ne voit que ses demandes de congé
       if (col === 'shifts') return q.eq('data->>employee_id', me.id); // un salarié ne voit que SON planning
-      if (col === 'sheets') return q.eq('data->>owner_id', me.id); // un opérateur ne voit que SES tableaux
+      if (col === 'sheets') return q.eq('data->>owner_id', me.id); // un employé ne voit que SES tableaux
       if (col === 'reviews') return q.eq('data->>employee_id', me.id).eq('data->>status', 'shared'); // un salarié ne voit que SES fiches PARTAGÉES
       if (col === 'news') {
         // Publications validées (ou anciennes, sans statut) + les siennes (en attente ou refusées)
@@ -4118,12 +4118,12 @@ async function sync(req: any, res: any, me: any) {
       let toSave: any = rec;
 
       if (col === 'sheets') {
-        // Tableaux (M12.4) : l'opérateur écrit ses tableaux ; l'admin (lecture seule) et les autres rôles sont refusés
+        // Tableaux (M12.4) : l'employé écrit ses tableaux ; l'admin (lecture seule) et les autres rôles sont refusés
         const { data: mine } = await sb.from(T.sheets).select('id, data').eq('data->>owner_id', me.id);
         const others = (mine || []).filter((x: any) => x.id !== rec.id);
         const personal = others.filter((x: any) => !x.data.post_id);
         const counts = { active: personal.filter((x: any) => !x.data.deleted_at).length, total: personal.length, mission: others.length - personal.length };
-        let sessionRow: any = null; // tableau de mission (M18.6) : la session doit exister et être celle de l'opérateur
+        let sessionRow: any = null; // tableau de mission (M18.6) : la session doit exister et être celle de l'employé
         if (!existing && typeof rec.post_id === 'string' && rec.post_id) { const { data: pr } = await sb.from(T.posts).select('data').eq('id', rec.post_id).maybeSingle(); sessionRow = pr?.data || null; }
         const sv = cleanSheetWrite(rec, existing, { id: me.id, name: String(me.name || ''), role: me.role }, now, counts, sessionRow);
         if (!sv.ok) { rejected.push({ col, id: rec.id, reason: sv.reason }); continue; }
@@ -4369,7 +4369,7 @@ async function sync(req: any, res: any, me: any) {
         }
       }
       if (admin && col === 'posts' && existing && toSave && existing.status !== toSave.status) {
-        // Notification de l'opérateur (M6.4) : début validé, mission validée ou refusée
+        // Notification de l'employé (M6.4) : début validé, mission validée ou refusée
         const k = pushKindFor(existing.status, toSave.status);
         if (k && toSave.employee_id) pushJobs.push(pushTo([String(toSave.employee_id)], pushText(k, { post_number: toSave.post_number, title: toSave.client_name, reason: toSave.rejection_reason }), `${k}:${rec.id}`.slice(0, 60), { go: 'active-post' }, 'missions'));
       }
@@ -4390,7 +4390,7 @@ async function sync(req: any, res: any, me: any) {
 
     for (const id of deletes) {
       if (col === 'sheets') {
-        // Tableaux : seul le propriétaire (opérateur) supprime ; l'admin lit seulement
+        // Tableaux : seul le propriétaire (employé) supprime ; l'admin lit seulement
         const { data: srow } = await sb.from(T.sheets).select('data').eq('id', id).maybeSingle();
         if (srow && !(me.role === 'employee' && (srow.data as any).owner_id === me.id)) { rejected.push({ col, id, reason: 'forbidden' }); continue; }
         await sb.from(T.sheets).delete().eq('id', id);
@@ -4620,7 +4620,7 @@ async function postDecide(req: any, res: any, me: any) {
     const msg: Record<string, string> = { missing: 'Mission introuvable.', not_pending: "Cette mission n'est plus en attente.", reason: 'Un motif de refus est obligatoire.' };
     return res.status(plan.error === 'reason' ? 400 : 409).json({ error: msg[plan.error] || 'Décision impossible.' });
   }
-  if (approve) { const note = String(b.note ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, 300); if (note) plan.post = { ...plan.post, admin_notes: note }; } // mot facultatif du responsable pour l'opérateur
+  if (approve) { const note = String(b.note ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, 300); if (note) plan.post = { ...plan.post, admin_notes: note }; } // mot facultatif du responsable pour l'employé
   await sb.from(T.posts).upsert({ id, data: plan.post, updated_at: now });
   if (plan.contract && cRow) await sb.from(T.contracts).upsert({ id: cRow.id, data: plan.contract, updated_at: now });
   if (plan.employee) await sb.from(T.users).upsert({ id: plan.employee.id, data: plan.employee, updated_at: now });
@@ -4761,7 +4761,7 @@ const isBucketUrl = (u: unknown) =>
 const noteOf = (body: any): string => String(body?.note || '').trim().slice(0, 300);
 
 async function profileRequest(req: any, res: any, me: any) {
-  if (me.role === 'admin') return res.status(403).json({ error: 'Réservé aux opérateurs.' });
+  if (me.role === 'admin') return res.status(403).json({ error: 'Réservé aux employés.' });
   const { name, username, phone, avatar_url } = req.body || {};
   const nm = String(name || '').trim();
   const un = String(username || '').trim().toLowerCase();
@@ -5330,7 +5330,7 @@ async function payrollBonus(req: any, res: any, me: any) {
   const { data: pd } = await sb.from(PAYROLL).select('id').eq('id', `period-${info.pid}`).maybeSingle();
   if (pd) return res.status(409).json({ error: 'Cette période est clôturée. Rouvre-la pour la modifier.' });
   const u = await getUserRow(uid);
-  if (!u || u.role === 'admin') return res.status(404).json({ error: 'Opérateur introuvable.' });
+  if (!u || u.role === 'admin') return res.status(404).json({ error: 'Employé introuvable.' });
   const now = new Date().toISOString();
   const id = `bonus-${info.pid}-${uid}-${Date.now()}`;
   await sb.from(PAYROLL).upsert({ id, data: { kind: 'bonus', type, id, pid: info.pid, user_id: uid, user_name: u.name, amount, reason, by: me.id, by_name: me.name || '', at: now }, updated_at: now });
@@ -6244,7 +6244,7 @@ async function pushNewsComment(d: any, c: any, parent: any, me: any): Promise<nu
 }
 // Un résultat envoyé « en arrière-plan » quand c'est possible, pour ne pas ralentir la réponse
 function later(p: Promise<unknown>): Promise<unknown> { const rt = (globalThis as any).EdgeRuntime; if (rt && typeof rt.waitUntil === 'function') { rt.waitUntil(p); return Promise.resolve(); } return p; }
-// Changement de statut d'une session par le responsable → notification de l'opérateur
+// Changement de statut d'une session par le responsable → notification de l'employé
 function pushKindFor(before: unknown, after: unknown): PushKind | null {
   if (before === 'pending_start' && after === 'active') return 'start_ok';
   if (before === 'pending_end' && after === 'completed') return 'end_ok';

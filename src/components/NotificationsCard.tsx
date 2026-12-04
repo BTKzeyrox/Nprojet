@@ -1,6 +1,6 @@
 // Carte des Réglages pour recevoir les notifications sur cet appareil : activer, choisir les catégories, envoyer un test et désactiver.
 // Utilisé par : SettingsView.tsx. Contrôlé par : npm run check:push-store.
-// Pour modifier : les catégories dépendent du rôle (la liste cats : responsable ou opérateur). Réglage par appareil via db.pushPrefs. Textes FR/EN avec t(fr, en).
+// Pour modifier : les catégories dépendent du rôle (la liste cats : responsable ou employé). Réglage par appareil via db.pushPrefs. Textes FR/EN avec t(fr, en).
 import React, { useEffect, useState } from 'react';
 import { Bell } from 'lucide-react';
 import { db } from '../db/store';
@@ -24,7 +24,7 @@ export const NotificationsCard: React.FC = () => {
     void pushEndpoint().then(ep => ep ? db.pushPrefs(ep) : null).then(r => { if (r?.ok) setOff(r.off); });
   }, [state]);
   const role = db.getCurrentUser()?.role;
-  // Les catégories qui ont un sens pour cette personne (le responsable valide et surveille ; l'opérateur reçoit les réponses à ses demandes)
+  // Les catégories qui ont un sens pour cette personne (le responsable valide et surveille ; l'employé reçoit les réponses à ses demandes)
   const cats: PushCat[] = role === 'admin' ? ['missions', 'validations', 'stock', 'invoices', 'security', 'messages', 'news'] : ['missions', 'advances', 'messages', 'news'];
   const label = (c: PushCat) => ({ missions: t('Mes missions (validée, refusée, échéances)', 'My missions (approved, refused, deadlines)'), validations: t('À valider (début, fin, avances, inscriptions, profils, mots de passe) et validations en attente', 'To approve (start, end, advances, sign-ups, profiles, passwords) and waiting approvals'), stock: t('Stock épuisé ou bas (par stockage)', 'Out of stock or low stock (per storage)'), invoices: t('Factures en retard', 'Overdue invoices'), advances: t('Réponse à mes avances', 'Answers to my advances'), security: t('Alertes de sécurité', 'Security alerts'), messages: t('Messages reçus', 'Messages received'), news: t('Actualités (nouvelles publications, ma publication validée ou refusée, commentaires et réponses)', 'News (new posts, my post approved or refused, comments and replies)') })[c];
   const toggle = async (c: PushCat) => {

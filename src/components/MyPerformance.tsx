@@ -1,6 +1,6 @@
-// Page « Ma performance » de l'opérateur : son score et ses badges avec le pourquoi, jamais ceux des autres.
+// Page « Ma performance » de l'employé : son score et ses badges avec le pourquoi, jamais ceux des autres.
 // Utilisé par : App.tsx. Contrôlé par : npm run check:performance-page.
-// Pour modifier : réservée au rôle opérateur ; affichée seulement si le responsable a activé les badges dans les Conditions. Le détail du score dépend de access.seesAttention. Textes FR/EN avec t(fr, en).
+// Pour modifier : réservée au rôle employé ; affichée seulement si le responsable a activé les badges dans les Conditions. Le détail du score dépend de access.seesAttention. Textes FR/EN avec t(fr, en).
 import React from 'react';
 import { useApp } from '../context/AppContext';
 import { db } from '../db/store';
@@ -8,7 +8,7 @@ import { badgeAccess, usePerformance } from '../utils/usePerformance';
 import { forEmployee } from '../utils/performanceScore';
 import { PerformanceCard } from './PerformanceBadges';
 
-// « Ma performance » (opérateur) : SON score et SES badges, avec le pourquoi. Jamais ceux des autres, jamais le classement (D8).
+// « Ma performance » (employé) : SON score et SES badges, avec le pourquoi. Jamais ceux des autres, jamais le classement (D8).
 // Les points d'attention ET le détail du score (qui montrerait les parties faibles) ne sont montrés que si le responsable l'a choisi dans Conditions (D9, « Non » au départ) : sinon le salarié ne voit que ses réussites.
 // L'écran ne reçoit que la fiche de la personne connectée : rien de l'équipe n'est affiché.
 

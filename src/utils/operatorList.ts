@@ -1,4 +1,4 @@
-// Liste des opérateurs : recherche, filtres (vacation, compte, statut en direct, niveau de performance) et tri. Règles pures, sans écran ;
+// Liste des employés : recherche, filtres (vacation, compte, statut en direct, niveau de performance) et tri. Règles pures, sans écran ;
 // contrôlées par `npm run check:operator-list`. « Compte actif » = le compte n'est pas bloqué : cela NE dit RIEN de la présence (voir le statut en direct).
 import type { User } from '../types';
 import type { LiveInfo, LiveStatus } from './presenceStatus';
@@ -44,7 +44,7 @@ export function filterOperators(items: OpItem[], f: OpFilters): OpItem[] {
     : byName(a, b));
 }
 
-/** Nombre d'opérateurs par statut en direct, sur la liste donnée (avant les filtres de statut). */
+/** Nombre d'employés par statut en direct, sur la liste donnée (avant les filtres de statut). */
 export function liveCounts(items: OpItem[]): Record<LiveStatus, number> {
   const c: Record<LiveStatus, number> = { working: 0, online: 0, pause: 0, offline: 0 };
   for (const i of items) c[i.live.status]++;
@@ -55,7 +55,7 @@ export function activeFilterCount(f: OpFilters): number {
   return (f.search.trim() ? 1 : 0) + (f.shift !== 'all' ? 1 : 0) + (f.account !== 'all' ? 1 : 0) + (f.live !== 'all' ? 1 : 0) + (f.level !== 'all' ? 1 : 0);
 }
 
-/** Chiffre de chaque choix d'un filtre : combien d'opérateurs resteraient si on le choisissait, avec la recherche et les AUTRES filtres déjà posés. */
+/** Chiffre de chaque choix d'un filtre : combien d'employés resteraient si on le choisissait, avec la recherche et les AUTRES filtres déjà posés. */
 export function facetCounts(items: OpItem[], f: OpFilters, key: 'shift' | 'account' | 'level', values: string[]): Record<string, number> {
   const out: Record<string, number> = {};
   for (const v of values) out[v] = filterOperators(items, { ...f, [key]: v } as OpFilters).length;

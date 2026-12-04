@@ -17,8 +17,8 @@ export const TRANSLATIONS = {
     nav_active_post_user: 'Ma Mission en Cours',
     nav_active_post_user_sub: 'Chrono, quantité et justificatifs',
     nav_active_post_admin: 'Suivi des Sessions',
-    nav_active_post_admin_sub: 'Opérateurs en ligne',
-    nav_employees: 'Opérateurs et sessions',
+    nav_active_post_admin_sub: 'Employés en ligne',
+    nav_employees: 'Employés et sessions',
     nav_employees_sub: 'Équipe, statuts et sessions',
     nav_profile: 'Mon Profil',
     nav_profile_sub: 'Photo et infos',
@@ -65,7 +65,7 @@ export const TRANSLATIONS = {
     status_your_session: 'VOTRE SESSION',
     btn_choose_post: 'Choisir ce Mission & Démarrer',
     btn_access_my_post: 'Accéder à Ma Mission en Cours',
-    msg_post_occupied: 'Mission en cours d\'utilisation par un autre opérateur',
+    msg_post_occupied: 'Mission en cours d\'utilisation par un autre employé',
 
     // Login
     login_operator: 'CONNEXION',

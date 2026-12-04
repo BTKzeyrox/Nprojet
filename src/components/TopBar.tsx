@@ -1,4 +1,4 @@
-// Barre du haut : logo avec son nom (téléphone), recherche globale (pages, missions, opérateurs, comptes, dates), cloche de notifications et profil.
+// Barre du haut : logo avec son nom (téléphone), recherche globale (pages, missions, employés, comptes, dates), cloche de notifications et profil.
 // Utilisé par : App.tsx.
 // Pour modifier : props currentUser, onNavigate, onOpenOperator, onOpenProfile, operatorMode. Les types de résultat de recherche sont dans KIND_LABEL.
 import { nextIndex } from '../utils/listNav';
@@ -38,7 +38,7 @@ interface TopBarProps {
   onOpenOperator: (userId: string) => void;
   /** Ouvre le formulaire de profil de la personne connectée (tous les rôles). */
   onOpenProfile: () => void;
-  /** Le responsable est en vue opérateur : la pastille le rappelle. */
+  /** Le responsable est en vue employé : la pastille le rappelle. */
   operatorMode?: boolean;
   /** La page ouverte : le raccourci correspondant (Actualités, Messages) est mis en valeur. */
   activeView?: string;
@@ -54,7 +54,7 @@ interface Hit {
   go: () => void;
 }
 
-const KIND_LABEL: Record<Hit['kind'], string> = { page: 'Page', mission: 'Mission', operator: 'Opérateur', compte: 'Compte', date: 'Date' };
+const KIND_LABEL: Record<Hit['kind'], string> = { page: 'Page', mission: 'Mission', operator: 'Employé', compte: 'Compte', date: 'Date' };
 
 const norm = (s: string) => (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 
@@ -168,7 +168,7 @@ export const TopBar: React.FC<TopBarProps> = ({ currentUser, onOpenMenu, onNavig
     () =>
       isAdmin
         ? [
-            ['dashboard', 'Tableau de bord'], ['validations', 'Validations'], ['history', 'Historique'], ['security', 'Surveillance'], ['employees', 'Opérateurs'],
+            ['dashboard', 'Tableau de bord'], ['validations', 'Validations'], ['history', 'Historique'], ['security', 'Surveillance'], ['employees', 'Employés'],
             ['active-post', 'Suivi des sessions'], ['chat', 'Messagerie'],
             ['calendar', 'Calendrier'], ['settings', 'Réglages'],
           ]
@@ -245,7 +245,7 @@ export const TopBar: React.FC<TopBarProps> = ({ currentUser, onOpenMenu, onNavig
 
   const [bellGap, setBellGap] = useState(0); // vide à droite de la cloche (grand écran) : la fenêtre s'élargit jusqu'au bord, avec la marge de l'en-tête
   const toggleBell = () => { const r = bellBox.current?.getBoundingClientRect(); if (r) setBellGap(Math.max(0, Math.round(window.innerWidth - r.right - 12))); setBellOpen(v => !v); };
-  // Opérateur : les notifications passent en « vu » à la fermeture de la fenêtre
+  // Employé : les notifications passent en « vu » à la fermeture de la fenêtre
   const wasOpen = useRef(false);
   useEffect(() => {
     if (wasOpen.current && !bellOpen && !isAdmin) {

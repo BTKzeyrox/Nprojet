@@ -10,7 +10,7 @@ import { clientChoices, normalizeName } from '../utils/clients';
 import { fb } from '../utils/actionFeedback';
 
 // Choix du client d'une mission (module 1, M1.5) : liste des clients actifs + création rapide « Nouveau client ».
-// Réservé au responsable : un opérateur ne reçoit jamais la liste des clients (le serveur ne l'envoie pas) ; on n'affiche alors rien.
+// Réservé au responsable : un employé ne reçoit jamais la liste des clients (le serveur ne l'envoie pas) ; on n'affiche alors rien.
 // `value` = identifiant de la fiche ('' = aucun). `onChange` reçoit aussi le nom du client, pour préremplir un titre vide.
 interface Props {
   value: string;

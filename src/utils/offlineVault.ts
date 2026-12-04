@@ -1,13 +1,13 @@
 // Copie locale du mode hors ligne (module 13, M13.3) : garder sur l'appareil, PAR PERSONNE, la dernière copie des données et la file d'actions,
 // pour qu'elles survivent à un rechargement, à la fermeture de l'onglet ou à un téléphone qui tue l'appli.
 // Décisions de BTK (2026-10-24) : option A = la copie de l'ADMIN est CHIFFRÉE avec son code de verrouillage (AES-GCM, clé tirée du code par PBKDF2) ;
-// copie admin 24 h, opérateur 7 jours (puis la copie des DONNÉES est effacée, jamais la file d'actions) ; effacée à la déconnexion ; rien d'argent pour l'admin (liste ci-dessous).
+// copie admin 24 h, employé 7 jours (puis la copie des DONNÉES est effacée, jamais la file d'actions) ; effacée à la déconnexion ; rien d'argent pour l'admin (liste ci-dessous).
 // Ce fichier ne touche ni au magasin de données ni à un écran : il fournit la « chambre forte » (`Vault`). Contrôlé par `npm run check:offline-vault`.
 // Le branchement dans l'appli (relire au démarrage, enregistrer à chaque changement) se fait avec la file d'attente (M13.5).
 //
 // Limites à connaître : (1) le stockage réel (IndexedDB) n'est essayé que dans un vrai navigateur, par BTK ; (2) un code oublié = copie illisible :
 // la personne se reconnecte en ligne et retrouve tout (les actions en attente de cette copie sont perdues : l'écran devra le dire avant d'effacer) ;
-// (3) un opérateur sans code a une copie NON chiffrée (il n'a pas de données d'argent) ; un admin sans code n'a PAS de copie.
+// (3) un employé sans code a une copie NON chiffrée (il n'a pas de données d'argent) ; un admin sans code n'a PAS de copie.
 import { OFFLINE_DEFAULTS, copyExpired, lockDelaySeconds, pinValid, type Bilingual, type OfflineLimits, type Queue, type Role } from './offline';
 
 // ---------- Stockage (clé → valeur) ----------
@@ -66,7 +66,7 @@ export function idbKV(dbName = 'df_offline', storeName = 'kv'): KV {
 // ---------- Ce qui est gardé sur l'appareil ----------
 /** Collections gardées pour l'ADMIN : ce qu'il peut modifier hors ligne (option B). Jamais : paiements, paie, avances, achats, fournisseurs, factures, devis, journal de sécurité, congés, évaluations. */
 export const ADMIN_COLLECTIONS = ['users', 'posts', 'contracts', 'messages', 'groups', 'settings', 'news', 'products', 'stock', 'clients', 'sheets'] as const;
-/** Collections JAMAIS gardées pour un opérateur (il ne les reçoit déjà pas ; ceinture et bretelles). */
+/** Collections JAMAIS gardées pour un employé (il ne les reçoit déjà pas ; ceinture et bretelles). */
 export const OPERATOR_DENIED = ['securityLogs', 'advances', 'cash', 'products', 'stock', 'clients', 'invoices', 'quotes', 'suppliers', 'purchases'] as const;
 /** Réglages gardés pour l'ADMIN : horaires, types de mission, modèles, règlement, affichage. Pas de prix, paie, objectifs, budgets, société, journal. */
 export const ADMIN_SETTINGS_KEYS = ['id', 'day_shift_start', 'day_shift_end', 'night_shift_start', 'night_shift_end', 'late_tolerance_min', 'access_before_min', 'access_after_min', 'show_activity_column',
@@ -147,7 +147,7 @@ const MSG: Record<string, Bilingual> = {
 };
 export interface VaultOptions { iterations?: number }
 
-/** Crée la chambre forte d'une personne. REFUSE s'il en existe déjà une (elle peut contenir des actions en attente) : l'ouvrir avec `unlockVault`, changer le code avec `changePin`, ou l'effacer EXPLICITEMENT avec `wipeVault`. Admin : code OBLIGATOIRE ; opérateur : code facultatif (sans code, copie non chiffrée). */
+/** Crée la chambre forte d'une personne. REFUSE s'il en existe déjà une (elle peut contenir des actions en attente) : l'ouvrir avec `unlockVault`, changer le code avec `changePin`, ou l'effacer EXPLICITEMENT avec `wipeVault`. Admin : code OBLIGATOIRE ; employé : code facultatif (sans code, copie non chiffrée). */
 export async function createVault(kv: KV, userId: string, role: Role, pin: string | undefined, opts: VaultOptions = {}): Promise<CreateResult> {
   if (role !== 'admin' && role !== 'employee') return { status: 'not_allowed', why: MSG.not_allowed };
   if (!userId) return { status: 'not_allowed', why: MSG.not_allowed };
@@ -276,7 +276,7 @@ export async function pendingCount(v: Vault): Promise<number> {
 /**
  * Change le code SANS rien perdre : relit la copie et la file avec l'ancien code, puis les réécrit avec une nouvelle clé (nouveau sel).
  * Si une étape échoue, l'ancien état reste valable (les nouvelles données ne remplacent l'ancien qu'à la fin, la fiche `meta` en dernier).
- * Admin : le nouveau code est obligatoire ; opérateur : un code vide retire le chiffrement.
+ * Admin : le nouveau code est obligatoire ; employé : un code vide retire le chiffrement.
  */
 export async function changePin(v: Vault, newPin: string | undefined, nowIso: string, opts: VaultOptions = {}): Promise<CreateResult> {
   if (v.role === 'admin' && !newPin) return { status: 'no_pin', why: MSG.no_pin };

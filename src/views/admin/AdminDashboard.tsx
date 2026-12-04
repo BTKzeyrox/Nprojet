@@ -82,7 +82,7 @@ import { getHealth } from '../../utils/healthDb';
 import { SafeImage } from '../../components/SafeImage';
 import { fb } from '../../utils/actionFeedback';
 
-// Ordre d'affichage dans la carte « Équipe connectée » : opérateurs, puis chefs d'équipe, puis comptables
+// Ordre d'affichage dans la carte « Équipe connectée » : employés, puis chefs d'équipe, puis comptables
 const ROLE_RANK: Record<string, number> = { employee: 0, team_lead: 1, accountant: 2 };
 
 interface AdminDashboardProps {
@@ -375,7 +375,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     // Même principe que la validation : affichage immédiat, vrai résultat du serveur ensuite (retour en arrière + message si refusé)
     const now = db.decidePostNow(id, false, rejectReason);
     if (!now.ok) { decidingRef.current.delete(id); showToast(now.error || 'Erreur de rejet', 'error'); setRejectingPostId(null); return; }
-    showToast('Soumission rejetée avec notification à l\'opérateur.', 'info');
+    showToast('Soumission rejetée avec notification à l\'employé.', 'info');
     setRejectingPostId(null);
     const res = await now.settled;
     decidingRef.current.delete(id);
@@ -495,7 +495,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
           {summaryTile('Missions', periodPosts.length, `${periodPosts.filter(p => p.status === 'completed').length} terminées`, Layers, 'bg-blue-100 text-blue-700', 'grid')}
           {summaryTile('À valider', pend.total, `${pend.starts} départs · ${pend.ends} fins`, Clock, 'bg-amber-100 text-amber-700', 'validations')}
-          {summaryTile('Équipe en ligne', `${onlineCount.online}/${onlineCount.total}`, 'opérateurs et responsables', Radio, 'bg-emerald-100 text-emerald-700', 'employees')}
+          {summaryTile('Équipe en ligne', `${onlineCount.online}/${onlineCount.total}`, 'employés et responsables', Radio, 'bg-emerald-100 text-emerald-700', 'employees')}
           {summaryTile('Clients', db.getClients().length, 'fiches clients', UserCheck, 'bg-violet-100 text-violet-700', 'clients')}
           {summaryTile('Facturation', periodInvoices.length, 'documents sur la période', DollarSign, 'bg-indigo-100 text-indigo-700', 'invoices')}
           {summaryTile('Messages', periodMessages.length, 'échanges sur la période', MessageSquare, 'bg-sky-100 text-sky-700', 'chat')}
@@ -519,7 +519,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         <GoalsBars lang={appLang === 'en' ? 'en' : 'fr'} hideWhenEmpty />
 
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-          {tile('Opérateurs en ligne', <>{onlineCount.online}<span className="text-base font-medium text-slate-400"> / {onlineCount.total}</span></>, (staffCount.total > 0 ? `Chefs et comptables : ${staffCount.online} / ${staffCount.total} en ligne` : 'Voir les opérateurs'), Radio, 'bg-blue-100 text-blue-700', () => onNavigateToEmployees && onNavigateToEmployees())}
+          {tile('Employés en ligne', <>{onlineCount.online}<span className="text-base font-medium text-slate-400"> / {onlineCount.total}</span></>, (staffCount.total > 0 ? `Chefs et comptables : ${staffCount.online} / ${staffCount.total} en ligne` : 'Voir les employés'), Radio, 'bg-blue-100 text-blue-700', () => onNavigateToEmployees && onNavigateToEmployees())}
           {tile('À valider', pend.total, `${plural(pend.starts, 'départ')} · ${plural(pend.ends, 'fin')}`, Clock, pend.total > 0 ? 'bg-amber-100 text-amber-700' : 'bg-slate-100 text-slate-600', () => onNavigateTab && onNavigateTab('validations'))}
           {tile('Missions terminées', doneToday.length, "Aujourd'hui", CheckCircle2, 'bg-emerald-100 text-emerald-700', () => onNavigateToCalendar && onNavigateToCalendar())}
           {tile('Quantité du jour', formatScoreM(scoreToday), 'Total produit', TrendingUp, 'bg-indigo-100 text-indigo-700', () => onNavigateToCalendar && onNavigateToCalendar())}
@@ -708,7 +708,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                         <div className="flex items-center gap-2">
                           <Clock className="w-4 h-4 text-amber-400 animate-pulse" />
                           <span className="font-tactical font-black text-amber-300 text-xs sm:text-sm uppercase tracking-wide">
-                            Demande envoyée par l'opérateur
+                            Demande envoyée par l'employé
                           </span>
                         </div>
                         <span className="text-[11px] text-amber-400 font-bold bg-amber-950 px-2 py-0.5 rounded border border-amber-600/40">
@@ -718,7 +718,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
                       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px]">
                         <div className="bg-black/40 p-2 rounded border border-amber-800/40">
-                          <span className="text-slate-400 text-[11px] block uppercase">Opérateur</span>
+                          <span className="text-slate-400 text-[11px] block uppercase">Employé</span>
                           <strong className="text-white text-xs truncate block">{activeSessionForModal.employee_name}</strong>
                         </div>
                         <div className="bg-black/40 p-2 rounded border border-amber-800/40">
@@ -921,7 +921,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
                   <div className="grid grid-cols-1 gap-3">
                     <div>
-                      <label className="block text-slate-300 uppercase mb-1">Opérateur Assigné</label>
+                      <label className="block text-slate-300 uppercase mb-1">Employé Assigné</label>
                       <select
                         value={assignedOperatorId}
                         onChange={e => setAssignedOperatorId(e.target.value)}
@@ -937,7 +937,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     </div>
                   </div>
 
-                  {/* Preuves du compte client : 5 photos max, visibles par les opérateurs */}
+                  {/* Preuves du compte client : 5 photos max, visibles par les employés */}
                   <div className="bg-[#0d1622] border border-slate-700 rounded-lg p-3 space-y-2.5">
                     <div className="flex items-center justify-between">
                       <span className="text-slate-300 uppercase font-bold flex items-center gap-1.5">
@@ -1058,7 +1058,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 {!activeSessionForModal && (
                   <div className="bg-[#121c27] border border-slate-700 rounded-xl p-4 space-y-3">
                     <span className="font-tactical font-black text-white text-xs uppercase block">
-                      Donner la mission à un opérateur
+                      Donner la mission à un employé
                     </span>
                     <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
                       <button
@@ -1067,7 +1067,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                           setAssignErrorMsg(null);
                           const operator = users.find(u => u.id === assignedOperatorId) || availableOperators[0];
                           if (!operator) {
-                            setAssignErrorMsg('Veuillez sélectionner un opérateur.');
+                            setAssignErrorMsg('Veuillez sélectionner un employé.');
                             return;
                           }
                           const res = db.startPost({
@@ -1140,7 +1140,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     <div>
                       <span className="font-bold text-amber-300 block">Mission en cours</span>
                       <span className="text-[11px] text-slate-400">
-                        Opérateur: {activeSessionForModal.employee_name} · Quantité faite : {formatScoreM(activeSessionForModal.current_score)}
+                        Employé: {activeSessionForModal.employee_name} · Quantité faite : {formatScoreM(activeSessionForModal.current_score)}
                       </span>
                     </div>
                     <button
@@ -1197,7 +1197,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
       {isValidations && (
         <>
-      {/* Inscriptions de nouveaux opérateurs en attente */}
+      {/* Inscriptions de nouveaux employés en attente */}
       {(valFilter === 'all' || valFilter === 'signups') && signups.length > 0 && (
         <div className="bg-[#0d1a14] border-2 border-emerald-500 p-3 sm:p-4 space-y-3">
           <div className="flex items-center gap-2">
@@ -1442,7 +1442,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         <div className="p-6">
           {securityLogs.length === 0 ? (
             <div className="text-center py-6 text-slate-400 text-xs font-mono">
-              Aucune violation de sécurité détectée. Tous les opérateurs respectent les protocoles.
+              Aucune violation de sécurité détectée. Tous les employés respectent les protocoles.
             </div>
           ) : (
             <div className="space-y-3">
@@ -1466,7 +1466,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                           {log.violation_type.replace('_', ' ').toUpperCase()}
                         </span>
                         <span className="text-xs font-bold text-white font-mono">
-                          Opérateur: {log.employee_name}
+                          Employé: {log.employee_name}
                         </span>
                         <span className="text-[11px] sm:text-[11px] text-slate-400 font-mono">
                           ({log.timestamp})
@@ -1639,7 +1639,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                           {wl ? '' : 'Mission : '}{post.client_name}{wl ? '' : ` (${post.account_tag})`} <PendingMark col="posts" id={post.id} className="align-middle" />
                         </h4>
                         <p className="text-xs text-slate-300 font-mono">
-                          Opérateur : <strong className="text-emerald-400">{post.employee_name}</strong>
+                          Employé : <strong className="text-emerald-400">{post.employee_name}</strong>
                         </p>
                       </div>
 
@@ -1763,7 +1763,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     {/* Notes if any */}
                     {post.notes && (
                       <div className="text-xs text-slate-400 font-mono bg-[#090d12] p-2.5 rounded border border-slate-800">
-                        <span className="text-slate-500 uppercase">Notes Opérateur: </span>
+                        <span className="text-slate-500 uppercase">Notes Employé: </span>
                         {post.notes}
                       </div>
                     )}
@@ -1775,7 +1775,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                         <button
                           onClick={() => handleOpenForceRelease(post.id)}
                           className="w-full sm:w-auto px-3 py-2 sm:py-1.5 bg-amber-950/60 hover:bg-amber-900/80 text-amber-300 border border-amber-700/60 rounded text-xs font-mono transition-colors flex items-center justify-center gap-1.5"
-                          title="Débloquer d'urgence l'opérateur en cas de bug de session"
+                          title="Débloquer d'urgence l'employé en cas de bug de session"
                         >
                           <Zap className="w-3.5 h-3.5" />
                           <span>Force Release Post</span>
@@ -1818,7 +1818,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       {/* SECTION 3: CONNECTED EMPLOYEES & LIVE FEED */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         
-        {/* Connected Opérateurs List */}
+        {/* Connected Employés List */}
         <div className="bg-[#0f1722] border border-slate-800 rounded-xl p-6 shadow-xl lg:col-span-1">
           {waitingQueue.length > 0 && (
             <div className="mb-4 bg-[#1a150a] border-2 border-amber-500 p-3 space-y-2">
@@ -1911,7 +1911,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 className="p-4 bg-[#131c28] hover:bg-[#182333] border border-slate-700 rounded-xl text-left transition-colors group"
               >
                 <div className="font-tactical font-bold text-white text-sm group-hover:text-emerald-400 flex items-center justify-between">
-                  <span>Gestion des Opérateurs</span>
+                  <span>Gestion des Employés</span>
                   <span className="text-xs font-mono text-emerald-400">→</span>
                 </div>
                 <p className="text-xs text-slate-400 font-mono mt-1">
@@ -1953,7 +1953,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               Motif de Rejet de la Soumission
             </h3>
             <p className="text-slate-400">
-              Veuillez préciser la raison du rejet qui sera notifiée à l'opérateur opérateur.
+              Veuillez préciser la raison du rejet qui sera notifiée à l'employé.
             </p>
 
             <form onSubmit={handleConfirmReject} className="space-y-4">

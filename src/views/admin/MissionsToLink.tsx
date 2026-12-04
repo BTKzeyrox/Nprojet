@@ -25,7 +25,7 @@ export const MissionsToLink: React.FC = () => {
   const [notice, setNotice] = useState('');
   const [error, setError] = useState('');
 
-  if (db.getCurrentUser()?.role !== 'admin') return null; // réservé au responsable : un opérateur voit les missions mais jamais les clients
+  if (db.getCurrentUser()?.role !== 'admin') return null; // réservé au responsable : un employé voit les missions mais jamais les clients
   const clients = db.getClients();
   const rows = missionsToLink(db.getContracts(), clients);
   const choices = clientChoices(clients);

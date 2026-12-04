@@ -20,13 +20,13 @@ const ADMIN: GuideStep[] = [
     text: b('Les alertes, la santé du site et les chiffres du jour. Les missions à valider et en cours sont dans la page Missions. C\'est ton point de départ chaque matin.', 'Alerts, site health and today\'s figures. Missions to validate and running missions are in the Missions page. It is your starting point every morning.'),
     missing: b('Ouvre « Tableau de bord » dans le menu.', 'Open "Dashboard" in the menu.') },
   { id: 'validate', page: 'validations', target: { texts: [b('Débuts', 'Starts')] }, title: b('Valider le travail', 'Validate the work'),
-    text: b('Quand un opérateur démarre ou termine une mission, sa demande arrive ici. Les filtres « Débuts », « Fins » et « Avances » trient la liste.', 'When an operator starts or ends a mission, the request lands here. The "Starts", "Ends" and "Advances" filters sort the list.'),
+    text: b('Quand un employé démarre ou termine une mission, sa demande arrive ici. Les filtres « Débuts », « Fins » et « Avances » trient la liste.', 'When an employee starts or ends a mission, the request lands here. The "Starts", "Ends" and "Advances" filters sort the list.'),
     action: { hint: b('Touche « Débuts ».', 'Tap "Starts".'), result: b('La liste montre seulement les débuts de mission. Tu touches une demande pour voir la preuve, puis « Valider le départ » ou « Refuser ». La paie et le prix client sont figés à la validation.', 'The list shows only mission starts. You tap a request to see the proof, then "Approve the start" or "Refuse". Pay and client price are frozen when approved.') },
-    missing: b('Quand un opérateur démarre ou termine une mission, sa demande arrive ici. La pastille du menu tombe à zéro quand tout est traité.', 'When an operator starts or ends a mission, the request lands here. The menu badge drops to zero when everything is handled.') },
+    missing: b('Quand un employé démarre ou termine une mission, sa demande arrive ici. La pastille du menu tombe à zéro quand tout est traité.', 'When an employee starts or ends a mission, the request lands here. The menu badge drops to zero when everything is handled.') },
   { id: 'advance', page: 'validations', target: { texts: [b('Accepter', 'Accept')] }, title: b('Accepter une avance', 'Accept an advance'),
-    text: b('Une avance demandée par un opérateur attend ici. Tu l\'acceptes ou tu la refuses, et il voit ta décision.', 'An advance requested by an operator waits here. You accept or refuse it, and they see your decision.'),
-    action: { hint: b('Touche « Accepter ».', 'Tap "Accept".'), result: b('Une confirmation s\'ouvre avec le montant et le nom de l\'opérateur. Tu peux ajouter une note.', 'A confirmation opens with the amount and the operator\'s name. You can add a note.') },
-    missing: b('Quand un opérateur demande une avance, elle apparaît ici avec « Accepter » et « Refuser ».', 'When an operator requests an advance, it shows here with "Accept" and "Refuse".') },
+    text: b('Une avance demandée par un employé attend ici. Tu l\'acceptes ou tu la refuses, et il voit ta décision.', 'An advance requested by an employee waits here. You accept or refuse it, and they see your decision.'),
+    action: { hint: b('Touche « Accepter ».', 'Tap "Accept".'), result: b('Une confirmation s\'ouvre avec le montant et le nom de l\'employé. Tu peux ajouter une note.', 'A confirmation opens with the amount and the employee\'s name. You can add a note.') },
+    missing: b('Quand un employé demande une avance, elle apparaît ici avec « Accepter » et « Refuser ».', 'When an employee requests an advance, it shows here with "Accept" and "Refuse".') },
   { id: 'clients', page: 'clients', target: { texts: [b('Nouveau client', 'New client')] }, title: b('Tes clients', 'Your clients'),
     text: b('Les fiches clients, leur tarif et leur chiffre d\'affaires. Le statut d\'un client n\'est jamais saisi : il se calcule avec ses missions validées.', 'Client records, their price and revenue. A client\'s status is never typed: it is computed from its approved missions.'),
     action: { hint: b('Touche « Nouveau client ».', 'Tap "New client".'), result: b('Une fiche s\'ouvre : nom, contact et tarif facultatif.', 'A record opens: name, contact and optional price.') }, missing: NO_ELEMENT },
@@ -36,9 +36,9 @@ const ADMIN: GuideStep[] = [
   { id: 'stats', page: 'stats', statsTab: 'finance', target: { texts: [b('Finances', 'Finances')] }, title: b('Les chiffres', 'The figures'),
     text: b('Les chiffres sont dans deux entrées du menu : Argent > Finances (l\'argent) et Missions > Statistiques (les missions, avec l\'onglet Rapport du mois).', 'The figures are in two menu entries: Money > Finances (the money) and Missions > Statistics (the missions, with the monthly Report tab).'),
     action: { hint: b('Touche l\'onglet « Finances ».', 'Tap the "Finances" tab.'), result: b('Tu vois l\'argent reçu et dépensé, le facturé et le reçu. L\'onglet « Rapport » garde aussi les rapports automatiques.', 'You see money received and spent, billed and received. The "Report" tab also keeps the automatic reports.') }, missing: NO_ELEMENT },
-  { id: 'employees', page: 'employees', target: { texts: [b('Ajouter un Opérateur', 'Add Operator')] }, title: b('Ton équipe', 'Your team'),
+  { id: 'employees', page: 'employees', target: { texts: [b('Ajouter un Employé', 'Add Employee')] }, title: b('Ton équipe', 'Your team'),
     text: b('Les profils, l\'accès selon l\'heure de la vacation et l\'état de chacun. Tu bloques ou tu supprimes un profil avec une confirmation.', 'Profiles, access by shift time and each person\'s status. You block or delete a profile with a confirmation.'),
-    action: { hint: b('Touche « Ajouter un Opérateur ».', 'Tap "Add Operator".'), result: b('Un formulaire s\'ouvre : pseudo, nom, téléphone, vacation, rôle et mot de passe.', 'A form opens: username, name, phone, shift, role and password.') }, missing: NO_ELEMENT },
+    action: { hint: b('Touche « Ajouter un Employé ».', 'Tap "Add Employee".'), result: b('Un formulaire s\'ouvre : pseudo, nom, téléphone, vacation, rôle et mot de passe.', 'A form opens: username, name, phone, shift, role and password.') }, missing: NO_ELEMENT },
   { id: 'health', page: 'health', target: { texts: [b('Santé du site', 'Site health')] }, title: b('La santé du site', 'Site health'),
     text: b('La liste de ce qui demande ton attention (retards, argent, comptabilité…), avec la solution proposée pour chaque point.', 'The list of what needs your attention (delays, money, accounting…), with the proposed solution for each point.'),
     missing: b('Ouvre « Santé du site » dans le menu.', 'Open "Site health" in the menu.') },
@@ -56,8 +56,8 @@ const TEAM_LEAD: GuideStep[] = [
     action: { hint: b('Touche « Valider » pour essayer.', 'Tap "Approve" to try it.'), result: b('Le début (ou la fin) est accepté et la mission avance.', 'The start (or end) is accepted and the mission moves on.') },
     missing: b('Quand quelqu\'un de ton équipe démarre ou termine une mission, sa demande arrive ici.', 'When someone on your team starts or ends a mission, the request lands here.') },
   { id: 'refuse', page: 'validations', target: { texts: [b('Refuser', 'Refuse')] }, title: b('Refuser si les preuves ne vont pas', 'Refuse if the proofs are not right'),
-    text: b('Si la preuve est fausse ou floue, tu refuses. L\'opérateur voit le refus et peut recommencer.', 'If the proof is wrong or unclear, you refuse. The operator sees the refusal and can try again.'),
-    action: { hint: b('Touche « Refuser ».', 'Tap "Refuse".'), result: b('La demande est refusée et l\'opérateur le voit.', 'The request is refused and the operator sees it.') }, missing: NO_ELEMENT },
+    text: b('Si la preuve est fausse ou floue, tu refuses. L\'employé voit le refus et peut recommencer.', 'If the proof is wrong or unclear, you refuse. The employee sees the refusal and can try again.'),
+    action: { hint: b('Touche « Refuser ».', 'Tap "Refuse".'), result: b('La demande est refusée et l\'employé le voit.', 'The request is refused and the employee sees it.') }, missing: NO_ELEMENT },
   { id: 'limit', page: 'validations', target: { texts: [b('Validations de mon équipe', 'My team\'s validations')] }, title: b('Le plafond du responsable', 'The manager\'s limit'),
     text: b('Si le responsable a réglé un plafond, une mission au-dessus de ce prix n\'est pas à toi : tu ne peux ni la valider ni la refuser, le responsable décide. Le montant ne t\'est jamais montré.', 'If the manager set a limit, a mission above that price is not yours: you can neither approve nor refuse it, the manager decides. The amount is never shown to you.'),
     missing: NO_ELEMENT },
@@ -86,9 +86,9 @@ const ACCOUNTANT: GuideStep[] = [
   { id: 'settings', page: 'settings', target: { texts: THEME_TARGET }, title: b('Thème, langue et texte', 'Theme, language and text'), text: THEME, missing: SETTINGS_MISSING },
 ];
 
-// ───────────── Opérateur ─────────────
+// ───────────── Employé ─────────────
 const EMPLOYEE: GuideStep[] = [
-  { id: 'welcome', page: null, target: null, title: b('Guide de l\'opérateur', 'Operator guide'),
+  { id: 'welcome', page: null, target: null, title: b('Guide de l\'employé', 'Employee guide'),
     text: b('Tu prends une mission, tu envoies tes preuves et tu vois ta paie. Ce guide ouvre tes vraies pages et fait clignoter ce qu\'il faut toucher. Rien n\'est modifié pendant la visite.', 'You take a mission, send your proofs and see your pay. This guide opens your real pages and blinks what to tap. Nothing is changed during the tour.') },
   { id: 'feed', page: 'feed', target: { texts: [b('Actualités', 'News')] }, title: b('Les actualités', 'News'),
     text: b('Les annonces et publications de l\'équipe. Tu peux aimer, commenter et partager.', 'The team\'s announcements and posts. You can like, comment and share.'), missing: NO_ELEMENT },
@@ -147,7 +147,7 @@ export const GUIDE_SCRIPTS: Record<GuideRole, GuideStep[]> = { admin: withClips(
 export const SIMULATION_NOTE = SIM;
 
 const isRole = (r: unknown): r is GuideRole => r === 'admin' || r === 'employee' || r === 'accountant' || r === 'team_lead';
-/** Le guide d'un rôle. Un rôle inconnu reçoit celui de l'opérateur (le moins de droits). */
+/** Le guide d'un rôle. Un rôle inconnu reçoit celui de l'employé (le moins de droits). */
 export function guideSteps(role: unknown): GuideStep[] { return GUIDE_SCRIPTS[isRole(role) ? role : 'employee']; }
 /** Tous les problèmes de tous les guides (liste vide = tout est bon). */
 export function allGuideProblems() { return (Object.keys(GUIDE_SCRIPTS) as GuideRole[]).flatMap(r => guideProblems(r, GUIDE_SCRIPTS[r])); }
