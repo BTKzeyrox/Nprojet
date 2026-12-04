@@ -1018,7 +1018,7 @@ Versions du serveur en ligne : voir `AI_STUDIO.md` (chaque déploiement note la 
 | `LoadingBar.tsx` | Fine barre verte sous l'en-tête, visible tant qu'une action est en cours d'envoi au serveur. |
 | `LogoutTransition.tsx` | Écran sombre de transition « déconnexion en cours » avec animation, affiché pendant la déconnexion. |
 | `MenuModeCard.tsx` | Réglages > Général > « Forme du menu » : menu simplifié ou ancien menu, pour CET appareil. |
-| `MenuTabs.tsx` | Rangée d'onglets du menu simplifié (M22.6) : en haut de chaque entrée qui a plusieurs pages. Toujours au même endroit ; sur téléphone elle défile de côté. |
+| `MenuTabs.tsx` | Rangée d'onglets du menu simplifié (M22.6) : en haut de chaque entrée qui a plusieurs pages ; sur téléphone elle défile de côté. |
 | `MessageToItem.tsx` | Messagerie S3 (2026-11-09) : transformer un message en rappel, tâche ou événement (menu du message). Créé pour soi seul (shared=false), comme l'assistant. |
 | `MessageTools.tsx` | Messagerie S4 (2026-11-09) : « Programmer un message » et « Modèles » (fenêtres du menu « + » du chat). Règles : utils/chatTemplates.ts. Utilisé par : ChatView.tsx. |
 | `MissionGuide.tsx` | Guide d'une mission en quatre étapes avec le justificatif attendu : contenu (MissionGuideContent), bouton d'aide (MissionGuideButton) et liste de contrôle du responsable (AdminChecklist). |
@@ -1167,6 +1167,7 @@ Un fichier nouveau ou changé de rôle met son en-tête à jour dans le même co
 | `npm run check:notif-page` | Page Notifications : pas de défilement de côté, groupes par jour ; sons au choix. Lancer : npm run check:notif-page |
 | `npm run check:responsive-wrap` | (voir `scripts/check-responsive-wrap.ts`) |
 | `npm run check:soft-reload` | (voir `scripts/check-soft-reload.ts`) |
+| `npm run check:header-tabs` | (voir `scripts/check-header-tabs.ts`) |
 | `npm run check:tenant` | Séparation par entreprise : garde-fous lus dans le code du serveur et la migration (sans réseau). Lancer : npm run check:tenant |
 | `npm run check:super` | Contrôle du maître de contrôle : règles pures + garde-fous du serveur et de l'écran (sans réseau). Lancer : npm run check:super |
 | `npm run check:keyboard` | (voir `scripts/check-keyboard.ts`) |
@@ -1473,6 +1474,7 @@ Un fichier nouveau ou changé de rôle met son en-tête à jour dans le même co
 | Numéros de facture en double | Attribués par des fonctions SQL du serveur, jamais par le navigateur ; une facture émise ne se supprime pas (avoir). |
 | Écrire sur GitHub | Avec `git` et le token de BTK passé à la commande seulement (jamais dans un fichier ni dans l'adresse du dépôt) ; le connecteur GitHub ne sert qu'à lire. |
 | Le plan Vercel gratuit interdit l'usage commercial | Voir §9 : à régler avant de vendre. |
+| Onglets des sous-menus dans l'en-tête | Règle générale : tout menu de la barre latérale qui a plusieurs onglets les montre dans l'en-tête (`HeaderPath.tsx`), dès 1280 px ; en dessous, la rangée d'onglets sous l'en-tête (`MenuTabs.tsx`) reste. Pas de liste de groupes à tenir à jour. Vérif : `npm run check:header-tabs`. |
 | Retour d'image : plus d'écran noir | Tout rechargement passe par `src/utils/softReload.ts` : une animation de chargement s'affiche, puis la page se recharge (jamais `location.reload()` seul). Pendant un choix de fichier (galerie, appareil photo) et 5 minutes après, aucun rechargement automatique (réglages du compte) n'a lieu. Vérif : `npm run check:soft-reload`. Non testé sur un vrai téléphone. |
 | Tablette 8 pouces et grand écran en portrait | Ces écrans (≈800 à 1080 px de large) ont des colonnes étroites : les mots ne doivent plus être coupés lettre par lettre. Le CSS global « Mots jamais coupés » (`src/index.css`) utilise `overflow-wrap: break-word` (jamais `anywhere`). `.truncate` est forcé à passer à la ligne : pour garantir une largeur minimale à un nom, écrire `min-w-[7rem]!` (le `!` bat `.truncate`). Tendance des cartes chiffres, légende du camembert, en-tête du calendrier et classements passent à la ligne. Vérif : `npm run check:responsive-wrap`. Non testé sur de vrais appareils. |
 

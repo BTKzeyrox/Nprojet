@@ -1,4 +1,5 @@
-// Rangée d'onglets du menu simplifié (M22.6) : en haut de chaque entrée qui a plusieurs pages. Toujours au même endroit ; sur téléphone elle défile de côté.
+// Rangée d'onglets du menu simplifié (M22.6) : en haut de chaque entrée qui a plusieurs pages ; sur téléphone elle défile de côté.
+// Dès 1280 px (xl) elle disparaît : les mêmes onglets sont dans l'en-tête (HeaderPath.tsx), règle valable pour TOUT menu qui a des sous-menus.
 // Utilisé par : App.tsx. Les règles (quels onglets, pour quel rôle) sont dans utils/menuGroups.ts.
 import React, { useEffect, useRef } from 'react';
 import { useApp } from '../context/AppContext';
@@ -16,7 +17,7 @@ export const MenuTabs: React.FC<{ group: MenuGroup; activeTab: string; badges?: 
   return (
     <div ref={rowRef} data-menu-tabs={group.id} role="tablist" aria-label={lang === 'en' ? group.en : group.fr}
       style={fixed ? { height: MENU_TABS_H, top: 'calc(var(--hdr, 65px) + var(--vvt, 0px))', left: 'var(--sbw, 0px)' } : { height: MENU_TABS_H }}
-      className={`${fixed ? 'fixed right-0 z-20' : 'mb-3'} flex items-stretch gap-1.5 overflow-x-auto px-2 py-1.5 border-b ${L ? 'bg-white border-slate-200' : 'bg-[#0b1220] border-slate-700'}`}>
+      className={`${fixed ? 'fixed right-0 z-20' : 'mb-3'} xl:hidden flex items-stretch gap-1.5 overflow-x-auto px-2 py-1.5 border-b ${L ? 'bg-white border-slate-200' : 'bg-[#0b1220] border-slate-700'}`}>
       {group.tabs.map(tb => {
         const on = tb.id === activeTab, n = badges[tb.id] || 0;
         return (

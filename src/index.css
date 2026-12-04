@@ -1292,3 +1292,6 @@ html.theme-dark body [data-guide-ui] [class*="bg-[#d1fae5]"] { background-color:
 html.theme-dark body [data-guide-ui] [class*="bg-[#ecfdf5]"] { background-color: #ecfdf5 !important; }
 html.theme-dark body [data-guide-ui] [class*="bg-[#f1f5f9]"] { background-color: #f1f5f9 !important; }
 html.theme-dark body [data-guide-ui] [class*="bg-[#fef3c7]"] { background-color: #fef3c7 !important; }
+
+/* Dès 1280 px les onglets des menus à sous-menus sont dans l'en-tête : la messagerie ne réserve plus la rangée du dessous */
+@media (min-width: 1280px) { [data-main-view="chat"] { --mtabs: 0px !important; } }
