@@ -260,6 +260,8 @@ export const TopBar: React.FC<TopBarProps> = ({ currentUser, onOpenMenu, onNavig
     <>
     {/* Place réservée : la barre est en position fixe, le contenu ne passe pas dessous */}
     <div className="h-[var(--hdr,65px)] shrink-0" aria-hidden="true" />
+    {/* Espace de 12 px au-dessus de l'en-tête flottant : une bande de la couleur de la page cache le contenu qui défile derrière (≥ 768 px) */}
+    <div data-topbar-gap aria-hidden="true" style={{ top: 'var(--vvt, 0px)', left: 'var(--sbw, 0px)', height: 'var(--hdr-gap, 0px)' }} className="hidden md:block fixed right-0 z-[29] pointer-events-none" />
     <header style={{ top: 'calc(var(--vvt, 0px) + var(--hdr-gap, 0px))', left: 'var(--sbw, 0px)' }} className={`fixed left-0 right-0 md:right-3 z-30 df-topbar border-b md:border rounded-b-2xl md:rounded-2xl ${L ? 'border-slate-200' : 'border-slate-800'} ${L ? 'text-slate-800' : 'text-slate-100'} shadow-[0_2px_12px_rgba(15,30,58,0.10)]`}>
       <div className="relative h-16 px-2.5 sm:px-4 flex items-center justify-between md:justify-start gap-1.5 sm:gap-2.5 md:gap-3">
         <button type="button" data-app-logo onClick={goHomeAndRefresh} title="Accueil" aria-label="Accueil" className={`md:hidden min-w-0 flex items-center gap-2 cursor-pointer text-left ${topOnly ? 'shrink-0' : 'flex-1'}`}>

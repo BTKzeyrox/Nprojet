@@ -1295,3 +1295,8 @@ html.theme-dark body [data-guide-ui] [class*="bg-[#fef3c7]"] { background-color:
 
 /* Dès 1280 px les onglets des menus à sous-menus sont dans l'en-tête : la messagerie ne réserve plus la rangée du dessous */
 @media (min-width: 1280px) { [data-main-view="chat"] { --mtabs: 0px !important; } }
+
+/* Bande au-dessus de l'en-tête flottant (TopBar.tsx) : couleur de la page, le contenu qui défile n'y apparaît plus */
+[data-topbar-gap] { background: var(--gp-page, #0b1626); }
+html.theme-dark [data-topbar-gap] { background: #0b1626; }
+html.theme-light [data-topbar-gap] { background: var(--gp-page); }
