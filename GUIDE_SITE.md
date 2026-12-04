@@ -1,14 +1,14 @@
 # GUIDE DU SITE « Gestion Pro » (Nprojet)
 
 > **But de ce fichier : expliquer le site entièrement, sans avoir à lire le code.** Une IA (ou une personne) qui reprend le projet lit ce guide, puis `LIRE_EN_PREMIER.md` pour les règles de travail avec BTK.
-> **Date de l'état décrit : 2026-10-24.** Les parties marquées `AUTO` sont générées depuis le code par `npm run guide` : ne les modifie pas à la main. `npm run check:guide` échoue si elles sont périmées ou si le texte écrit à la main cite un fichier ou une commande qui n'existe plus.
+> **Date de l'état décrit : 2026-12-04.** Les parties marquées `AUTO` sont générées depuis le code par `npm run guide` : ne les modifie pas à la main. `npm run check:guide` échoue si elles sont périmées ou si le texte écrit à la main cite un fichier ou une commande qui n'existe plus.
 > **Règle** : toute étape qui change une page, une règle, une table ou un piège met ce guide à jour **dans le même commit** (lancer `npm run guide`, puis compléter les sections écrites à la main).
 
 ---
 
 ## 1. Le site en deux minutes
 
-**Gestion Pro** est un site (téléphone d'abord, aussi ordinateur) pour une entreprise qui **paie son équipe à la mission** et doit **valider le travail sur preuves**, puis tenir ses clients, factures, argent, stock et achats.
+**Gestion Pro** est un site (téléphone d'abord, aussi ordinateur) pour suivre une équipe et la payer selon son organisation (mission, jour, heure, quantité, commission ou salaire fixe), puis tenir ses clients, factures, argent, stock et achats.
 
 - **Un site = une entreprise.** Il n'y a pas de gestion de plusieurs entreprises sur le même site.
 - **Pour qui** : une équipe de 5 à 50 personnes (saisie de données, contrôle, administratif, support, tâches web). Le responsable gère tout ; les opérateurs font les missions.
@@ -18,6 +18,17 @@
 - **Plus de mode démo (M18.3, 2026-10-28)** : plus de bouton « Voir la démo », plus de lien `?demo=`, plus de bandeau, plus de suppression des données de démonstration dans les Réglages. Le site ne montre que la vraie base. Les données inventées servent seulement aux essais automatiques (`src/demo/demoData.ts`).
 
 Ce qui est fait : les modules **M0 à M12** du plan (`TODO_MODULES.md`), la page Direction **M8** (mise à jour avec la comptabilité et le prévu contre réel), le mode hors ligne **M13** (code et serveur jusqu'à M13.7), la comptabilité **M14**, le management **M15** (sauf M15.7, plusieurs sites) et **M16** (code). Ce qui reste : tes essais (M12.6, M13.8, M14.10, M15.9, M16.8), **M17** (étude seulement) et **M18** (retrait de la démo : M18.1 et M18.2 faites, le reste attend ton « GO »).
+
+### Parcours de bienvenue dans la Messagerie
+
+Quand le responsable ouvre la cloche, la notification **« Bienvenue dans Nprojet »** ouvre directement la conversation « Assistant ». Le parcours reste aussi accessible en haut du fil. À la première ouverture de ce fil, l’assistant publie une annonce de bienvenue dans **Actualités**.
+
+1. Répondre aux quatre questions : activité, mode de paie par défaut, qui saisit le travail, et traitement des retards.
+2. Vérifier le résumé, puis toucher **« Confirmer et synchroniser »**. Rien n’est appliqué avant cette confirmation. Les quatre réglages existants sont enregistrés dans les Conditions de l’entreprise ; les autres pages les lisent selon leurs règles. Les tarifs et réglages individuels des employés restent à compléter dans Réglages et leurs fiches.
+3. Suivre la liste : ajouter l’équipe, vérifier les types de travail, préparer une première saisie, puis ouvrir Clients ou Stock seulement si l’entreprise en a besoin.
+4. Le bouton **« Demain »** crée un rappel personnel dans le Calendrier pour 9 h.
+
+Les étapes manuelles et le masquage du parcours sont gardés sur l’appareil. Les réglages choisis et le rappel, eux, passent par les mécanismes de synchronisation existants. Le message de bienvenue est déclenché à la première ouverture de l’assistant par le responsable, pas au moment où le maître de contrôle crée le compte : l’application ne publie pas au nom d’un compte qui n’est pas encore connecté. Aucun schéma Supabase ni `df-api` n’est changé par ce parcours.
 
 ---
 
@@ -1081,6 +1092,7 @@ Versions du serveur en ligne : voir `AI_STUDIO.md` (chaque déploiement note la 
 | `UpdateChip.tsx` | Bouton « Mettre à jour » dans l'en-tête : apparaît seulement quand une nouvelle version du site est prête ; la personne l'appuie quand elle veut (la page n'est jamais rechargée toute seule en cours d'utilisation). |
 | `WatchSettingsSection.tsx` | Réglages, section Surveillance : seuils de la Santé du site et notifications, réglés sur cet appareil. |
 | `WelcomeAnimation.tsx` | Écran de bienvenue après la connexion : photo, « Bonjour » et barre de progression pendant environ 1,5 seconde. |
+| `WelcomeJourney.tsx` | Parcours de bienvenue du responsable : questions, réglages, étapes et rappels. |
 | `WhoPicker.tsx` | Choix de « qui » dans les Réglages : tout le monde, des rôles entiers et/ou des personnes une à une. |
 | `WhyFigure.tsx` | Bouton « Pourquoi ce chiffre ? » qui ouvre une fenêtre avec la formule, la période, les composantes, les plus grosses lignes et les sources. |
 | `WorkModeCard.tsx` | Carte « Ma façon de travailler » : tableau préparé sur le site ou fichier Excel externe, mission par mission. |

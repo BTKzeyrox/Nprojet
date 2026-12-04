@@ -96,6 +96,8 @@ export function newsNotifications(user: User, nowMs = Date.now()): Notif[] {
 export const buildNotifications = (user: User): Notif[] => {
   const out: Notif[] = [];
   if (user.role === 'admin') {
+    const welcomeId = `welcome-${user.id}`;
+    if (!getSeen(user).includes(welcomeId)) out.push({ id: welcomeId, title: 'Bienvenue dans Nprojet', sub: 'Ouvrir l’assistant et suivre les étapes de démarrage', view: 'chat', thread: 'assistant', at: new Date().toISOString(), tone: 'info' });
     db.getPosts().forEach(p => {
       if (p.status === 'pending_start' || p.status === 'pending_end')
         out.push({ id: `post-${p.id}-${p.status}`, title: `${p.employee_name} · ${p.client_name}`, sub: p.status === 'pending_start' ? 'Début à valider' : 'Fin à valider', view: 'validations', filter: p.status === 'pending_start' ? 'starts' : 'ends', nav: `val-post-${p.id}`, at: p.updated_at || p.date, tone: 'info' });

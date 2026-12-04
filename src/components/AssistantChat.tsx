@@ -32,6 +32,7 @@ import { buildNotifications } from '../utils/notifications';
 import { setValFilterIntent, type ValFilter } from '../utils/navIntent';
 import { isKnownView } from '../utils/health/menu';
 import { fb } from '../utils/actionFeedback';
+import { WelcomeJourney } from './WelcomeJourney';
 
 const ENABLE_AI = '__enable_ai';
 interface Msg { id: string; who: 'me' | 'bot'; text?: string; reply?: Reply; at: number }
@@ -71,6 +72,21 @@ export const AssistantChat: React.FC<{ userId: string; onBack: () => void; onNav
   const [copied, setCopied] = useState(false);
   const tpl = TEMPLATES.find(x => x.id === tplId) || TEMPLATES[0];
   useEffect(() => { void loadHealthExternal(); }, []);
+  // La création de l'entreprise se fait dans l'espace superadmin, sans session de son responsable.
+  // La première ouverture du fil admin publie donc l'accueil dans les Actualités, de façon idempotente.
+  useEffect(() => {
+    const user = db.getCurrentUser();
+    if (!user || user.id !== userId || user.role !== 'admin') return;
+    const title = 'Bienvenue dans Nprojet';
+    const text = 'Bienvenue dans Nprojet ! Ouvrez la conversation de l’assistant pour suivre les étapes de démarrage, régler votre entreprise et programmer un rappel.';
+    const key = `df_welcome_news_${userId}`;
+    try {
+      if (localStorage.getItem(key) === '1') return;
+      if (db.getNews().some(n => n.title === title && n.text === text)) { localStorage.setItem(key, '1'); return; }
+      const result = db.publishNews({ title, text });
+      if (result.success) localStorage.setItem(key, '1');
+    } catch { /* le fil reste utilisable même si les Actualités ne sont pas disponibles */ }
+  }, [userId]);
   useEffect(() => { if (!menuOpen) return; const k = (e: KeyboardEvent) => { if (e.key === 'Escape') setMenuOpen(false); }; window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k); }, [menuOpen]);
   useEffect(() => { end.current?.scrollIntoView?.({ block: 'end' }); }, [msgs, busy]);
 
@@ -198,6 +214,7 @@ export const AssistantChat: React.FC<{ userId: string; onBack: () => void; onNav
         <span className="min-w-0"><span className="block font-bold text-base leading-tight">{t('Assistant', 'Assistant')}</span><span className="block text-xs text-white/70">{t('Règles et calculs sur vos données · IA externe facultative', 'Rules and calculations on your data · optional external AI')}</span></span>
       </div>
       <div ref={listRef} className={`flex-1 min-h-0 overflow-y-auto overscroll-contain p-3 space-y-2 ${area}`} aria-live="polite">
+        <WelcomeJourney userId={userId} onNavigate={onNavigate} />
         {msgs.length === 0 && <p className={`text-sm text-center py-6 ${L ? 'text-slate-500' : 'text-slate-400'}`}>{t('Posez une question ou touchez un bouton. Je ne devine pas, je montre toujours d\'où viennent les chiffres, et je ne fais rien tout seul.', 'Ask a question or tap a button. I do not guess, I always show where figures come from, and I never act on my own.')}</p>}
         {msgs.map(m => m.who === 'me' ? (
           <div key={m.id} className={`ml-auto max-w-[85%] w-fit rounded-2xl rounded-br-md bg-emerald-700 text-white text-[0.9375rem] leading-relaxed whitespace-pre-line break-words px-3 py-1.5 shadow-sm ${m.at >= mountedAt.current ? 'df-msg-in-right' : ''}`}>{m.text}</div>

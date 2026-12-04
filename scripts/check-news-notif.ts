@@ -28,6 +28,14 @@ const posts: any[] = [
 const ids = (l: { id: string }[]) => l.map(x => x.id).sort();
 const has = (l: { id: string }[], prefix: string) => l.some(x => x.id.startsWith(prefix));
 
+// ---- accueil : le clic mène au fil Assistant, le reçu est par administrateur ----
+const welcomeAdmin = u('welcome-admin', 'admin'), welcomeEmployee = u('welcome-employee', 'employee');
+const welcome = N.buildNotifications(welcomeAdmin).find(x => x.id === 'welcome-welcome-admin');
+ok(!!welcome && welcome.view === 'chat' && welcome.thread === 'assistant', 'bienvenue : notification du responsable ouvre le fil Assistant');
+ok(!N.buildNotifications(welcomeEmployee).some(x => x.id.startsWith('welcome-')), 'bienvenue : pas de notification de configuration pour un employé');
+if (welcome) N.markSeen(welcomeAdmin, [welcome.id]);
+ok(!N.buildNotifications(welcomeAdmin).some(x => x.id === 'welcome-welcome-admin'), 'bienvenue : une fois lue, la notification ne revient pas sur cet appareil');
+
 // ---- le responsable ----
 const A = N.newsNotifications(adm, now);
 ok(has(A, 'newsp-P3'), 'responsable : une publication en attente (même ancienne) = « à valider »');
@@ -78,6 +86,11 @@ ok(newsIds.every(i => !N.isUnread(u1, before.find(x => x.id === i)!)) && after =
 
 // ---- branchements ----
 const rd = (p: string) => readFileSync(p, 'utf8');
+ok(/<WelcomeJourney userId=\{userId\}/.test(rd('src/components/AssistantChat.tsx')) && /db\.publishNews\(\{ title, text \}\)/.test(rd('src/components/AssistantChat.tsx')), 'bienvenue : le parcours est dans la Messagerie et la publication est créée au premier accès admin');
+const journeySrc = rd('src/components/WelcomeJourney.tsx');
+ok(/data-welcome-wizard/.test(journeySrc) && /data-welcome-summary/.test(journeySrc) && /Confirmer et synchroniser/.test(journeySrc), 'parcours : questions, résumé modifiable et confirmation explicite avant enregistrement');
+ok(/view: 'employees'/.test(journeySrc) && /view: 'worksheet'/.test(journeySrc) && /jump\('storage'\)/.test(journeySrc) && /jump\('clients'\)/.test(journeySrc), 'parcours : boutons vers l’équipe, la feuille, les clients et le stock facultatif');
+ok(/remSave\(/.test(journeySrc) && /tomorrowMada\(\)/.test(journeySrc), 'parcours : rappel personnel créé pour demain avec le store existant');
 ok(/out\.push\(\.\.\.newsNotifications\(user\)\)/.test(rd('src/utils/notifications.ts')), 'la cloche inclut les Actualités');
 ok(/markNewsSeen\(currentUser\)/.test(rd('src/views/FeedView.tsx')), 'les Actualités marquent « nouvelle publication » comme lue à l\'ouverture');
 ok(/news: t\('Actualités/.test(rd('src/components/NotificationsCard.tsx')) && /'messages', 'news'\]/.test(rd('src/components/NotificationsCard.tsx')), 'Réglages > Notifications : un interrupteur « Actualités » pour tous les rôles');

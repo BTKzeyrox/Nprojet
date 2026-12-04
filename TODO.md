@@ -1,5 +1,13 @@
 # TODO.md : liste à faire (Nprojet)
 
+## Accueil conversationnel (2026-12-04)
+- [x] Dans Messagerie > Assistant : notification cliquable, annonce de bienvenue au premier accès, quatre questions réglables avec résumé et confirmation, étapes suivies, liens vers les pages utiles et rappel de vérification.
+- [x] Les réglages existants sont enregistrés via le store actuel ; aucun schéma Supabase ni `df-api` modifié.
+- [x] Contrôles : build, guide, parcours, notification, assistant, modes de travail, rappels et page Conditions.
+- [ ] `npm run check:company` reste bloqué par `ReferenceError: isSuperUser is not defined` dans son script de test inchangé ; les fichiers de règles d’entreprise ne font pas partie de cette étape.
+- [ ] Essai réel par BTK : créer une entreprise, se connecter avec son responsable, cliquer la notification, appliquer les choix, vérifier la publication, les liens et le rappel sur un autre appareil.
+- [x] Limite documentée : notification et annonce à la première ouverture de l’assistant par le responsable, pas lors de la création dans Contrôle ; annonce via la synchronisation des Actualités existante.
+
 
 > Les étapes entièrement finies sont dans `docs/archive/TODO_ARCHIVE.md` (déplacées le 2026-11-19). Ici : seulement ce qui reste ou est en cours.
 À mettre à jour à la fin de chaque étape (cocher, ajouter la date et le commit). Règles de travail : voir `LIRE_EN_PREMIER.md` (récap, puis « GO » de BTK avant de coder).
