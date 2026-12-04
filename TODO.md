@@ -5,6 +5,7 @@
 - [x] Les réglages existants sont enregistrés via le store actuel ; aucun schéma Supabase ni `df-api` modifié.
 - [x] Contrôles : build, guide, parcours, notification, assistant, modes de travail, rappels et page Conditions.
 - [x] `npm run check:company` repasse (161/161). Cause : `cleanSettingsRecord` utilise `isSuperUser` (défini hors du bloc COMPANY) ; le test reprend maintenant `SUPER_ID` et `isSuperUser` tels quels dans le serveur.
+- [x] Étapes de démarrage refaites (2026-12-04 demande de BTK : forme pas aimée) : une étape à la fois, un bouton principal, barre de progression cliquable, Avant / Passer. À voir par BTK sur téléphone et PC.
 - [ ] Essai réel par BTK : créer une entreprise, se connecter avec son responsable, cliquer la notification, appliquer les choix, vérifier la publication, les liens et le rappel sur un autre appareil.
 - [x] Limite documentée : notification et annonce à la première ouverture de l’assistant par le responsable, pas lors de la création dans Contrôle ; annonce via la synchronisation des Actualités existante.
 

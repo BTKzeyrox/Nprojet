@@ -2,7 +2,7 @@
 // Utilisé par : AssistantChat dans le fil de la Messagerie.
 // Pour modifier : ajuster les questions/étapes ici et garder les règles dans startAssistant/companyRules.
 import React, { useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, ArrowRight, Bell, Check, ChevronRight, Circle, ExternalLink, Sparkles } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Bell, Check, ChevronRight, ExternalLink, Sparkles } from 'lucide-react';
 import { db } from '../db/store';
 import { useApp } from '../context/AppContext';
 import { cleanCompany, readCompany } from '../utils/companyRules';
@@ -33,6 +33,7 @@ export const WelcomeJourney: React.FC<{ userId: string; onNavigate?: (view: stri
   const [closed, setClosed] = useState(() => { try { return localStorage.getItem(CLOSED_KEY(userId)) === '1'; } catch { return false; } });
   const [editing, setEditing] = useState(!modelSet);
   const [step, setStep] = useState(0);
+  const [focus, setFocus] = useState<number | null>(null);
   const [answers, setAnswers] = useState<Answers>(() => ({
     business_model: modelSet ? company.work.business_model || undefined : undefined,
     pay_default: modelSet ? company.work.pay_default || undefined : undefined,
@@ -73,17 +74,20 @@ export const WelcomeJourney: React.FC<{ userId: string; onNavigate?: (view: stri
     else setMessage(t(`Rappel non créé${r.error ? ` : ${r.error}` : '.'}`, `Reminder not created${r.error ? `: ${r.error}` : '.'}`));
   };
   const todo = [
-    { id: 'config', title: t('Choisir l’activité et les règles de départ', 'Choose the business and starting rules'), done: modelSet, view: 'setup' },
-    { id: 'team', title: t('Ajouter les employés et les chefs d’équipe', 'Add employees and team leads'), done: users.length > 0, view: 'employees' },
-    { id: 'work-types', title: t('Vérifier les types de travail et la paie', 'Review work types and pay'), done: marks['work-types'] === 'done', view: 'settings' },
-    { id: 'first-work', title: t('Préparer une première saisie de travail', 'Prepare the first work entry'), done: hasWorkEntry, view: 'worksheet' },
-    { id: 'optional', title: t('Clients et stock, seulement si utiles', 'Clients and stock, only if needed'), done: marks.optional === 'done', view: 'optional' },
-    { id: 'reminder', title: t('Programmer un rappel de vérification', 'Set a review reminder'), done: marks.reminder === 'done', view: 'reminder' },
+    { id: 'config', title: t('Choisir l’activité et les règles de départ', 'Choose the business and starting rules'), done: modelSet, view: 'setup', hint: t('Quatre questions courtes. Rien ne change avant votre confirmation.', 'Four short questions. Nothing changes until you confirm.') },
+    { id: 'team', title: t('Ajouter les employés et les chefs d’équipe', 'Add employees and team leads'), done: users.length > 0, view: 'employees', hint: t('Créez les comptes de votre équipe pour qu’ils puissent se connecter.', 'Create your team’s accounts so they can sign in.') },
+    { id: 'work-types', title: t('Vérifier les types de travail et la paie', 'Review work types and pay'), done: marks['work-types'] === 'done', view: 'settings', hint: t('Regardez les types de travail et le prix de chacun.', 'Check the work types and the price of each.') },
+    { id: 'first-work', title: t('Préparer une première saisie de travail', 'Prepare the first work entry'), done: hasWorkEntry, view: 'worksheet', hint: t('Saisissez un premier travail pour voir les chiffres apparaître.', 'Enter a first piece of work to see the figures appear.') },
+    { id: 'optional', title: t('Clients et stock, seulement si utiles', 'Clients and stock, only if needed'), done: marks.optional === 'done', view: 'optional', hint: t('À activer seulement si votre activité en a besoin.', 'Only if your business needs them.') },
+    { id: 'reminder', title: t('Programmer un rappel de vérification', 'Set a review reminder'), done: marks.reminder === 'done', view: 'reminder', hint: t('Un rappel dans le Calendrier pour revoir le démarrage.', 'A Calendar reminder to review the setup.') },
   ];
   const complete = todo.filter(x => x.done).length;
   const firstOpen = todo.findIndex(x => !x.done);
+  const idx = focus ?? (firstOpen < 0 ? 0 : firstOpen);
+  const cur = todo[idx];
   const panel = light ? 'bg-white border-slate-200 text-slate-800' : 'bg-[#101d2a] border-slate-700 text-slate-100';
   const muted = light ? 'text-slate-600' : 'text-slate-300';
+  const main = 'min-h-[44px] px-4 rounded-xl bg-sky-600 text-white text-sm font-semibold inline-flex items-center gap-1.5';
   const link = 'min-h-[40px] px-2.5 rounded-lg border border-sky-500/50 text-sky-700 dark:text-sky-200 text-xs font-semibold inline-flex items-center gap-1';
 
   return <section data-welcome-journey className={`mx-1 my-2 rounded-2xl border p-3 space-y-3 ${panel}`} aria-label={t('Parcours d’accueil', 'Welcome journey')}>
@@ -93,21 +97,26 @@ export const WelcomeJourney: React.FC<{ userId: string; onNavigate?: (view: stri
       <button type="button" onClick={() => { try { localStorage.setItem(CLOSED_KEY(userId), '1'); } catch { /* ignore */ } setClosed(true); }} className={`min-h-[36px] px-2 text-xs ${muted}`} aria-label={t('Masquer le parcours', 'Hide guide')}>×</button>
     </div>
 
-    <div className={`rounded-xl p-2.5 ${light ? 'bg-slate-50' : 'bg-white/5'}`}>
-      <div className="flex items-center justify-between gap-2"><strong className="text-xs">{t('Étapes de démarrage', 'Getting started')}</strong><span className={`text-[11px] ${muted}`}>{complete}/{todo.length} {t('faites', 'done')}</span></div>
-      <ol className="mt-2 space-y-1.5">
-        {todo.map((item, i) => {
-          const state: StepState = item.done ? 'done' : marks[item.id] === 'doing' || i === firstOpen ? 'doing' : 'todo';
-          return <li key={item.id} className="flex items-start gap-2 text-xs">
-            {state === 'done' ? <Check className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" /> : state === 'doing' ? <span className="w-4 h-4 shrink-0 mt-0.5 rounded-full border-2 border-amber-500" aria-label={t('En cours', 'In progress')} /> : <Circle className="w-4 h-4 text-slate-400 shrink-0 mt-0.5" />}
-            <span className="flex-1"><span className="font-medium">{item.title}</span><span className={`block ${muted}`}>{state === 'done' ? t('Faite', 'Done') : state === 'doing' ? t('En cours', 'In progress') : t('À faire', 'To do')}</span></span>
-            {item.view === 'setup' ? <button type="button" onClick={() => { setEditing(true); setStep(0); setMessage(''); }} className={link}>{t(modelSet ? 'Modifier' : 'Commencer', modelSet ? 'Edit' : 'Start')}<ChevronRight className="w-3.5 h-3.5" /></button>
-              : item.view === 'reminder' ? <button type="button" disabled={busy || item.done} onClick={() => void createReminder()} className={`${link} disabled:opacity-50`}><Bell className="w-3.5 h-3.5" />{item.done ? t('Ajouté', 'Added') : t('Demain', 'Tomorrow')}</button>
-              : item.view === 'optional' ? <span className="flex flex-wrap gap-1"><button type="button" onClick={() => jump('clients')} className={link}>{t('Clients', 'Clients')}<ExternalLink className="w-3 h-3" /></button><button type="button" onClick={() => jump('storage')} className={link}>{t('Stock', 'Stock')}<ExternalLink className="w-3 h-3" /></button><button type="button" onClick={() => patchMark('optional', 'done')} className={link}>{t('Fait / inutile', 'Done / not needed')}</button></span>
-              : <span className="flex flex-wrap gap-1"><button type="button" onClick={() => jump(item.view, item.view === 'settings' ? 'company' : undefined)} className={link}>{item.view === 'employees' ? t('Ouvrir Équipe', 'Open Team') : item.view === 'worksheet' ? t('Ouvrir la feuille', 'Open daily sheet') : t('Ouvrir Réglages', 'Open Settings')}<ChevronRight className="w-3.5 h-3.5" /></button>{item.view === 'settings' && <button type="button" onClick={() => patchMark('work-types', 'done')} className={link}>{t('Fait', 'Done')}</button>}</span>}
-          </li>;
-        })}
-      </ol>
+    <div data-welcome-steps className={`rounded-xl p-3 space-y-3 ${light ? 'bg-slate-50' : 'bg-white/5'}`}>
+      <div className="flex items-center justify-between gap-2"><strong className="text-xs">{complete === todo.length ? t('Tout est prêt', 'All set') : `${t('Étape', 'Step')} ${idx + 1}/${todo.length}`}</strong><span className={`text-[11px] ${muted}`}>{complete}/{todo.length} {t('faites', 'done')}</span></div>
+      <div className="flex gap-1.5" role="tablist" aria-label={t('Étapes de démarrage', 'Getting started')}>
+        {todo.map((item, i) => <button key={item.id} type="button" role="tab" aria-selected={i === idx} aria-label={item.title} onClick={() => setFocus(i)} className="flex-1 min-h-[24px] flex items-center"><span className={`block w-full h-1.5 rounded-full ${item.done ? 'bg-emerald-500' : i === idx ? 'bg-amber-500' : light ? 'bg-slate-300' : 'bg-white/20'}`} /></button>)}
+      </div>
+      <div className="space-y-1">
+        <h3 className="text-sm font-bold flex items-start gap-1.5">{cur.done && <Check className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" aria-label={t('Faite', 'Done')} />}<span>{cur.title}</span></h3>
+        <p className={`text-xs ${muted}`}>{cur.hint}</p>
+      </div>
+      <div className="flex flex-wrap items-center gap-2">
+        {cur.view === 'setup' ? <button type="button" onClick={() => { setEditing(true); setStep(0); setMessage(''); }} className={main}>{t(modelSet ? 'Modifier' : 'Commencer', modelSet ? 'Edit' : 'Start')}<ChevronRight className="w-4 h-4" /></button>
+          : cur.view === 'reminder' ? <button type="button" disabled={busy || cur.done} onClick={() => void createReminder()} className={`${main} disabled:opacity-50`}><Bell className="w-4 h-4" />{cur.done ? t('Rappel ajouté', 'Reminder added') : t('Me rappeler demain à 9 h', 'Remind me tomorrow at 9 a.m.')}</button>
+          : cur.view === 'optional' ? <><button type="button" onClick={() => jump('clients')} className={main}>{t('Clients', 'Clients')}<ExternalLink className="w-3.5 h-3.5" /></button><button type="button" onClick={() => jump('storage')} className={main}>{t('Stock', 'Stock')}<ExternalLink className="w-3.5 h-3.5" /></button></>
+          : <button type="button" onClick={() => jump(cur.view, cur.view === 'settings' ? 'company' : undefined)} className={main}>{cur.view === 'employees' ? t('Ouvrir Équipe', 'Open Team') : cur.view === 'worksheet' ? t('Ouvrir la feuille', 'Open daily sheet') : t('Ouvrir Réglages', 'Open Settings')}<ChevronRight className="w-4 h-4" /></button>}
+        {(cur.id === 'work-types' || cur.id === 'optional') && !cur.done && <button type="button" onClick={() => { patchMark(cur.id, 'done'); setFocus(Math.min(idx + 1, todo.length - 1)); }} className={link}>{cur.id === 'optional' ? t('Inutile pour moi', 'Not needed') : t('C’est fait', 'Done')}</button>}
+      </div>
+      <div className="flex items-center justify-between">
+        <button type="button" disabled={idx === 0} onClick={() => setFocus(idx - 1)} className={`${link} disabled:opacity-40`}><ArrowLeft className="w-3.5 h-3.5" />{t('Avant', 'Back')}</button>
+        <button type="button" disabled={idx >= todo.length - 1} onClick={() => setFocus(idx + 1)} className={`${link} disabled:opacity-40`}>{t('Passer', 'Skip')}<ArrowRight className="w-3.5 h-3.5" /></button>
+      </div>
     </div>
 
     {editing && <div data-welcome-wizard className={`rounded-xl border p-2.5 space-y-2 ${light ? 'border-slate-200' : 'border-white/10'}`}>
