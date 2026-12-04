@@ -197,6 +197,7 @@ Propositions de Claude (défauts, BTK peut changer) :
 5. Chef d'équipe (P4-2) : peut-il voir la paie de son équipe ? Défaut : non.
 
 ## Historique des mises à jour
+- 2026-12-04 : suivi calendrier amélioré : une mission `pending_start` n'est plus une présence, une absence ni une mission en cours ; après approbation, présence/retard et première heure utilisent `start_sent_at` serveur en UTC+3 (ancien fallback conservé) ; connexion séparée ; détail garde les débuts en attente visibles. Fiche bilingue et guide généré mis à jour. Vérifications : calendrier 57/57, détail 17/17, horodatages 28/28, guide 17/17, `npm run build` OK. `npm run check:all` échoue sur plusieurs contrôles hors périmètre (notamment recurring, auto-report, company, monitoring-final, restore-once, cash-void, shift-mode, signup-setting et feed-scroll) ; à traiter séparément. Aucun calcul de paie modifié.
 - 2026-10-11 : liste créée, aucune étape commencée.
 - 2026-10-11 : étapes A (d888eb4) et B (7f5cce7) faites, `npm run build` et `tsc --noEmit` sans erreur. `df-api` pas encore redéployé à ce moment-là.
 - 2026-10-11 : `df-api` redéployé en v3 (commit `d888eb4`), empreinte du fichier GitHub vérifiée identique. Aucun appel réel testé (réseau de Claude bloqué vers supabase.co) : à tester par BTK (publier avec photo en admin, puis en employé).

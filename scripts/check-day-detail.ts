@@ -15,6 +15,8 @@ const live = connectionLines(att, Date.parse(Z(9, 31)), true);
 ok(live[1].state === 'live' && live[1].to === null, 'aujourd\'hui, signe de vie récent : « en ligne maintenant »');
 ok(d.missions.length === 3 && d.missions[0].minutes === 150 && d.missions[0].status === 'validated' && d.missions[0].pay === 3000, 'mission validée : 08:05 → 10:35 = 150 min, paie 3 000');
 ok(d.missions[1].status === 'refused' && d.missions[2].status === 'running' && d.missions[2].end === null, 'refusée et en cours');
+const waiting = dayDetail([{ ...P('wait', 'pending_start', '08:00:00', undefined, 0, 0, 0), start_sent_at: '2026-10-28T05:40:00.000Z' } as any], undefined, 'a', '2026-10-28', 0, '2026-10-29');
+ok(waiting.missions[0].status === 'waiting' && waiting.missions[0].startSent === '08:40' && waiting.missions[0].startValidated === null, 'début en attente : reste visible comme en attente avec l’heure réelle d’envoi, sans validation inventée');
 ok(d.totals.missions === 3 && d.totals.validated === 1 && d.totals.refused === 1 && d.totals.running === 1 && d.totals.pay === 3000 && d.totals.gain === 3000000, 'totaux du jour');
 ok(d.arrival === '08:00' && d.departure === '12:30' && d.departureKind === 'lost', 'arrivée 08:00, départ 12:30 (fin de la dernière connexion)');
 const liveD = dayDetail(posts, att, 'a', '2026-10-28', Date.parse(Z(9, 31)), '2026-10-28');

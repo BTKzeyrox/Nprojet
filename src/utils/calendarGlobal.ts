@@ -4,8 +4,7 @@ import type { AppSettings, DayStatus, PostSession, User } from '../types';
 import type { Leave, LeaveType } from './leaves';
 import { dayStatus } from './dayStatus';
 import { isWorkDay } from './workDays';
-import { toMin } from './attendance';
-import { effShift } from './shiftMode';
+import { attendanceStartTime, hasApprovedStart, lateMinutes } from './attendance';
 import { isWorkLine } from './postPay';
 
 export type LeaveFilter = 'all' | 'approved' | 'pending';
@@ -14,14 +13,13 @@ export interface EmpDay { dateStr: string; day: number; status: DayStatus; missi
 
 const pad = (n: number) => (n < 10 ? `0${n}` : `${n}`);
 export const ymd = (y: number, m: number, d: number) => `${y}-${pad(m + 1)}-${pad(d)}`;
-const OPEN = ['active', 'pending_start', 'pending_end'];
 const WORKED_STATUS: DayStatus[] = ['objective_reached', 'late', 'in_progress', 'test'];
 const isRestDay = (dateStr: string, workDays?: unknown) => !isWorkDay(dateStr, workDays); // jour de repos = jour non coché dans Réglages
 
 /** Première date d'activité de chaque employé (début du suivi des absences). */
 export function firstActivityOf(posts: PostSession[]): Record<string, string> {
   const map: Record<string, string> = {};
-  for (const p of posts) if (!map[p.employee_id] || p.date < map[p.employee_id]) map[p.employee_id] = p.date;
+  for (const p of posts) if (hasApprovedStart(p) && (!map[p.employee_id] || p.date < map[p.employee_id])) map[p.employee_id] = p.date;
   return map;
 }
 
@@ -113,7 +111,7 @@ export function globalSummary(year: number, month: number, emps: User[], ctx: Ca
   const advApproved = myAdv.filter(a => a.status === 'approved').reduce((a, x) => a + x.amount_ar, 0);
   const advPending = myAdv.filter(a => a.status === 'pending').reduce((a, x) => a + x.amount_ar, 0);
   const pendingLeaveDays = emps.reduce((a, e) => a + empMonth(year, month, e.id, ctx, first).filter(d => d.pendingLeave && !isRestDay(d.dateStr, (ctx.cfg as any).work_days)).length, 0);
-  const inProgress = ctx.posts.filter(p => ids.has(p.employee_id) && p.date.startsWith(prefix) && !isWorkLine(p) && OPEN.includes(p.status) && (!ctx.clientFilter || ctx.clientFilter === 'all' || p.client_name === ctx.clientFilter)).length;
+  const inProgress = ctx.posts.filter(p => ids.has(p.employee_id) && p.date.startsWith(prefix) && !isWorkLine(p) && (p.status === 'active' || p.status === 'pending_end') && (!ctx.clientFilter || ctx.clientFilter === 'all' || p.client_name === ctx.clientFilter)).length;
   const pay = sum(r => r.pay);
   return {
     employees: emps.length, workedDays: sum(r => r.workedDays), absences: sum(r => r.absences), lateDays: sum(r => r.lateDays), leaveDays: sum(r => r.leaveDays), pendingLeaveDays,
@@ -134,17 +132,15 @@ const ORDER: DayStatus[] = ['in_progress', 'late', 'objective_reached', 'test', 
 export function dayView(dateStr: string, emps: User[], ctx: CalCtx, first: Record<string, string>): DayRow[] {
   const rows: DayRow[] = emps.map(e => {
     const all = ctx.posts.filter(p => p.employee_id === e.id && p.date === dateStr);
-    const worked = all.filter(p => !isWorkLine(p) && p.status !== 'rejected' && p.status !== 'force_released').sort((a, b) => a.start_time.localeCompare(b.start_time));
+    const worked = all.filter(p => !isWorkLine(p) && hasApprovedStart(p)).sort((a, b) => attendanceStartTime(a).localeCompare(attendanceStartTime(b)));
     const leave = leaveKind(ctx.leaves, e.id, dateStr, 'approved', (ctx.cfg as any).work_days);
     const status = dayStatus(all, dateStr, first[e.id] || null, ctx.today, ctx.cfg, leave !== null);
-    const firstStart = worked.length ? worked[0].start_time.slice(0, 5) : null;
-    const base = effShift(e.shift, ctx.cfg.shift_mode) === 'night' ? ctx.cfg.night_shift_start : ctx.cfg.day_shift_start;
-    const diff = firstStart ? toMin(firstStart) - toMin(base) : 0;
+    const firstStart = worked.length ? attendanceStartTime(worked[0]) : null;
     const ends = worked.filter(p => p.end_time).map(p => p.end_time!.slice(0, 5)).sort();
     return {
       id: e.id, name: e.name, shift: e.shift === 'night' ? 'night' : 'day', status, leave, pendingLeave: leaveKind(ctx.leaves, e.id, dateStr, 'pending', (ctx.cfg as any).work_days) !== null,
-      firstStart, lastEnd: ends.length ? ends[ends.length - 1] : null, open: all.some(p => OPEN.includes(p.status)),
-      lateMin: status === 'late' && diff > 0 && diff < 12 * 60 ? diff : 0,
+      firstStart, lastEnd: ends.length ? ends[ends.length - 1] : null, open: all.some(p => !isWorkLine(p) && (p.status === 'active' || p.status === 'pending_end')),
+      lateMin: status === 'late' && worked.length ? lateMinutes(worked[0], ctx.cfg) : 0,
       missions: all.filter(p => !isWorkLine(p)).length, validated: all.filter(p => !isWorkLine(p) && p.status === 'completed').length, refused: all.filter(p => !isWorkLine(p) && p.status === 'rejected').length,
       pay: all.filter(p => p.status === 'completed').reduce((a, p) => a + (p.calculated_ar || 0), 0), workLines: all.filter(isWorkLine).length,
     };

@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { dayStatus } from '../src/utils/dayStatus';
 import { empMonth, globalMonth, globalSummary, dayView, hasLeaveInMonth, firstActivityOf } from '../src/utils/calendarGlobal';
 import { buildSimulation } from '../src/sim/simulation';
+import { attendanceStartTime, hasApprovedStart, isLate } from '../src/utils/attendance';
 
 let fails = 0, n = 0;
 const ok = (c: boolean, m: string) => { n++; if (!c) { fails++; console.log(`ECHEC ${m}`); } else console.log(`OK    ${m}`); };
@@ -27,6 +28,11 @@ ok(st([P('x', 'a', '2026-10-13', 'completed', '08:40:00')], '2026-10-13', '2026-
 ok(st([P('x', 'a', '2026-10-13', 'completed', '08:10:00')], '2026-10-13', '2026-10-01') === 'objective_reached', 'mission à 08:10 : dans la tolérance, pas en retard');
 ok(st([P('x', 'a', '2026-10-13', 'active', '08:00:00', undefined)], '2026-10-13', '2026-10-01') === 'in_progress', 'mission ouverte : en cours');
 ok(st([P('x', 'a', '2026-10-13', 'rejected')], '2026-10-13', '2026-10-01') === 'absent', 'seulement des missions refusées : absent');
+const pendingStart = P('ps', 'a', '2026-10-13', 'pending_start', '08:40:00', undefined, 0, { start_sent_at: '2026-10-13T05:40:00.000Z' });
+ok(!hasApprovedStart(pendingStart) && st([pendingStart], '2026-10-13', '2026-10-01') === 'no_post' && st([pendingStart], '2026-10-13', '2026-10-01', true) === 'leave', 'début en attente : ni présence ni absence, et ne neutralise pas un congé accepté');
+const sentLate = P('sent-late', 'a', '2026-10-13', 'active', '08:00:00', undefined, 0, { start_sent_at: '2026-10-13T05:40:00.000Z', start_validated_at: '2026-10-13T06:20:00.000Z' });
+ok(attendanceStartTime(sentLate) === '08:40' && isLate(sentLate, cfg), 'retard mesuré à 08:40, heure d’envoi serveur en UTC+3, et non à l’heure de validation');
+ok(!isLate(pendingStart, cfg), 'un début non approuvé ne peut pas être en retard');
 
 // ----- Données de contrôle : 3 employés, un mois (octobre 2026) -----
 const emps = [U('a', 'Aina', 'day'), U('b', 'Bao', 'day'), U('c', 'Cia', 'night')];
@@ -37,7 +43,13 @@ const posts = [
 ];
 const leaves = [L('l1', 'b', '2026-10-12', '2026-10-14'), L('l2', 'c', '2026-10-20', '2026-10-21', 'pending'), L('l3', 'a', '2026-10-27', '2026-10-27', 'rejected')];
 const first = firstActivityOf(posts);
+ok(!firstActivityOf([pendingStart]).a, 'un début en attente ne fixe pas la première journée d’activité');
 const ctx = { posts, leaves, today: TODAY, cfg };
+const pendingCtx = { ...ctx, posts: [pendingStart] };
+const pendingFirst = firstActivityOf(pendingCtx.posts);
+const pendingSummary = globalSummary(2026, 9, emps, pendingCtx, pendingFirst);
+const pendingDay = dayView('2026-10-13', emps, pendingCtx, pendingFirst).find(r => r.id === 'a')!;
+ok(pendingDay.status === 'no_post' && pendingDay.firstStart === null && pendingSummary.inProgress === 0, 'début en attente : non compté comme présence ou mission en cours dans le détail et le résumé');
 const g = globalMonth(2026, 9, emps, ctx, first);
 
 ok(g.length === 31 && g[0].dateStr === '2026-10-01' && g[30].dateStr === '2026-10-31', 'octobre : 31 jours');

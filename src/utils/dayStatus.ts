@@ -1,6 +1,6 @@
 // Statut d'une journée pour un opérateur (calendrier individuel ET calendrier global : la MÊME règle, donc les mêmes chiffres). Pur, sans écran.
 import type { AppSettings, DayStatus, PostSession } from '../types';
-import { isLateDay } from './attendance';
+import { hasApprovedStart, isLateDay } from './attendance';
 import { isWorkDay } from './workDays';
 import { isWorkLine } from './postPay';
 
@@ -17,7 +17,7 @@ export function presenceDayStatus(lines: PostSession[]): DayStatus | null {
 
 export function dayStatus(shifts: PostSession[], dateStr: string, firstActivity: string | null, today: string, cfg: AppSettings, onLeave = false): DayStatus {
   // Congé ACCEPTÉ (M5.2) : le jour n'est ni une absence ni un retard, sauf si une mission a vraiment été travaillée ce jour-là
-  if (onLeave && isWorkDay(dateStr, (cfg as any).work_days) && !shifts.some(s => s.status !== 'rejected' && s.status !== 'force_released')) return 'leave';
+  if (onLeave && isWorkDay(dateStr, (cfg as any).work_days) && !shifts.some(hasApprovedStart)) return 'leave';
   const lines = shifts.filter(isWorkLine);
   if (lines.length > 0) { // la feuille du jour fait foi pour la présence ; les missions (s'il y en a) peuvent seulement la compléter
     const rest = shifts.filter(s => !isWorkLine(s));
@@ -30,11 +30,13 @@ export function dayStatus(shifts: PostSession[], dateStr: string, firstActivity:
     return dayStatus([], dateStr, firstActivity, today, cfg, onLeave); // toutes les lignes refusées : comme sans saisie
   }
   if (shifts.length > 0) {
-    const hasInProgress = shifts.some(s => s.status === 'active' || s.status === 'pending_start' || s.status === 'pending_end');
-    const isTest = shifts.some(s => s.client_name.toLowerCase().includes('test') || s.account_tag.toLowerCase().includes('qa'));
-    const allCompleted = shifts.every(s => s.status === 'completed');
-    const reached = shifts.some(s => s.status === 'completed' && (s.final_score ?? s.current_score) >= s.target_score);
-    const worked = shifts.filter(s => s.status !== 'rejected' && s.status !== 'force_released');
+    const worked = shifts.filter(hasApprovedStart);
+    // Un début en attente n'est ni une présence ni une absence : il reste visible dans le détail du jour.
+    if (worked.length === 0 && shifts.some(s => s.status === 'pending_start')) return 'no_post';
+    const hasInProgress = worked.some(s => s.status === 'active' || s.status === 'pending_end');
+    const isTest = worked.some(s => s.client_name.toLowerCase().includes('test') || s.account_tag.toLowerCase().includes('qa'));
+    const allCompleted = worked.length > 0 && worked.every(s => s.status === 'completed');
+    const reached = worked.some(s => s.status === 'completed' && (s.final_score ?? s.current_score) >= s.target_score);
     if (isTest) return 'test';
     if (hasInProgress) return 'in_progress';
     if (worked.length > 0 && isLateDay(worked, cfg)) return 'late';
