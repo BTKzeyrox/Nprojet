@@ -261,7 +261,7 @@ export default function App() {
   useEffect(() => {
     installPrefsSync();
     const uid = currentUser?.id;
-    if (!uid) return;
+    if (!uid || db.ghost) return; // mode fantôme : aucun rechargement pour les réglages
     void syncPrefsFromAccount().then(changed => {
       if (!changed) return;
       let done = false; try { done = sessionStorage.getItem('df_prefs_reload') === uid; sessionStorage.setItem('df_prefs_reload', uid); } catch { /* ignore */ }

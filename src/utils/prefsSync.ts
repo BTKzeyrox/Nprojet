@@ -13,7 +13,7 @@ function flush() {
   timer = null;
   const changes = cleanPrefs({ ...queue });
   for (const k of Object.keys(queue)) delete queue[k];
-  if (Object.keys(changes).length) void db.prefsSet(changes);
+  if (Object.keys(changes).length && !db.ghost) void db.prefsSet(changes);
 }
 /** Surveille les réglages : chaque changement sur cet appareil part vers le compte (après 0,8 s de calme). */
 export function installPrefsSync(): void {
@@ -33,7 +33,7 @@ export function installPrefsSync(): void {
 /** À l'ouverture d'un compte : reprend les réglages du compte sur cet appareil, et envoie ceux qui n'existent que sur l'appareil. Rend vrai si quelque chose a changé sur l'appareil. */
 export async function syncPrefsFromAccount(): Promise<boolean> {
   const uid = uidNow();
-  if (!uid) return false;
+  if (!uid || db.ghost) return false; // mode fantôme : les réglages du maître ne bougent pas
   const server = await db.prefsGet();
   if (!server) return false; // serveur indisponible : on garde l'appareil tel quel
   const local: Record<string, string | null> = {};

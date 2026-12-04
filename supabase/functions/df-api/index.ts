@@ -3882,6 +3882,7 @@ async function superRoute(action: string, req: any, res: any, me: any) {
       const b = req.body || {};
       const co = (await companiesAll()).find((c: any) => c.id === b.companyId);
       if (!co) return res.status(404).json({ error: "Entreprise introuvable." });
+      if (b.resume === true) return res.json({ ok: true, name: co.name }); // reprise après rechargement de la page : pas de nouvelle ligne dans le journal
       const at = new Date().toISOString();
       const id = `g${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
       await sbRaw.from(AUDIT).insert({ company_id: GHOST_LOG_CO, id, data: { id, at, by: me.id, company_id: co.id, company_name: co.name, mode: b.mode === "real" ? "real" : "view", action: "enter" }, updated_at: at });

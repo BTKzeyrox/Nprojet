@@ -88,6 +88,22 @@ export class AppStore {
   ghostReal = false;
   ghostAs = '';
   private ghostBack: User | null = null;
+  private ghostResuming = false;
+  /** Le mode fantôme n'existe qu'en mémoire : on le note dans la session de l'onglet pour le reprendre après un rechargement (fermer l'onglet l'efface). */
+  private saveGhost(): void {
+    try { if (this.ghost) sessionStorage.setItem('df_ghost', JSON.stringify({ c: this.ghost, n: this.ghostName, r: this.ghostReal, a: this.ghostAs })); else sessionStorage.removeItem('df_ghost'); } catch { /* stockage bloqué */ }
+  }
+  private resumeGhost(): void {
+    if (this.ghost || this.ghostResuming) return;
+    let s: { c?: string; n?: string; r?: boolean; a?: string } | null = null;
+    try { s = JSON.parse(sessionStorage.getItem('df_ghost') || 'null'); } catch { s = null; }
+    if (!s || typeof s.c !== 'string' || !s.c) return;
+    this.ghostResuming = true;
+    void (async () => {
+      try { if (await this.enterGhost(s.c as string, String(s.n || ''), true) && s.r) await this.setGhostReal(true, String(s.a || ''), true); }
+      finally { this.ghostResuming = false; }
+    })();
+  }
   synced: Record<Col, Map<string, string>> = this.emptySynced();
   dirty = false;
   syncing = false;
@@ -206,10 +222,10 @@ export class AppStore {
   }
 
   /** Maître : entrer dans une entreprise en mode fantôme (visite notée dans SON journal, invisible pour l'entreprise). */
-  async enterGhost(companyId: string, name: string): Promise<boolean> {
+  async enterGhost(companyId: string, name: string, resume = false): Promise<boolean> {
     const me = this.currentUser;
     if (!me?.super || this.ghost) return false;
-    const r = await this.api('super-ghost-enter', { method: 'POST', body: JSON.stringify({ companyId }) });
+    const r = await this.api('super-ghost-enter', { method: 'POST', body: JSON.stringify({ companyId, resume }) });
     if (!r.ok) return false;
     this.ghostBack = me;
     this.ghost = companyId;
@@ -219,23 +235,25 @@ export class AppStore {
     this.resetLocal();
     this.currentUser = { ...me, super: false }; // l'écran de l'entreprise s'affiche comme pour un admin
     this.emit();
+    this.saveGhost();
     await this.pull(true);
     this.startPolling();
     return true;
   }
   /** Passer en accès réel (nom choisi) ou revenir en fantôme. Les essais du fantôme sont vidés ; ce qui part en accès réel est envoyé avant de changer. */
-  async setGhostReal(on: boolean, name = ''): Promise<boolean> {
+  async setGhostReal(on: boolean, name = '', resume = false): Promise<boolean> {
     const back = this.ghostBack;
     if (!back || !this.ghost) return false;
     const nm = name.trim().slice(0, 40) || 'Support';
     if (on) {
-      const r = await this.api('super-ghost-enter', { method: 'POST', body: JSON.stringify({ companyId: this.ghost, mode: 'real' }) });
+      const r = await this.api('super-ghost-enter', { method: 'POST', body: JSON.stringify({ companyId: this.ghost, mode: 'real', resume }) });
       if (!r.ok) return false;
     } else if (this.ghostReal) { await this.flush(); void this.offline.onSessionExpired(); }
     this.stopPolling();
     this.ghostReal = on; this.ghostAs = on ? nm : '';
     this.resetLocal();
     this.currentUser = on ? { ...back, id: 'u-ghost', name: nm, role: 'admin', super: false } : { ...back, super: false };
+    this.saveGhost();
     this.emit();
     await this.pull(true);
     this.startPolling();
@@ -249,6 +267,7 @@ export class AppStore {
     this.ghost = ''; this.ghostName = ''; this.ghostReal = false; this.ghostAs = ''; this.ghostBack = null; this.viewCompany = '';
     this.stopPolling();
     this.resetLocal();
+    this.saveGhost();
     this.currentUser = back;
     this.emit();
     await this.pull(true);
@@ -362,7 +381,7 @@ export class AppStore {
     try { localStorage.removeItem(TOKEN_KEY); } catch { /* ignore */ }
     this.stopPolling();
     this.viewCompany = '';
-    this.ghost = ''; this.ghostName = ''; this.ghostReal = false; this.ghostAs = ''; this.ghostBack = null;
+    this.ghost = ''; this.ghostName = ''; this.ghostReal = false; this.ghostAs = ''; this.ghostBack = null; this.saveGhost();
     this.resetLocal();
     this.emit();
   }
@@ -563,6 +582,7 @@ export class AppStore {
       const prev = JSON.stringify(this.currentUser);
       this.currentUser = me;
       if (prev !== JSON.stringify(me)) changedAny = true;
+      if (me.super && !this.ghost) this.resumeGhost(); // page rechargée pendant un mode fantôme : on y retourne tout seul
     }
     if (this.dropSettledDecisions()) changedAny = true; // l'état officiel du serveur est là : l'affichage immédiat d'une décision peut partir
     if (changedAny) this.emit();
@@ -782,7 +802,7 @@ export class AppStore {
     try { localStorage.removeItem(TOKEN_KEY); } catch { /* ignore */ }
     this.stopPolling();
     this.viewCompany = '';
-    this.ghost = ''; this.ghostName = ''; this.ghostReal = false; this.ghostAs = ''; this.ghostBack = null;
+    this.ghost = ''; this.ghostName = ''; this.ghostReal = false; this.ghostAs = ''; this.ghostBack = null; this.saveGhost();
     this.resetLocal();
     this.emit();
   }
