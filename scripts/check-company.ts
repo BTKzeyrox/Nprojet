@@ -17,7 +17,9 @@ const clone = <T,>(x: T): T => structuredClone(x);
 // ---------- serveur : extraction du bloc ----------
 const m = /\/\/ ===== BEGIN COMPANY[^\n]*\n([\s\S]*?)\/\/ ===== END COMPANY =====/.exec(src);
 ok(!!m, 'bloc « COMPANY » trouvé dans le serveur');
-const js = transformSync(m![1], { loader: 'ts' }).code;
+// Le bloc s'appuie sur deux définitions qui sont hors du bloc : on les prend telles quelles dans le serveur (jamais recopiées à la main).
+const outside = ['const SUPER_ID = [^\\n]*', 'const isSuperUser = [^\\n]*'].map(rx => { const x = new RegExp(rx).exec(src); ok(!!x, 'définition du serveur trouvée : ' + rx.slice(6, 20)); return x ? x[0] : ''; }).join('\n');
+const js = transformSync(outside + '\n' + m![1], { loader: 'ts' }).code;
 const srv = new Function(`${js}\nreturn { COMPANY_DEFAULTS, cleanCompany, companyDiff, companyForEmployee, stripCompany, cleanSettingsRecord };`)() as any;
 
 // ---------- règles du site ----------

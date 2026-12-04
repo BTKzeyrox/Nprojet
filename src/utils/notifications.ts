@@ -95,7 +95,7 @@ export function newsNotifications(user: User, nowMs = Date.now()): Notif[] {
 // Admin : tout ce qui attend une décision. Opérateur : réponses de l'admin (refus, avances).
 export const buildNotifications = (user: User): Notif[] => {
   const out: Notif[] = [];
-  if (user.role === 'admin') {
+  if (user.role === 'admin' && !db.ghost) { // mode fantôme / accès réel : jamais de notification d'accueil pour l'admin virtuel
     const welcomeId = `welcome-${user.id}`;
     if (!getSeen(user).includes(welcomeId)) out.push({ id: welcomeId, title: 'Bienvenue dans Nprojet', sub: 'Ouvrir l’assistant et suivre les étapes de démarrage', view: 'chat', thread: 'assistant', at: new Date().toISOString(), tone: 'info' });
     db.getPosts().forEach(p => {

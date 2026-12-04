@@ -76,7 +76,7 @@ export const AssistantChat: React.FC<{ userId: string; onBack: () => void; onNav
   // La première ouverture du fil admin publie donc l'accueil dans les Actualités, de façon idempotente.
   useEffect(() => {
     const user = db.getCurrentUser();
-    if (!user || user.id !== userId || user.role !== 'admin') return;
+    if (!user || user.id !== userId || user.role !== 'admin' || db.ghost) return; // jamais en mode fantôme / accès réel : rien ne se publie tout seul chez les employés
     const title = 'Bienvenue dans Nprojet';
     const text = 'Bienvenue dans Nprojet ! Ouvrez la conversation de l’assistant pour suivre les étapes de démarrage, régler votre entreprise et programmer un rappel.';
     const key = `df_welcome_news_${userId}`;

@@ -4,7 +4,7 @@
 - [x] Dans Messagerie > Assistant : notification cliquable, annonce de bienvenue au premier accès, quatre questions réglables avec résumé et confirmation, étapes suivies, liens vers les pages utiles et rappel de vérification.
 - [x] Les réglages existants sont enregistrés via le store actuel ; aucun schéma Supabase ni `df-api` modifié.
 - [x] Contrôles : build, guide, parcours, notification, assistant, modes de travail, rappels et page Conditions.
-- [ ] `npm run check:company` reste bloqué par `ReferenceError: isSuperUser is not defined` dans son script de test inchangé ; les fichiers de règles d’entreprise ne font pas partie de cette étape.
+- [x] `npm run check:company` repasse (161/161). Cause : `cleanSettingsRecord` utilise `isSuperUser` (défini hors du bloc COMPANY) ; le test reprend maintenant `SUPER_ID` et `isSuperUser` tels quels dans le serveur.
 - [ ] Essai réel par BTK : créer une entreprise, se connecter avec son responsable, cliquer la notification, appliquer les choix, vérifier la publication, les liens et le rappel sur un autre appareil.
 - [x] Limite documentée : notification et annonce à la première ouverture de l’assistant par le responsable, pas lors de la création dans Contrôle ; annonce via la synchronisation des Actualités existante.
 

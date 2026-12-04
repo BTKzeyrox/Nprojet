@@ -24,4 +24,5 @@ t('suppression d\'une entreprise : maître seulement, nom tapé exact, Entrepris
 t('suppression : bouton grisé tant que le nom n\'est pas tapé, absent pour l\'Entreprise 1', /c\.id !== 'c1' && \(/.test(ctl) && /delName\.trim\(\) !== c\.name\.trim\(\)/.test(ctl));
 t('mode fantôme gardé après un rechargement de la page (session de l\'onglet), repris tout seul, sans nouvelle ligne de journal', /sessionStorage\.setItem\('df_ghost'/.test(store) && /resumeGhost\(\)/.test(store) && /me\.super && !this\.ghost\) this\.resumeGhost/.test(store) && /b\.resume === true\) return res\.json/.test(srv));
 t('mode fantôme : aucun rechargement ni envoi pour les réglages du compte du maître', /db\.ghost\) return false/.test(r('src/utils/prefsSync.ts')) && /!uid \|\| db\.ghost\) return/.test(r('src/App.tsx')));
+t('accueil : en mode fantôme / accès réel, ni publication automatique de « Bienvenue » ni notification d\'accueil', /db\.ghost\) return; \/\/ jamais en mode fantôme/.test(r('src/components/AssistantChat.tsx')) && /user\.role === 'admin' && !db\.ghost/.test(r('src/utils/notifications.ts')));
 console.log(`${ok}/${ok + bad} contrôles OK`); process.exit(bad ? 1 : 0);
