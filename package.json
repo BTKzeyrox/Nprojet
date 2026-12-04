@@ -24,6 +24,7 @@
     "check:form-wide": "npx --yes tsx scripts/check-form-wide.ts",
     "check:notif-page": "npx --yes tsx scripts/check-notif-page.ts",
     "check:responsive-wrap": "npx --yes tsx scripts/check-responsive-wrap.ts",
+    "check:soft-reload": "npx --yes tsx scripts/check-soft-reload.ts",
     "check:tenant": "npx --yes tsx scripts/check-tenant.ts",
     "check:super": "npx --yes tsx scripts/check-super.ts",
     "check:keyboard": "npx --yes tsx scripts/check-keyboard.ts",

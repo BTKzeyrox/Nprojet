@@ -817,6 +817,7 @@ Versions du serveur en ligne : voir `AI_STUDIO.md` (chaque déploiement note la 
 | `siteSnapshot.ts` | Instantané du site et « Pourquoi ce chiffre ? » (module 11, M11.9). Pur : pas d'écran, pas de serveur. ADMIN SEULEMENT (chiffres d'argent). |
 | `snapshotDb.ts` | Relie l'instantané et « Pourquoi ce chiffre ? » aux données du site. ADMIN SEULEMENT : sans admin, aucune donnée n'est lue. |
 | `softImage.ts` | Chargement doux des images : pendant le téléchargement, un fond qui « respire » (même taille que l'image, donc pas de saut de mise en page) ; |
+| `softReload.ts` | Rechargement doux : jamais d'écran noir. On montre tout de suite une animation de chargement, puis on recharge. |
 | `splash.ts` | Écran de démarrage « BTK » (défini dans index.html) : retrait en fondu quand le site est prêt. |
 | `startAssistant.ts` | Assistant de départ (E6, TODO_SUIVI_PAIE.md) : au premier contact, l'admin répond à quelques questions et le site se règle (métier, paie par défaut, |
 | `stats.ts` | Règles pures (sans écran, sans serveur) des périodes jour, semaine, mois, année et des chiffres de la page Statistiques. |
@@ -1165,6 +1166,7 @@ Un fichier nouveau ou changé de rôle met son en-tête à jour dans le même co
 | `npm run check:form-wide` | Formulaires en fenêtre : sur grand écran, sections / colonnes (pas une longue colonne étroite comme sur mobile). Lancer : npm run check:form-wide |
 | `npm run check:notif-page` | Page Notifications : pas de défilement de côté, groupes par jour ; sons au choix. Lancer : npm run check:notif-page |
 | `npm run check:responsive-wrap` | (voir `scripts/check-responsive-wrap.ts`) |
+| `npm run check:soft-reload` | (voir `scripts/check-soft-reload.ts`) |
 | `npm run check:tenant` | Séparation par entreprise : garde-fous lus dans le code du serveur et la migration (sans réseau). Lancer : npm run check:tenant |
 | `npm run check:super` | Contrôle du maître de contrôle : règles pures + garde-fous du serveur et de l'écran (sans réseau). Lancer : npm run check:super |
 | `npm run check:keyboard` | (voir `scripts/check-keyboard.ts`) |
@@ -1471,6 +1473,7 @@ Un fichier nouveau ou changé de rôle met son en-tête à jour dans le même co
 | Numéros de facture en double | Attribués par des fonctions SQL du serveur, jamais par le navigateur ; une facture émise ne se supprime pas (avoir). |
 | Écrire sur GitHub | Avec `git` et le token de BTK passé à la commande seulement (jamais dans un fichier ni dans l'adresse du dépôt) ; le connecteur GitHub ne sert qu'à lire. |
 | Le plan Vercel gratuit interdit l'usage commercial | Voir §9 : à régler avant de vendre. |
+| Retour d'image : plus d'écran noir | Tout rechargement passe par `src/utils/softReload.ts` : une animation de chargement s'affiche, puis la page se recharge (jamais `location.reload()` seul). Pendant un choix de fichier (galerie, appareil photo) et 5 minutes après, aucun rechargement automatique (réglages du compte) n'a lieu. Vérif : `npm run check:soft-reload`. Non testé sur un vrai téléphone. |
 | Tablette 8 pouces et grand écran en portrait | Ces écrans (≈800 à 1080 px de large) ont des colonnes étroites : les mots ne doivent plus être coupés lettre par lettre. Le CSS global « Mots jamais coupés » (`src/index.css`) utilise `overflow-wrap: break-word` (jamais `anywhere`). `.truncate` est forcé à passer à la ligne : pour garantir une largeur minimale à un nom, écrire `min-w-[7rem]!` (le `!` bat `.truncate`). Tendance des cartes chiffres, légende du camembert, en-tête du calendrier et classements passent à la ligne. Vérif : `npm run check:responsive-wrap`. Non testé sur de vrais appareils. |
 
 ---

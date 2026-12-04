@@ -1,3 +1,4 @@
+import { softReload, isPickingFile } from './utils/softReload';
 // Coque de l'application : choisit l'écran à afficher selon le rôle (responsable, comptable, chef d'équipe, employé) et la page active.
 // Utilisé par : main.tsx.
 // Pour modifier : les pages sont chargées à la demande (lazy) en haut du fichier ; ajouter une page = un lazy() puis une branche dans le bloc de pages de son rôle.
@@ -264,14 +265,14 @@ export default function App() {
     void syncPrefsFromAccount().then(changed => {
       if (!changed) return;
       let done = false; try { done = sessionStorage.getItem('df_prefs_reload') === uid; sessionStorage.setItem('df_prefs_reload', uid); } catch { /* ignore */ }
-      if (!done) window.location.reload();
+      if (!done && !isPickingFile()) softReload({ text: 'Application des réglages…' });
     });
     // Retour au premier plan : reprend ce qui a changé ailleurs (sauf pendant qu'on écrit)
     let last = Date.now();
     const onVis = () => {
       if (document.visibilityState !== 'visible' || Date.now() - last < 30000) return;
       last = Date.now();
-      void syncPrefsFromAccount().then(changed => { const a = document.activeElement as HTMLElement | null; if (changed && !(a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA'))) window.location.reload(); });
+      void syncPrefsFromAccount().then(changed => { const a = document.activeElement as HTMLElement | null; if (changed && !isPickingFile() && !(a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA'))) softReload({ text: 'Application des réglages…' }); });
     };
     document.addEventListener('visibilitychange', onVis);
     return () => document.removeEventListener('visibilitychange', onVis);

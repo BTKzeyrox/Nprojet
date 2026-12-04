@@ -1,3 +1,4 @@
+import { softReload } from '../../utils/softReload';
 // Page « Contrôle » du maître de contrôle (compte `superadmin`) : Entreprises, Bugs, Santé, Activité.
 // Utilisé par : App.tsx (le compte super arrive ici et nulle part ailleurs). Le serveur refuse ces routes à tout autre compte.
 // Bugs / Santé / Activité reprennent les pages existantes (journal des erreurs, santé du site, journal d'audit) ; la liste « Entreprise regardée » choisit laquelle (lecture, via l'en-tête x-df-company).
@@ -151,7 +152,7 @@ export const ControlView: React.FC<{ onLogout: () => void }> = ({ onLogout }) =>
       <header className="sticky top-0 z-30 bg-[#0b121b] border-b border-slate-700 px-3 sm:px-6 py-3 flex items-center gap-3">
         <span className="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0"><ShieldCheck className="w-5 h-5" /></span>
         <div className="min-w-0 flex-1"><div className="font-extrabold text-white leading-tight">{t('Contrôle', 'Control')}</div><div className="text-[11px] text-slate-400">{t('Maître de contrôle', 'Master control')}</div></div>
-        <button type="button" onClick={() => window.location.reload()} title={t('Actualiser', 'Refresh')} aria-label={t('Actualiser', 'Refresh')} className="w-10 h-10 rounded-full border border-slate-600 text-slate-300 flex items-center justify-center cursor-pointer"><RefreshCw className="w-4 h-4" /></button>
+        <button type="button" onClick={() => softReload({ text: t('Actualisation…', 'Refreshing…') })} title={t('Actualiser', 'Refresh')} aria-label={t('Actualiser', 'Refresh')} className="w-10 h-10 rounded-full border border-slate-600 text-slate-300 flex items-center justify-center cursor-pointer"><RefreshCw className="w-4 h-4" /></button>
         <button type="button" onClick={onLogout} data-super-logout className="h-10 px-3 rounded-full border border-slate-600 text-slate-200 text-sm font-semibold flex items-center gap-2 cursor-pointer"><LogOut className="w-4 h-4" />{t('Quitter', 'Log out')}</button>
       </header>
       <nav className="px-3 sm:px-6 pt-4 flex gap-2 overflow-x-auto" role="tablist" data-super-tabs>
