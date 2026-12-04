@@ -1168,6 +1168,7 @@ Un fichier nouveau ou changé de rôle met son en-tête à jour dans le même co
 | `npm run check:soft-reload` | (voir `scripts/check-soft-reload.ts`) |
 | `npm run check:header-tabs` | (voir `scripts/check-header-tabs.ts`) |
 | `npm run check:topbar-gap` | (voir `scripts/check-topbar-gap.ts`) |
+| `npm run check:menu-simple` | (voir `scripts/check-menu-simple.ts`) |
 | `npm run check:tenant` | Séparation par entreprise : garde-fous lus dans le code du serveur et la migration (sans réseau). Lancer : npm run check:tenant |
 | `npm run check:super` | Contrôle du maître de contrôle : règles pures + garde-fous du serveur et de l'écran (sans réseau). Lancer : npm run check:super |
 | `npm run check:keyboard` | (voir `scripts/check-keyboard.ts`) |
@@ -1474,6 +1475,7 @@ Un fichier nouveau ou changé de rôle met son en-tête à jour dans le même co
 | Numéros de facture en double | Attribués par des fonctions SQL du serveur, jamais par le navigateur ; une facture émise ne se supprime pas (avoir). |
 | Écrire sur GitHub | Avec `git` et le token de BTK passé à la commande seulement (jamais dans un fichier ni dans l'adresse du dépôt) ; le connecteur GitHub ne sert qu'à lire. |
 | Le plan Vercel gratuit interdit l'usage commercial | Voir §9 : à régler avant de vendre. |
+| Menu simplifié pour tous | Le menu simplifié (entrées + onglets) est le seul menu du responsable, du Comptable et du Chef d'équipe : `getMenuMode()` (`utils/menuMode.ts`) répond toujours « simplifié » et efface au chargement l'ancien choix « classic » resté sur un appareil. Plus de carte « Forme du menu ». Vérif : `npm run check:menu-simple`. |
 | Espace au-dessus de l'en-tête | Dès 768 px l'en-tête flotte à 12 px du haut : une bande de la couleur de la page (`data-topbar-gap`, `TopBar.tsx`) cache le contenu qui défile derrière. Vérif : `npm run check:topbar-gap`. |
 | Onglets des sous-menus dans l'en-tête | Règle générale : tout menu de la barre latérale qui a plusieurs onglets les montre dans l'en-tête (`HeaderPath.tsx`), dès 1280 px ; en dessous, la rangée d'onglets sous l'en-tête (`MenuTabs.tsx`) reste. Pas de liste de groupes à tenir à jour. Vérif : `npm run check:header-tabs`. |
 | Retour d'image : plus d'écran noir | Tout rechargement passe par `src/utils/softReload.ts` : une animation de chargement s'affiche, puis la page se recharge (jamais `location.reload()` seul). Pendant un choix de fichier (galerie, appareil photo) et 5 minutes après, aucun rechargement automatique (réglages du compte) n'a lieu. Vérif : `npm run check:soft-reload`. Non testé sur un vrai téléphone. |
