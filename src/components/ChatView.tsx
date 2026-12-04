@@ -198,7 +198,7 @@ export const ChatView: React.FC<{ currentUser: User; initialThreadId?: string; o
   const fileRef = useRef<HTMLInputElement>(null);
   const composerRef = useRef<HTMLTextAreaElement>(null);
   // Le champ grandit avec le texte (jusqu'à ~6 lignes) puis défile
-  useAutoGrow(composerRef, `${threadId}|${text}`, 40);
+  useAutoGrow(composerRef, `${threadId}|${text}`, 32);
   const [menuMsg, setMenuMsg] = useState<ChatMessage | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
   useDraft(currentUser.id, `chat:${threadId}`, text, setText, !!editingId); // brouillon par discussion (pas pendant la modification d'un message envoyé)
@@ -1117,10 +1117,10 @@ export const ChatView: React.FC<{ currentUser: User; initialThreadId?: string; o
             </div>
           )}
           <form data-composer-bar onTouchStart={e => { const t = e.touches[0]; swipe0.current = t ? { x: t.clientX, y: t.clientY } : null; }} onTouchEnd={e => { const t = e.changedTouches[0], a = swipe0.current; swipe0.current = null; if (canEph && a && t && isComposerSwipe(a, { x: t.clientX, y: t.clientY }, window.innerWidth, document.activeElement === composerRef.current)) { setEphErr(''); setEphOpen(true); } }} onSubmit={e => { e.preventDefault(); if (pendingFiles.length && !editingId) { if (!busy) void sendPendingFile(); return; } send(); }} className={`px-3 pt-2 pb-2 ${L ? 'bg-white border-slate-200' : 'bg-[#0f1b2d] border-white/10'} border-t shadow-[0_-6px_18px_-12px_rgba(15,30,58,0.35)] shrink-0`}>
-            <div className={`flex items-end gap-1.5 rounded-3xl border pl-1.5 pr-1.5 py-1.5 ${L ? 'bg-slate-100 border-slate-200' : 'bg-white/5 border-white/15'}`}>
+            <div className={`flex items-end gap-1.5 rounded-3xl border pl-1 pr-1 py-1 ${L ? 'bg-slate-100 border-slate-200' : 'bg-white/5 border-white/15'}`}>
               <input ref={fileRef} type="file" multiple accept={ACCEPT_ATTR} onChange={onFile} className="hidden" />
               <div className="relative shrink-0">
-                <button type="button" data-chat-plus disabled={busy || !!editingId} aria-haspopup="menu" aria-expanded={plusOpen} onClick={togglePlus} className={`w-10 h-10 rounded-full flex items-center justify-center cursor-pointer disabled:opacity-50 ${L ? 'text-slate-600 hover:bg-slate-200' : 'text-slate-300 hover:bg-white/10'}`} title="Ajouter : fichier, sondage…" aria-label="Ajouter : fichier, sondage…"><Plus className="w-5 h-5" /></button>
+                <button type="button" data-chat-plus disabled={busy || !!editingId} aria-haspopup="menu" aria-expanded={plusOpen} onClick={togglePlus} className={`relative before:content-[''] before:absolute before:-inset-1.5 w-8 h-8 rounded-full flex items-center justify-center cursor-pointer disabled:opacity-50 ${L ? 'text-slate-600 hover:bg-slate-200' : 'text-slate-300 hover:bg-white/10'}`} title="Ajouter : fichier, sondage…" aria-label="Ajouter : fichier, sondage…"><Plus className="w-4 h-4" /></button>
                 {plusOpen && (
                   <>
                     <div className="fixed inset-0 z-40" onClick={() => setPlusOpen(false)} aria-hidden />
@@ -1149,11 +1149,11 @@ export const ChatView: React.FC<{ currentUser: User; initialThreadId?: string; o
                 }}
                 enterKeyHint="enter"
                 placeholder={busy ? 'Envoi du fichier…' : 'Écrire un message…'}
-                className={`flex-1 min-w-0 resize-none bg-transparent border-0 px-2 py-2 text-base leading-6 max-h-36 focus:outline-none focus:ring-0 ${L ? 'text-slate-900 placeholder-slate-400' : 'text-white placeholder-slate-400'}`}
-                style={{ boxShadow: 'none', border: 'none', height: 40 }}
+                className={`flex-1 min-w-0 resize-none bg-transparent border-0 px-2 py-1 text-base leading-6 max-h-36 focus:outline-none focus:ring-0 ${L ? 'text-slate-900 placeholder-slate-400' : 'text-white placeholder-slate-400'}`}
+                style={{ boxShadow: 'none', border: 'none', height: 32 }}
               />
-              <button type="submit" disabled={busy} onPointerDown={e => e.preventDefault()} onMouseDown={e => e.preventDefault()} className={`${sendPulse ? 'df-send-pulse ' : ''}w-10 h-10 rounded-full flex items-center justify-center bg-blue-600 hover:bg-blue-500 text-white cursor-pointer disabled:opacity-50 shrink-0 shadow-md`} title="Envoyer">
-                <Send className="w-[18px] h-[18px]" />
+              <button type="submit" disabled={busy} onPointerDown={e => e.preventDefault()} onMouseDown={e => e.preventDefault()} className={`${sendPulse ? 'df-send-pulse ' : ''}relative before:content-[''] before:absolute before:-inset-1.5 w-8 h-8 rounded-full flex items-center justify-center bg-blue-600 hover:bg-blue-500 text-white cursor-pointer disabled:opacity-50 shrink-0 shadow-md`} title="Envoyer">
+                <Send className="w-4 h-4" />
               </button>
             </div>
           </form>
