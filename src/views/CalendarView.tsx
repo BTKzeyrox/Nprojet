@@ -302,9 +302,9 @@ const GlobalCalendar: React.FC<GlobalCalProps> = ({ year, month, today, list, po
       {list.length === 0 && <div className={`${card} p-6 text-center text-sm ${sub}`}>Aucun employé ne correspond aux filtres.</div>}
 
       {list.length > 0 && view === 'month' && (
-        <div className={`${card} p-2 sm:p-3`}>
+        <div className={`${card} p-2 sm:p-3 lg:flex lg:flex-col lg:h-[clamp(26rem,calc(100dvh-17rem),60rem)]`} data-cal-fit>
           <div className={`grid grid-cols-7 gap-1 sm:gap-1.5 text-center text-[11px] sm:text-xs font-semibold pb-1.5 ${sub}`}>{GDOW.map(d => <div key={d}>{d}</div>)}</div>
-          <div className="grid grid-cols-7 gap-1 sm:gap-1.5">
+          <div className="grid grid-cols-7 gap-1 sm:gap-1.5 lg:flex-1 lg:min-h-0 lg:[grid-auto-rows:minmax(0,1fr)]">
             {Array.from({ length: startDow }).map((_, i) => <div key={`e${i}`} />)}
             {gDays.map(g => {
               const dom = dominant(g), isToday = g.dateStr === today;
@@ -314,7 +314,7 @@ const GlobalCalendar: React.FC<GlobalCalProps> = ({ year, month, today, list, po
               return (
                 <button type="button" key={g.dateStr} data-testid={`gcal-day-${g.dateStr}`} title={names || undefined}
                   onClick={() => onOpenDay(g.dateStr)}
-                  className={`min-h-[64px] sm:min-h-[100px] p-1 sm:p-2 rounded-xl sm:rounded-2xl border cursor-pointer flex flex-col gap-1 text-left transition-all hover:shadow-md ${TINT[dom]} ${isToday ? 'ring-2 ring-blue-500' : ''} ${dim ? 'opacity-30' : ''}`}>
+                  className={`min-h-[64px] sm:min-h-[64px] lg:min-h-0 lg:overflow-hidden p-1 sm:p-2 rounded-xl sm:rounded-2xl border cursor-pointer flex flex-col gap-1 text-left transition-all hover:shadow-md ${TINT[dom]} ${isToday ? 'ring-2 ring-blue-500' : ''} ${dim ? 'opacity-30' : ''}`}>
                   <span className={`text-[11px] sm:text-xs font-bold min-w-[1.5rem] h-6 px-1 rounded-full flex items-center justify-center self-start ${isToday ? 'bg-blue-600 text-white' : txt}`}>{g.day}</span>
                   <span className="flex flex-wrap gap-0.5 sm:gap-1" data-cal-chips>
                     {CELL_STATUSES.filter(k => g.counts[k] > 0).map(k => k === 'objective_reached' ? <CellChip key={k} kind="present" n={g.counts[k]} /> : <StatusChip key={k} status={k} n={g.counts[k]} />)}
@@ -590,12 +590,11 @@ export const CalendarView: React.FC<CalendarViewProps> = ({ currentUser, onSelec
     );
   }
   return (
-    <div className="space-y-3 max-w-none mx-auto px-1.5 sm:px-3 lg:px-4 py-2 sm:py-3">
-      <RemindersCard />
-      <div className={`grid gap-3 ${isAdmin ? 'lg:grid-cols-[18rem_1fr]' : ''}`}>
+    <div className="space-y-4 max-w-none mx-auto px-1.5 sm:px-3 lg:px-4 py-2 sm:py-3" data-cal-page>
+      <div className="grid gap-4">
         {/* ===== Employés + filtres (responsable) ===== */}
         {isAdmin && (
-          <aside className={`${card} p-4 space-y-3 lg:self-start lg:sticky lg:top-[5rem] lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto lg:overscroll-y-contain`} data-calendar-aside>
+          <aside className={`${card} p-4 space-y-3 order-2`} data-calendar-aside>
             <div className={`flex items-center gap-2 font-bold text-sm ${txt}`}>
               <Users className="w-4 h-4 text-blue-500" /> Employés
               <span className={`ml-auto text-xs font-semibold ${sub}`}>{list.length}/{operators.length}</span>
@@ -609,7 +608,9 @@ export const CalendarView: React.FC<CalendarViewProps> = ({ currentUser, onSelec
               )}
             </div>
 
-            <div className="space-y-3">
+            <details className="group rounded-xl border border-slate-700/40 p-3" data-cal-filters>
+              <summary className={`cursor-pointer select-none text-sm font-semibold min-h-[32px] flex items-center justify-between ${txt}`}>Filtres{(shiftFilter !== 'all' ? 1 : 0) + (statusFilter !== 'all' ? 1 : 0) + (clientFilter !== 'all' ? 1 : 0) + (leaveFilter !== 'all' ? 1 : 0) > 0 && <span className="text-xs text-blue-500">{(shiftFilter !== 'all' ? 1 : 0) + (statusFilter !== 'all' ? 1 : 0) + (clientFilter !== 'all' ? 1 : 0) + (leaveFilter !== 'all' ? 1 : 0)} actif(s)</span>}</summary>
+            <div className="space-y-3 pt-3">
               {showShift(db.getSettings()) && <div>
                 <div className={`text-[11px] font-semibold mb-1.5 ${sub}`}>Vacation</div>
                 <div className="flex flex-wrap gap-1.5">
@@ -648,6 +649,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({ currentUser, onSelec
                 </button>
               )}
             </div>
+            </details>
 
             <div className="max-h-64 lg:max-h-none overflow-y-auto lg:overflow-visible space-y-1 -mx-1 px-1">
               <button type="button" onClick={() => setSelectedId('all')} data-testid="select-all-employees" className={`w-full flex items-center gap-2.5 p-2 rounded-2xl text-left transition-colors cursor-pointer ${globalMode ? (L ? 'bg-blue-50 ring-1 ring-blue-300' : 'bg-blue-500/15 ring-1 ring-blue-500/40') : (L ? 'hover:bg-slate-50' : 'hover:bg-white/5')}`}>
@@ -669,8 +671,8 @@ export const CalendarView: React.FC<CalendarViewProps> = ({ currentUser, onSelec
         )}
 
         {/* ===== Calendrier + résumé ===== */}
-        <div className="space-y-3 min-w-0">
-          <div className={`${card} p-4 flex flex-wrap items-center justify-between gap-3`}>
+        <div className="space-y-4 min-w-0 order-1" data-cal-main>
+          <div className={`${card} p-3 sm:p-4 flex flex-wrap items-center justify-between gap-3`}>
             <div className="min-w-[11rem] flex-1">
               <div className="flex items-center gap-2">
                 <span className={`w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 ${L ? 'bg-blue-50 text-blue-600' : 'bg-blue-500/15 text-blue-400'}`}><CalendarIcon className="w-5 h-5" /></span>
@@ -689,6 +691,53 @@ export const CalendarView: React.FC<CalendarViewProps> = ({ currentUser, onSelec
               <button onClick={goNext} className={roundBtn} title="Mois suivant" aria-label="Mois suivant"><ChevronRight className="w-5 h-5" /></button>
               <button onClick={goToday} className="ml-1 px-4 h-10 rounded-lg text-sm font-semibold bg-blue-600 hover:bg-blue-500 text-white cursor-pointer">Aujourd'hui</button>
             </div>
+          </div>
+
+          {/* Grille du mois : une tuile arrondie par jour */}
+          {globalMode ? (
+            <GlobalCalendar year={year} month={month} today={today} list={list} posts={posts} leaves={leaves as Leave[]} advances={advances} cfg={cfg}
+              clientFilter={clientFilter} statusFilter={statusFilter} leaveFilter={leaveFilter} first={firstActivity}
+              onSelectDay={onSelectDay} onPickEmployee={id => setSelectedId(id)} onOpenDay={setPopDay}
+              st={{ L, card, txt, sub, TINT, pill, roundBtn }} />
+          ) : !activeUser ? (
+            <div className={`${card} p-6 text-center text-sm ${sub}`}>Choisissez un employé dans la liste pour afficher son calendrier.</div>
+          ) : (
+            <div className={`${card} p-2 sm:p-3 lg:flex lg:flex-col lg:h-[clamp(26rem,calc(100dvh-17rem),60rem)]`} data-cal-fit>
+              <div className={`grid grid-cols-7 gap-1 sm:gap-1.5 text-center text-[11px] sm:text-xs font-semibold pb-1.5 ${sub}`}>
+                {daysShort.map(d => (<div key={d}>{d}</div>))}
+              </div>
+              <div className="grid grid-cols-7 gap-1 sm:gap-1.5 lg:flex-1 lg:min-h-0 lg:[grid-auto-rows:minmax(0,1fr)]">
+                {Array.from({ length: startDow }).map((_, i) => (<div key={`e${i}`} />))}
+                {days.map(d => {
+                  const isToday = d.dateStr === today;
+                  const dim = statusFilter !== 'all' && d.status !== statusFilter;
+                  return (
+                    <div
+                      key={d.dateStr}
+                      data-nav={`day-${d.dateStr}`}
+                      data-testid={`ecal-day-${d.dateStr}`}
+                      onClick={() => setPopDay(d.dateStr)}
+                      className={`min-h-[56px] sm:min-h-[64px] lg:min-h-0 lg:overflow-hidden p-1 sm:p-2 rounded-xl sm:rounded-2xl border cursor-pointer flex flex-col gap-1 transition-all hover:shadow-md ${TINT[d.status]} ${isToday ? 'ring-2 ring-blue-500' : ''} ${dim ? 'opacity-30' : ''}`}
+                    >
+                      <span className={`text-[11px] sm:text-xs font-bold min-w-[1.5rem] h-6 px-1 rounded-full flex items-center justify-center self-start ${isToday ? 'bg-blue-600 text-white' : txt}`}>{d.day}</span>
+                      {d.status !== 'no_post' && (
+                        <span className="flex flex-wrap gap-0.5 sm:gap-1" data-cal-chips>
+                          <StatusChip status={d.status} objWord={objWord} n={['objective_reached', 'in_progress', 'test'].includes(d.status) ? Math.max(1, d.shifts.length) : 1} />
+                        </span>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+          {/* Légende */}
+          <div className="flex flex-wrap gap-1.5">
+            {(Object.keys(STATUS_META) as DayStatus[]).map(st => (
+              <span key={st} className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] font-semibold ${TINT[st]} ${STATUS_META[st].color}`}>
+                <StatusIcon status={st} className="w-3 h-3" /> {st === 'objective_reached' ? objWord : STATUS_META[st].label}
+              </span>
+            ))}
           </div>
 
           {summary && (
@@ -725,55 +774,9 @@ export const CalendarView: React.FC<CalendarViewProps> = ({ currentUser, onSelec
             </div>
           )}
 
-          {/* Légende */}
-          <div className="flex flex-wrap gap-1.5">
-            {(Object.keys(STATUS_META) as DayStatus[]).map(st => (
-              <span key={st} className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] font-semibold ${TINT[st]} ${STATUS_META[st].color}`}>
-                <StatusIcon status={st} className="w-3 h-3" /> {st === 'objective_reached' ? objWord : STATUS_META[st].label}
-              </span>
-            ))}
-          </div>
-
-          {/* Grille du mois : une tuile arrondie par jour */}
-          {globalMode ? (
-            <GlobalCalendar year={year} month={month} today={today} list={list} posts={posts} leaves={leaves as Leave[]} advances={advances} cfg={cfg}
-              clientFilter={clientFilter} statusFilter={statusFilter} leaveFilter={leaveFilter} first={firstActivity}
-              onSelectDay={onSelectDay} onPickEmployee={id => setSelectedId(id)} onOpenDay={setPopDay}
-              st={{ L, card, txt, sub, TINT, pill, roundBtn }} />
-          ) : !activeUser ? (
-            <div className={`${card} p-6 text-center text-sm ${sub}`}>Choisissez un employé dans la liste pour afficher son calendrier.</div>
-          ) : (
-            <div className={`${card} p-2 sm:p-3`}>
-              <div className={`grid grid-cols-7 gap-1 sm:gap-1.5 text-center text-[11px] sm:text-xs font-semibold pb-1.5 ${sub}`}>
-                {daysShort.map(d => (<div key={d}>{d}</div>))}
-              </div>
-              <div className="grid grid-cols-7 gap-1 sm:gap-1.5">
-                {Array.from({ length: startDow }).map((_, i) => (<div key={`e${i}`} />))}
-                {days.map(d => {
-                  const isToday = d.dateStr === today;
-                  const dim = statusFilter !== 'all' && d.status !== statusFilter;
-                  return (
-                    <div
-                      key={d.dateStr}
-                      data-nav={`day-${d.dateStr}`}
-                      data-testid={`ecal-day-${d.dateStr}`}
-                      onClick={() => setPopDay(d.dateStr)}
-                      className={`min-h-[56px] sm:min-h-[92px] p-1 sm:p-2 rounded-xl sm:rounded-2xl border cursor-pointer flex flex-col gap-1 transition-all hover:shadow-md ${TINT[d.status]} ${isToday ? 'ring-2 ring-blue-500' : ''} ${dim ? 'opacity-30' : ''}`}
-                    >
-                      <span className={`text-[11px] sm:text-xs font-bold min-w-[1.5rem] h-6 px-1 rounded-full flex items-center justify-center self-start ${isToday ? 'bg-blue-600 text-white' : txt}`}>{d.day}</span>
-                      {d.status !== 'no_post' && (
-                        <span className="flex flex-wrap gap-0.5 sm:gap-1" data-cal-chips>
-                          <StatusChip status={d.status} objWord={objWord} n={['objective_reached', 'in_progress', 'test'].includes(d.status) ? Math.max(1, d.shifts.length) : 1} />
-                        </span>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          )}
         </div>
       </div>
+      <RemindersCard />
     </div>
   );
 };

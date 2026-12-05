@@ -135,10 +135,12 @@ ok(sdays.some(d => d.onLeave > 0 && d.leaveNames.length > 0) && ndays.some(d => 
 ok(sdays.every(d => ![d.pay, d.missions, d.present].some(x => !Number.isFinite(x))), 'simulation : aucun NaN');
 
 
-// Défilement du calendrier sur grand écran (BTK, 2026-11-08) : le panneau de gauche défile SEUL, le calendrier défile avec la page
+// Calendrier d'abord (BTK, 2026-12-05) : le mois entier tient dans l'écran sans défiler ; filtres, employés puis « À faire » dessous
 {
   const cal = readFileSync('src/views/CalendarView.tsx', 'utf8');
-  ok(/lg:sticky lg:top-\[5rem\] lg:max-h-\[calc\(100vh-6rem\)\] lg:overflow-y-auto lg:overscroll-y-contain`\} data-calendar-aside/.test(cal), 'calendrier grand écran : panneau de gauche collé sous l\'en-tête, avec son propre défilement qui ne passe pas à la page');
+  ok(/order-1" data-cal-main/.test(cal) && /order-2`\} data-calendar-aside/.test(cal), 'calendrier : le calendrier d\'abord, les employés et filtres dessous');
+  ok((cal.match(/data-cal-fit/g) || []).length === 2 && /lg:h-\[clamp\(26rem,calc\(100dvh-17rem\),60rem\)\]/.test(cal) && /\[grid-auto-rows:minmax\(0,1fr\)\]/.test(cal), 'calendrier grand écran : le mois (individuel et global) tient dans la hauteur de l\'écran');
+  ok(cal.lastIndexOf('<RemindersCard />') > cal.indexOf('data-cal-main') && /data-cal-filters/.test(cal), 'calendrier : « À faire » en bas, filtres repliables');
   ok(/lg:max-h-none overflow-y-auto lg:overflow-visible/.test(cal), 'calendrier grand écran : plus de défilement imbriqué dans la liste des employés');
 }
 
