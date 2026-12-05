@@ -138,9 +138,9 @@ ok(sdays.every(d => ![d.pay, d.missions, d.present].some(x => !Number.isFinite(x
 // Calendrier d'abord (BTK, 2026-12-05) : le mois entier tient dans l'écran sans défiler ; filtres, employés puis « À faire » dessous
 {
   const cal = readFileSync('src/views/CalendarView.tsx', 'utf8');
-  ok(/order-1" data-cal-main/.test(cal) && /order-2`\} data-calendar-aside/.test(cal), 'calendrier : le calendrier d\'abord, les employés et filtres dessous');
+  ok(/lg:order-2" data-cal-main/.test(cal) && /lg:grid-cols-\[18rem_1fr\]/.test(cal) && /data-cal-left/.test(cal), 'calendrier : « À faire » et « Employés » à gauche, le calendrier à droite (téléphone : calendrier d\'abord)');
   ok((cal.match(/data-cal-fit/g) || []).length === 2 && /lg:h-\[clamp\(26rem,calc\(100dvh-17rem\),60rem\)\]/.test(cal) && /\[grid-auto-rows:minmax\(0,1fr\)\]/.test(cal), 'calendrier grand écran : le mois (individuel et global) tient dans la hauteur de l\'écran');
-  ok(cal.lastIndexOf('<RemindersCard />') > cal.indexOf('data-cal-main') && /data-cal-filters/.test(cal), 'calendrier : « À faire » en bas, filtres repliables');
+  ok(cal.indexOf('<RemindersCard />') < cal.indexOf('data-calendar-aside') && /data-cal-filters/.test(cal), 'calendrier : « À faire » au-dessus des employés dans la colonne de gauche');
   ok(/lg:max-h-none overflow-y-auto lg:overflow-visible/.test(cal), 'calendrier grand écran : plus de défilement imbriqué dans la liste des employés');
 }
 

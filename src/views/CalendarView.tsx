@@ -591,10 +591,12 @@ export const CalendarView: React.FC<CalendarViewProps> = ({ currentUser, onSelec
   }
   return (
     <div className="space-y-4 max-w-none mx-auto px-1.5 sm:px-3 lg:px-4 py-2 sm:py-3" data-cal-page>
-      <div className="grid gap-4">
+      <div className={`grid gap-4 ${isAdmin ? 'lg:grid-cols-[18rem_1fr]' : ''}`}>
         {/* ===== Employés + filtres (responsable) ===== */}
         {isAdmin && (
-          <aside className={`${card} p-4 space-y-3 order-2`} data-calendar-aside>
+          <div className="space-y-4 order-2 lg:order-1 lg:self-start lg:sticky lg:top-[5rem] lg:max-h-[calc(100dvh-6rem)] lg:overflow-y-auto lg:overscroll-y-contain min-w-0" data-cal-left>
+          <RemindersCard />
+          <aside className={`${card} p-4 space-y-3`} data-calendar-aside>
             <div className={`flex items-center gap-2 font-bold text-sm ${txt}`}>
               <Users className="w-4 h-4 text-blue-500" /> Employés
               <span className={`ml-auto text-xs font-semibold ${sub}`}>{list.length}/{operators.length}</span>
@@ -608,7 +610,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({ currentUser, onSelec
               )}
             </div>
 
-            <details className="group rounded-xl border border-slate-700/40 p-3" data-cal-filters>
+            <details className="group rounded-xl border border-slate-700/40 p-3" data-cal-filters open={typeof window !== 'undefined' && window.innerWidth >= 1024}>
               <summary className={`cursor-pointer select-none text-sm font-semibold min-h-[32px] flex items-center justify-between ${txt}`}>Filtres{(shiftFilter !== 'all' ? 1 : 0) + (statusFilter !== 'all' ? 1 : 0) + (clientFilter !== 'all' ? 1 : 0) + (leaveFilter !== 'all' ? 1 : 0) > 0 && <span className="text-xs text-blue-500">{(shiftFilter !== 'all' ? 1 : 0) + (statusFilter !== 'all' ? 1 : 0) + (clientFilter !== 'all' ? 1 : 0) + (leaveFilter !== 'all' ? 1 : 0)} actif(s)</span>}</summary>
             <div className="space-y-3 pt-3">
               {showShift(db.getSettings()) && <div>
@@ -668,10 +670,11 @@ export const CalendarView: React.FC<CalendarViewProps> = ({ currentUser, onSelec
               ))}
             </div>
           </aside>
+          </div>
         )}
 
         {/* ===== Calendrier + résumé ===== */}
-        <div className="space-y-4 min-w-0 order-1" data-cal-main>
+        <div className="space-y-4 min-w-0 order-1 lg:order-2" data-cal-main>
           <div className={`${card} p-3 sm:p-4 flex flex-wrap items-center justify-between gap-3`}>
             <div className="min-w-[11rem] flex-1">
               <div className="flex items-center gap-2">
@@ -776,7 +779,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({ currentUser, onSelec
 
         </div>
       </div>
-      <RemindersCard />
+      {!isAdmin && <RemindersCard />}
     </div>
   );
 };
