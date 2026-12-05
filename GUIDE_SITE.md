@@ -1,7 +1,7 @@
 # GUIDE DU SITE « Gestion Pro » (Nprojet)
 
 > **But de ce fichier : expliquer le site entièrement, sans avoir à lire le code.** Une IA (ou une personne) qui reprend le projet lit ce guide, puis `LIRE_EN_PREMIER.md` pour les règles de travail avec BTK.
-> **Date de l'état décrit : 2026-12-04.** Les parties marquées `AUTO` sont générées depuis le code par `npm run guide` : ne les modifie pas à la main. `npm run check:guide` échoue si elles sont périmées ou si le texte écrit à la main cite un fichier ou une commande qui n'existe plus.
+> **Date de l'état décrit : 2026-12-05.** Les parties marquées `AUTO` sont générées depuis le code par `npm run guide` : ne les modifie pas à la main. `npm run check:guide` échoue si elles sont périmées ou si le texte écrit à la main cite un fichier ou une commande qui n'existe plus.
 > **Règle** : toute étape qui change une page, une règle, une table ou un piège met ce guide à jour **dans le même commit** (lancer `npm run guide`, puis compléter les sections écrites à la main).
 
 ---
@@ -42,6 +42,8 @@ Quatre rôles (`src/utils/roles.ts`, copie exacte dans le serveur, comparée par
 | **Comptable** (`accountant`) | Factures, avoirs, devis, clients, achats, messagerie, réglages personnels. Il lit et écrit l'argent (collections d'argent). | Paie, comptes des salariés, présence, réglages du site, statistiques, dépenses (décision en attente, §10). |
 | **Chef d'équipe** (`team_lead`) | Valide les débuts et fins de mission **de son équipe seulement**. Le serveur fait le calcul (valider fige la paie et le prix client, qu'il ne doit pas voir). **Plafond (M15.6) :** si le responsable règle un plafond (Réglages > Missions), une mission dont le prix client est au-dessus ne peut plus être décidée par le Chef d'équipe (début, fin ni refus) : le responsable décide. | Paie, réglages, argent, prix clients, autres équipes. |
 | **Opérateur** (`employee`) | Prend et fait des missions, envoie les preuves, voit sa paie, ses congés, son dossier, ses tableaux, la messagerie. | Argent, clients, factures, prix clients, fiches des autres, points à améliorer de ses évaluations. |
+
+**Maître de contrôle (`superadmin`)** : dans Contrôle > **Comptes**, il peut consulter et modifier l'identifiant de connexion des responsables et des employés ayant un compte de connexion, dans chaque entreprise. L'identifiant doit rester unique ; son changement coupe la session. Il ne peut pas lire l'ancien mot de passe : **Nouveau mot de passe** en crée un temporaire, affiché une seule fois ; il faut le transmettre à la personne. Les dossiers de saisie sans compte de connexion ne sont pas listés. Le blocage et l'activité restent réservés aux comptes responsables.
 
 **Comment c'est appliqué** : le navigateur filtre l'affichage, mais **le vrai contrôle est dans le serveur** (`df-api`). Il ne renvoie jamais à un opérateur les collections d'argent ou le journal de sécurité (`READ_ADMIN_COLS`), retire le téléphone et le CV des autres personnes (`stripUser`), filtre les congés et évaluations par salarié, et refuse toute écriture non permise. Une règle de sécurité sans test qui échoue si on la retire est considérée comme absente.
 

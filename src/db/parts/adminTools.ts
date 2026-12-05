@@ -1,7 +1,7 @@
 // Magasin de données : Outils admin : sécurité 2 étapes, restauration, sauvegardes, audit, rapports, erreurs.
 // Ces méthodes sont ajoutées à la classe AppStore (db/store.ts) ; `this` est le magasin.
 // Utilisé par : db/store.ts. Pour modifier : changer ici ; une nouvelle méthode s'ajoute dans ce fichier, rien d'autre à toucher.
-import { cleanSuperCompanies, cleanSuperAdmins, cleanMaintenance, type SuperCompany, type SuperAdmin, type CompanyMaintenance } from '../../utils/superCompany';
+import { cleanSuperCompanies, cleanSuperAdmins, cleanSuperAccounts, cleanMaintenance, type SuperCompany, type SuperAdmin, type SuperAccount, type CompanyMaintenance } from '../../utils/superCompany';
 import type { AppStore } from '../store';
 import { defineMethods } from './define';
 import { checkReportRecord, cleanAutoReport, periodFromId, type AutoReportSetting, type ReportRecord } from '../../utils/autoReport';
@@ -127,6 +127,18 @@ export const adminToolsMethods = defineMethods({
   async superAdmins(): Promise<{ ok: boolean; error?: string; rows: SuperAdmin[] }> {
     const r = await this.api('super-admins');
     return r.ok ? { ok: true, rows: cleanSuperAdmins(r.data?.rows) } : { ok: false, error: r.data?.error || 'Erreur.', rows: [] };
+  },
+  async superAccounts(): Promise<{ ok: boolean; error?: string; rows: SuperAccount[] }> {
+    const r = await this.api('super-accounts');
+    return r.ok ? { ok: true, rows: cleanSuperAccounts(r.data?.rows) } : { ok: false, error: r.data?.error || 'Erreur.', rows: [] };
+  },
+  async superAccountUsername(b: { companyId: string; userId: string; username: string }): Promise<{ ok: boolean; error?: string }> {
+    const r = await this.api('super-account-username', { method: 'POST', body: JSON.stringify(b) });
+    return r.ok ? { ok: true } : { ok: false, error: r.data?.error || 'Modification impossible.' };
+  },
+  async superAccountReset(b: { companyId: string; userId: string }): Promise<{ ok: boolean; error?: string; username?: string; password?: string; sessionClosed?: boolean }> {
+    const r = await this.api('super-account-reset', { method: 'POST', body: JSON.stringify(b) });
+    return r.ok && typeof r.data?.password === 'string' ? { ok: true, username: String(r.data.username || ''), password: r.data.password, sessionClosed: r.data.sessionClosed !== false } : { ok: false, error: r.data?.error || 'Changement impossible.' };
   },
   async superAdminReset(b: { companyId: string; userId: string }): Promise<{ ok: boolean; error?: string; username?: string; password?: string }> {
     const r = await this.api('super-admin-reset', { method: 'POST', body: JSON.stringify(b) });

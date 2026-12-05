@@ -47,7 +47,7 @@ Chaque table `df_*` contient : `id` (texte), `data` (JSON), `updated_at`.
 - `df_security_logs` : alertes de sécurité
 - `df_advances` : ancien module d'avances (plus dans le menu)
 - `df_messages` : messagerie
-- `df_credentials` : pseudo et mot de passe chiffré. **Jamais envoyé au site.**
+- `df_credentials` : identifiant et empreinte du mot de passe. L'état normal ne l'envoie jamais au site ; la route réservée au maître renvoie seulement les identifiants, jamais le hash ni l'ancien mot de passe.
 - `df_settings` : Réglages généraux (une seule ligne `general`) ; contient aussi `company` (Conditions de l'entreprise, module 0) et `company_log` (historique, écrit par le serveur, admin seulement)
 - `df_resets` : demandes de mot de passe oublié en attente (mot de passe déjà chiffré)
 - `df_signups` : inscriptions en attente (mot de passe déjà chiffré)

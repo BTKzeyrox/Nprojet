@@ -2608,7 +2608,7 @@ const cleanSettingsRecord = (rec, existing, me, now) => {
 // ===== END COMPANY =====
 
 // ===== BEGIN AUDIT (journal d'audit : qui a fait quoi et quand ; lecture réservée à l'administrateur ; ce bloc est contrôlé par scripts/check-audit.ts) =====
-const AUDIT_ACTIONS = ["invoice_issue", "invoice_cancel", "invoice_pay", "delete", "tariff_change", "settings_change", "company_change", "cash_change", "invoice_void_payment", "user_create", "user_password", "signup_decision", "profile_decision", "reset_decision", "payroll_close", "payroll_reopen", "payroll_pay", "backup_now", "backup_restore", "mission_decision", "login_locked", "totp_on", "totp_off", "totp_reset", "backup_import", "accounting_sync", "accounting_post", "accounting_reverse", "accounting_close", "accounting_reopen", "access_request", "access_approved", "access_refused", "access_changed", "force_logout", "chat_mark", "chat_ephemeral", "super_company_create", "super_company_save", "super_company_admin", "super_admin_reset", "super_admin_block"];
+const AUDIT_ACTIONS = ["invoice_issue", "invoice_cancel", "invoice_pay", "delete", "tariff_change", "settings_change", "company_change", "cash_change", "invoice_void_payment", "user_create", "user_password", "signup_decision", "profile_decision", "reset_decision", "payroll_close", "payroll_reopen", "payroll_pay", "backup_now", "backup_restore", "mission_decision", "login_locked", "totp_on", "totp_off", "totp_reset", "backup_import", "accounting_sync", "accounting_post", "accounting_reverse", "accounting_close", "accounting_reopen", "access_request", "access_approved", "access_refused", "access_changed", "force_logout", "chat_mark", "chat_ephemeral", "super_company_create", "super_company_save", "super_company_admin", "super_admin_reset", "super_admin_block", "super_account_username", "super_account_reset"];
 const AUDIT_KEEP_DAYS = 365;
 const AUDIT_TARIFF_KEYS = ["price_per_million", "client_price_default_ar", "client_prices_by_type"];
 const AUDIT_SETTINGS_SKIP = ["company", "company_log", "budgets", "mission_templates", "health_acks", "stock_categories", "stock_spaces"];
@@ -3828,7 +3828,62 @@ async function superRoute(action: string, req: any, res: any, me: any) {
       await auditLog(me, old ? "super_company_save" : "super_company_create", { type: "company", id: rec.id, label: name }, old ? `État : ${status}` : "Entreprise créée");
       return res.json({ ok: true, company: rec });
     }
-    // ----- Contrôle des admins (liste, nouveau mot de passe, blocage, activité) : toujours un admin précis d'une entreprise précise -----
+    // ----- Comptes d'entreprise : identifiants visibles, aucun secret de connexion n'est renvoyé -----
+    if (action === "super-accounts" && req.method === "GET") {
+      const [list, { data: urows }, { data: credentials }] = await Promise.all([
+        companiesAll(), sbRaw.from(T.users).select("data, company_id"), sbRaw.from("df_credentials").select("user_id, username"),
+      ]);
+      const names = new Map(list.map((c: any) => [c.id, String(c.name)]));
+      const creds = new Map((credentials || []).map((c: any) => [String(c.user_id), String(c.username || "")]));
+      const roles = new Set(["admin", "employee", "accountant", "team_lead"]);
+      const rows = (urows || []).filter((r: any) => r.data && roles.has(String(r.data.role)) && r.data.id !== SUPER_ID && r.data.super !== true && creds.has(String(r.data.id)) && creds.get(String(r.data.id)))
+        .map((r: any) => ({ id: String(r.data.id), companyId: String(r.company_id), companyName: names.get(r.company_id) || String(r.company_id), username: creds.get(String(r.data.id)), name: String(r.data.name || creds.get(String(r.data.id))), role: String(r.data.role), status: r.data.status === "blocked" ? "blocked" : "active", online: !!r.data.is_online }));
+      rows.sort((a: any, b: any) => a.companyName.localeCompare(b.companyName) || a.name.localeCompare(b.name));
+      return res.json({ ok: true, rows });
+    }
+    if (action === "super-account-username" && req.method === "POST") {
+      const b = req.body || {}, co = String(b.companyId || ""), uid = String(b.userId || "");
+      const { data: row } = await sbRaw.from(T.users).select("data").eq("company_id", co).eq("id", uid).maybeSingle();
+      const u: any = row?.data;
+      if (!u || !["admin", "employee", "accountant", "team_lead"].includes(String(u.role)) || u.id === SUPER_ID || u.super === true) return res.status(404).json({ error: "Compte introuvable." });
+      const uname = String(b.username || "").trim().toLowerCase();
+      if (!/^[a-z0-9_.-]{3,30}$/.test(uname)) return res.status(400).json({ error: "Identifiant invalide (3 à 30 caractères : lettres, chiffres, point, tiret ou souligné)." });
+      const { data: cred, error: credReadError } = await sbRaw.from("df_credentials").select("user_id, username").eq("user_id", uid).maybeSingle();
+      if (credReadError) return res.status(500).json({ error: "Lecture du compte impossible." });
+      if (!cred) return res.status(404).json({ error: "Ce compte n'a pas d'identifiant de connexion." });
+      const oldUsername = String(cred.username || "");
+      if (uname === oldUsername) return res.json({ ok: true, username: oldUsername });
+      const { data: dup, error: dupError } = await sbRaw.from("df_credentials").select("user_id").eq("username", uname).maybeSingle();
+      if (dupError) return res.status(500).json({ error: "Vérification de l'identifiant impossible." });
+      if (dup && dup.user_id !== uid) return res.status(409).json({ error: "Cet identifiant est déjà utilisé." });
+      const now = new Date().toISOString();
+      const { error: updateCredError } = await sbRaw.from("df_credentials").update({ username: uname, updated_at: now }).eq("user_id", uid);
+      if (updateCredError) return res.status(500).json({ error: "Modification impossible." });
+      const next = { ...u, username: uname, force_logout_at: now };
+      const { error: updateUserError } = await sbRaw.from(T.users).upsert({ company_id: co, id: uid, data: next, updated_at: now });
+      if (updateUserError) {
+        await sbRaw.from("df_credentials").update({ username: oldUsername, updated_at: new Date().toISOString() }).eq("user_id", uid);
+        return res.status(500).json({ error: "Modification impossible." });
+      }
+      await auditLog(me, "super_account_username", { type: "user", id: uid, label: uname }, `Identifiant modifié : ${oldUsername} → ${uname}`);
+      return res.json({ ok: true, username: uname });
+    }
+    if (action === "super-account-reset" && req.method === "POST") {
+      const b = req.body || {}, co = String(b.companyId || ""), uid = String(b.userId || "");
+      const { data: row } = await sbRaw.from(T.users).select("data").eq("company_id", co).eq("id", uid).maybeSingle();
+      const u: any = row?.data;
+      if (!u || !["admin", "employee", "accountant", "team_lead"].includes(String(u.role)) || u.id === SUPER_ID || u.super === true) return res.status(404).json({ error: "Compte introuvable." });
+      const { data: cred, error: credReadError } = await sbRaw.from("df_credentials").select("user_id, username").eq("user_id", uid).maybeSingle();
+      if (credReadError) return res.status(500).json({ error: "Lecture du compte impossible." });
+      if (!cred) return res.status(404).json({ error: "Ce compte n'a pas de mot de passe." });
+      const pw = oneTimePw(), now = new Date().toISOString();
+      const { error: updateError } = await sbRaw.from("df_credentials").update({ password_hash: hashPw(pw) }).eq("user_id", uid);
+      if (updateError) return res.status(500).json({ error: "Changement impossible." });
+      const { error: userError } = await sbRaw.from(T.users).upsert({ company_id: co, id: uid, data: { ...u, force_logout_at: now }, updated_at: now });
+      await auditLog(me, "super_account_reset", { type: "user", id: uid, label: String(cred.username || u.username || "").slice(0, 80) }, `Mot de passe réinitialisé (${String(u.role)})${userError ? " ; déconnexion non confirmée" : ""}`);
+      return res.json({ ok: true, username: String(cred.username || u.username || ""), password: pw, sessionClosed: !userError }); // montré une fois ; aucun ancien mot de passe n'est lisible
+    }
+    // ----- Contrôle des admins (blocage, activité) : toujours un admin précis d'une entreprise précise -----
     if (action === "super-admins" && req.method === "GET") {
       const [list, { data: urows }] = await Promise.all([companiesAll(), sbRaw.from(T.users).select("data, company_id")]);
       const names = new Map(list.map((c: any) => [c.id, String(c.name)]));

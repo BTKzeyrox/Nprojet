@@ -1,5 +1,13 @@
 # TODO.md : liste à faire (Nprojet)
 
+## Comptes de connexion du Superadmin (2026-12-05)
+- [x] Contrôle > Comptes : voir/modifier l'identifiant et réinitialiser le mot de passe temporaire des responsables et employés disposant d'une connexion ; aucun ancien mot de passe ni hash n'est révélé.
+- [x] Côté serveur : routes réservées au maître, vérification de l'entreprise et de l'identifiant visé, identifiant unique, déconnexion forcée et journal d'audit sans mot de passe.
+- [x] Contrôles : `check:super` (13), `check:tenant` (31), `check:audit`, `check:guide` (17) et `npm run build` (aucune erreur).
+- [x] Sauvegarde n°153 prise le 2026-12-05 avant déploiement ; aucune sauvegarde expirée n'a été supprimée. Version active : `df-api` v115, source `115db3da655a9f1d2326beb1a6782560a96d62dc`.
+- [ ] Mise en ligne de `df-api` après le push du commit de cette fonctionnalité. Retour arrière : redéployer la version v115 depuis `115db3da655a9f1d2326beb1a6782560a96d62dc`. Le déploiement de `df-api` ne suit pas automatiquement le push Git.
+- [ ] Essai réel : modifier un identifiant d'employé, vérifier la reconnexion, réinitialiser son mot de passe et vérifier que l'ancien ne fonctionne plus.
+
 ## Accueil conversationnel (2026-12-04)
 - [x] Dans Messagerie > Assistant : notification cliquable, annonce de bienvenue au premier accès, quatre questions réglables avec résumé et confirmation, étapes suivies, liens vers les pages utiles et rappel de vérification.
 - [x] Les réglages existants sont enregistrés via le store actuel ; aucun schéma Supabase ni `df-api` modifié.

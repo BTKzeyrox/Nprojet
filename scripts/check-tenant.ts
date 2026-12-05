@@ -5,6 +5,9 @@ let ok = 0, bad = 0;
 const t = (n: string, c: boolean) => { if (c) ok++; else { bad++; console.log('ECHEC ' + n); } };
 const srv = r('supabase/functions/df-api/index.ts');
 const mig = r('supabase/migrations/20261130_company_scoped_keys_and_functions.sql');
+const superListRoute = srv.split('if (action === "super-accounts"')[1]?.split('if (action === "super-account-username"')[0] || '';
+const superUsernameRoute = srv.split('if (action === "super-account-username"')[1]?.split('if (action === "super-account-reset"')[0] || '';
+const superResetRoute = srv.split('if (action === "super-account-reset"')[1]?.split('// ----- Contrôle des admins')[0] || '';
 const set = srv.match(/const COMPANY_RPCS = new Set\(\[([^\]]*)\]/)?.[1].match(/"[a-z_]+"/g)?.map(x => x.replace(/"/g, '')) || [];
 t('filtre : lecture, modification et suppression filtrées par entreprise', /prop === "select"\) return \(\.\.\.a: any\[\]\) => t\.select\(\.\.\.a\)\.eq\("company_id", co\)/.test(srv) && /prop === "update"[^\n]*\.eq\("company_id", co\)/.test(srv) && /prop === "delete"[^\n]*\.eq\("company_id", co\)/.test(srv));
 t('filtre : insertion et upsert posent l\'entreprise (celle du client est écrasée)', /prop === "insert"[^\n]*stampRows/.test(srv) && /prop === "upsert"[^\n]*stampRows/.test(srv) && /\{ \.\.\.x, company_id: co \}/.test(srv));
@@ -36,6 +39,8 @@ t('inscription : seulement l\'Entreprise 1 ; les autres entreprises refusent tou
 t('inscription par code : le code du lien est bien lu par le serveur (query.code)', /code: url\.searchParams\.get\("code"\)/.test(srv));
 t('nouvelle entreprise : inscription fermée au départ (l\'admin crée ses comptes)', /old \? \{\} : \{ signup_open: false \}/.test(srv));
 t('contrôle des admins : seulement un admin précis d\'une entreprise précise (jamais le maître), mot de passe montré une fois sans être écrit dans le journal, blocage coupe les sessions', /action === "super-admin-reset" \|\| action === "super-admin-block" \|\| action === "super-admin-activity"/.test(srv) && /u\.role !== "admin" \|\| u\.id === SUPER_ID \|\| u\.super === true/.test(srv) && /auditLog\(me, "super_admin_reset", label, `Nouveau mot de passe \(\$\{String\(u\.username/.test(srv) && /blocked \? \{ force_logout_at: now \}/.test(srv));
+t('comptes Superadmin : liste sans hash, cible limitée au companyId transmis', /req\.method === "GET"/.test(superListRoute) && /select\("user_id, username"\)/.test(superListRoute) && /r\.data\.id !== SUPER_ID/.test(superListRoute) && !/password_hash/.test(superListRoute) && /\.eq\("company_id", co\)\.eq\("id", uid\)/.test(superUsernameRoute));
+t('comptes Superadmin : identifiant unique et réinitialisation sans fuite du hash ou de l’ancien mot de passe', /\.eq\("username", uname\)/.test(superUsernameRoute) && /force_logout_at: now/.test(superUsernameRoute) && /hashPw\(pw\)/.test(superResetRoute) && /password: pw, sessionClosed: !userError/.test(superResetRoute) && /Mot de passe réinitialisé \(\$\{String\(u\.role\)\}\)/.test(superResetRoute) && /select\("user_id, username"\)/.test(superResetRoute) && !/auditLog[^;]*\bpw\b/.test(superResetRoute));
 t('maître seul : journal des erreurs et d\'activité refusés aux admins', /SUPER_ONLY_ROUTES = new Set\(\["errors", "error-update", "audit-list"\]\)/.test(srv) && /SUPER_ONLY_ROUTES\.has\(action\) && !isSuperUser\(me\)/.test(srv));
 t('maître seul : réglages de maintenance et d\'erreurs verrouillés pour les admins, modifiables via super-company-maintenance', /if \(!isSuperUser\(me\)\) for \(const k of MAINT_KEYS\)/.test(srv) && /action === "super-company-maintenance"/.test(srv));
 console.log(`${ok}/${ok + bad} contrôles OK`);

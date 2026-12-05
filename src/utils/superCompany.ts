@@ -35,6 +35,24 @@ export function cleanSuperAdmins(rows: unknown): SuperAdmin[] {
   return out;
 }
 
+/** Compte d'entreprise vu par le maître : jamais de mot de passe ni de hash. */
+export type SuperAccountRole = 'admin' | 'accountant' | 'team_lead' | 'employee';
+export interface SuperAccount extends SuperAdmin { role: SuperAccountRole }
+export function cleanSuperAccounts(rows: unknown): SuperAccount[] {
+  if (!Array.isArray(rows)) return [];
+  const out: SuperAccount[] = [];
+  for (const r of rows) {
+    const o = (r && typeof r === 'object' ? r : {}) as Record<string, unknown>;
+    if (typeof o.id !== 'string' || typeof o.companyId !== 'string' || !o.id || !o.companyId) continue;
+    if (!['admin', 'accountant', 'team_lead', 'employee'].includes(String(o.role))) continue;
+    if (typeof o.username !== 'string' || !o.username) continue;
+    out.push({ id: o.id, companyId: o.companyId, companyName: typeof o.companyName === 'string' ? o.companyName : o.companyId,
+      username: o.username.slice(0, 30), name: typeof o.name === 'string' ? o.name.slice(0, 80) : o.username.slice(0, 80),
+      role: o.role as SuperAccountRole, status: o.status === 'blocked' ? 'blocked' : 'active', online: o.online === true });
+  }
+  return out;
+}
+
 /** Secours et maintenance d'une entreprise (réglés par le maître de contrôle seulement). */
 export interface CompanyMaintenance { maintenance_on: boolean; maintenance_message: string; err_max_per_session: number; retry_seconds: number; err_report_enabled: boolean; err_hide_details: boolean; err_report_button: boolean }
 export function cleanMaintenance(x: unknown): CompanyMaintenance {

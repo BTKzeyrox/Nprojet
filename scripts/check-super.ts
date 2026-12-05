@@ -1,6 +1,6 @@
 // Contrôle du maître de contrôle : règles pures + garde-fous du serveur et de l'écran (sans réseau). Lancer : npm run check:super
 import fs from 'node:fs';
-import { cleanSuperCompanies, hiddenCount } from '../src/utils/superCompany';
+import { cleanSuperAccounts, cleanSuperCompanies, hiddenCount } from '../src/utils/superCompany';
 const r = (p: string) => fs.readFileSync(new URL('../' + p, import.meta.url), 'utf8');
 let ok = 0, bad = 0;
 const t = (n: string, c: boolean) => { if (c) ok++; else { bad++; console.log('ECHEC ' + n); } };
@@ -16,5 +16,7 @@ t('serveur : aucun mot de passe écrit dans le dépôt', !/superadmin123/.test(s
 t('serveur : texte des pages refusé s\'il sort du format', /\^\[a-z0-9_,@\+-\]\{0,900\}\$/.test(srv));
 t('écran : arrivée directe sur Contrôle, rien d\'autre', /if \(currentUser\.super\) return/.test(r('src/App.tsx')));
 t('écran : 4 onglets', ['companies', 'bugs', 'health', 'activity'].every(k => r('src/views/super/ControlView.tsx').includes(`'${k}'`)));
+t('comptes : liste nettoyée sans hash ni mot de passe', cleanSuperAccounts([{ id: 'u1', companyId: 'c1', username: 'alice', role: 'employee', password_hash: 'secret', password: 'secret' }])[0]?.username === 'alice' && !('password_hash' in cleanSuperAccounts([{ id: 'u1', companyId: 'c1', username: 'alice', role: 'employee', password_hash: 'secret' }])[0]) && cleanSuperAccounts([{ id: 'u2', companyId: 'c1', role: 'employee' }]).length === 0);
+t('comptes : onglet nommé Comptes et panneau commun aux rôles', /t\('Comptes', 'Accounts'\)/.test(r('src/views/super/ControlView.tsx')) && /a\.role === 'employee'/.test(r('src/views/super/AdminsPanel.tsx')) && /data-super-account-edit-open/.test(r('src/views/super/AdminsPanel.tsx')));
 console.log(`${ok}/${ok + bad} contrôles OK`);
 process.exit(bad ? 1 : 0);

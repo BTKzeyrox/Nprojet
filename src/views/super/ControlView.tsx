@@ -1,5 +1,5 @@
 import { softReload } from '../../utils/softReload';
-// Page « Contrôle » du maître de contrôle (compte `superadmin`) : Entreprises, Bugs, Santé, Activité.
+// Page « Contrôle » du maître de contrôle (compte `superadmin`) : entreprises, comptes, bugs, santé, activité et sauvegardes.
 // Utilisé par : App.tsx (le compte super arrive ici et nulle part ailleurs). Le serveur refuse ces routes à tout autre compte.
 // Bugs / Santé / Activité reprennent les pages existantes (journal des erreurs, santé du site, journal d'audit) ; la liste « Entreprise regardée » choisit laquelle (lecture, via l'en-tête x-df-company).
 import { lazyRetry } from '../../utils/lazyRetry';
@@ -146,7 +146,7 @@ export const ControlView: React.FC<{ onLogout: () => void }> = ({ onLogout }) =>
   useEffect(() => { void db.superCompanies().then(r => { if (r.ok) setCos(r.rows); }); }, [tab]);
   useEffect(() => () => { void db.setViewCompany(''); }, []);
   const pick = async (id: string) => { setSwitching(true); setViewCo(id); await db.setViewCompany(id === (cos[0]?.id || 'c1') ? '' : id); setSwitching(false); };
-  const tabs: [Tab, string, React.ElementType][] = [['companies', t('Entreprises', 'Companies'), Building2], ['admins', 'Admins', Users], ['bugs', 'Bugs', Bug], ['health', t('Santé', 'Health'), Activity], ['activity', t('Activité', 'Activity'), ScrollText], ['data', t('Sauvegardes', 'Backups'), Database]];
+  const tabs: [Tab, string, React.ElementType][] = [['companies', t('Entreprises', 'Companies'), Building2], ['admins', t('Comptes', 'Accounts'), Users], ['bugs', 'Bugs', Bug], ['health', t('Santé', 'Health'), Activity], ['activity', t('Activité', 'Activity'), ScrollText], ['data', t('Sauvegardes', 'Backups'), Database]];
   return (
     <div className="min-h-screen" data-super-page>
       <header className="sticky top-0 z-30 bg-[#0b121b] border-b border-slate-700 px-3 sm:px-6 py-3 flex items-center gap-3">
