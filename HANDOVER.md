@@ -145,3 +145,6 @@ Plan détaillé et décisions : `TODO_MODULES.md` ; journal : `TODO.md` ; vue d'
 
 ## 13. Comptes de connexion du Superadmin (2026-12-05)
 Contrôle > Comptes liste les responsables et employés avec identifiants de connexion ; `df-api` expose `super-accounts`, `super-account-username` et `super-account-reset`, réservées au maître. L'ancien mot de passe n'est jamais lisible ; le nouveau temporaire est révélé une fois. Tests : `check:super`, `check:tenant`, `check:audit`, `check:guide` et build. **Avant déploiement :** sauvegarde n°153 prise le 2026-12-05 ; base active `df-api` v115, commit `115db3da655a9f1d2326beb1a6782560a96d62dc`. Le diff `df-api/index.ts` depuis v115 ne contient que cette fonctionnalité. Après push, déployer un wrapper qui importe le commit du nouveau code ; retour : redéployer le wrapper de v115.
+
+## 14. Comptes Superadmin — mise en ligne (2026-12-05)
+`df-api` est ACTIVE en v116 ; son wrapper importe le commit `6aa5114b3c7953962c87aac95dab8ebb8b0aaf0c` et conserve `verify_jwt=false`. Sauvegarde avant déploiement : n°153 (43 tables, 537 611 octets). Retour arrière : redéployer un wrapper important `115db3da655a9f1d2326beb1a6782560a96d62dc` (v115). L’essai à l’écran avec un compte réel reste à faire ; aucun identifiant ni mot de passe d’employé n’a été modifié pendant le déploiement.

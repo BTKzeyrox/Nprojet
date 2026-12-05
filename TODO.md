@@ -4,8 +4,8 @@
 - [x] Contrôle > Comptes : voir/modifier l'identifiant et réinitialiser le mot de passe temporaire des responsables et employés disposant d'une connexion ; aucun ancien mot de passe ni hash n'est révélé.
 - [x] Côté serveur : routes réservées au maître, vérification de l'entreprise et de l'identifiant visé, identifiant unique, déconnexion forcée et journal d'audit sans mot de passe.
 - [x] Contrôles : `check:super` (13), `check:tenant` (31), `check:audit`, `check:guide` (17) et `npm run build` (aucune erreur).
-- [x] Sauvegarde n°153 prise le 2026-12-05 avant déploiement ; aucune sauvegarde expirée n'a été supprimée. Version active : `df-api` v115, source `115db3da655a9f1d2326beb1a6782560a96d62dc`.
-- [ ] Mise en ligne de `df-api` après le push du commit de cette fonctionnalité. Retour arrière : redéployer la version v115 depuis `115db3da655a9f1d2326beb1a6782560a96d62dc`. Le déploiement de `df-api` ne suit pas automatiquement le push Git.
+- [x] Sauvegarde n°153 prise le 2026-12-05 avant déploiement ; aucune sauvegarde expirée n'a été supprimée. Version serveur de départ : `df-api` v115, source `115db3da655a9f1d2326beb1a6782560a96d62dc`.
+- [x] Mise en ligne vérifiée : `df-api` v116 ACTIVE, wrapper important `6aa5114b3c7953962c87aac95dab8ebb8b0aaf0c`, `verify_jwt=false`. Retour arrière : redéployer v115 depuis `115db3da655a9f1d2326beb1a6782560a96d62dc`.
 - [ ] Essai réel : modifier un identifiant d'employé, vérifier la reconnexion, réinitialiser son mot de passe et vérifier que l'ancien ne fonctionne plus.
 
 ## Accueil conversationnel (2026-12-04)
