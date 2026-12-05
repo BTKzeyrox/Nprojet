@@ -8,5 +8,6 @@ ok(/min-h-\[44px\]/.test(f) && /max-\[379px\]:hidden/.test(f), 'publication : zo
 ok((d.match(/id: 'demo_n\d+'/g) || []).length >= 10 && (d.match(/id: 'demo_nc\d+'/g) || []).length >= 20, 'démo : au moins 10 publications et 20 commentaires');
 ok(/id: 'demo_n1'.*Bienvenue dans Gestion Pro/.test(d) && /Nouvelle règle de justificatif/.test(d) && /Objectif du mois atteint/.test(d), 'démo : les 4 publications d\'origine sont gardées');
 ok(/news\.sort\(/.test(d), 'démo : les plus récentes d\'abord');
+ok(/data-count="loves"[^\n]*<\/span>\}<span data-btn-label>J’adore/.test(f) && /data-count="comments"[^\n]*<\/span>\}<span data-btn-label>Commenter/.test(f) && /data-count="shares"[^\n]*<\/span>\}<span data-btn-label>Partager/.test(f), 'publication : le chiffre est avant le texte');
 console.log(`\n${n - fails}/${n} contrôles réussis`);
 if (fails) process.exit(1);
