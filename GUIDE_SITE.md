@@ -1445,6 +1445,7 @@ Un fichier nouveau ou changé de rôle met son en-tête à jour dans le même co
 | `npm run check:tasks-store` | Essai de la liste de tâches côté site (store + écrans), sans réseau. Lancer : npm run check:tasks-store |
 | `npm run check:templates-store` | Essai des modèles de mission côté site (store + écrans), sans réseau. Lancer : npm run check:templates-store |
 | `npm run check:deadlines-store` | Essai de la date limite et de la priorité côté site (store + pastille + champs), sans réseau. Lancer : npm run check:deadlines-store |
+| `npm run check:news-labels` | Actualités : les boutons J'adore / Commenter / Partager ont leur texte visible, pas seulement une icône (BTK, 2026-12-05). |
 | `npm run check:feed-scroll` | Actualités : la position du fil est gardée quand on change de page et rétablie au retour (pas de retour tout en haut). |
 | `npm run check:shortcuts` | Raccourcis clavier de l'ordinateur (BTK, 2026-11-08) : jamais pendant l'écriture, navigateur intact, liste affichée = liste qui marche. |
 | `npm run check:assistant-memory` | Mémoire de l'assistant (BTK, 2026-11-08) : comprendre « mémorise », enregistrer tel quel, relire, oublier avec confirmation, jamais de faux « C'est noté ». |

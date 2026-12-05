@@ -273,7 +273,7 @@ const PostCard: React.FC<{ post: NewsPost; me: User; isAdmin: boolean; light: bo
     setBusy(false);
   };
 
-  const btn = `flex-1 min-w-0 flex items-center justify-center gap-1.5 px-1.5 py-2 text-sm font-semibold whitespace-nowrap rounded-lg transition-colors disabled:opacity-50 ${light ? 'hover:bg-slate-100' : 'hover:bg-white/5'}`;
+  const btn = `flex-1 min-w-0 flex items-center justify-center gap-1 sm:gap-1.5 px-0.5 sm:px-1.5 min-h-[44px] py-2 text-[12.5px] min-[400px]:text-sm font-semibold whitespace-nowrap rounded-lg transition-colors disabled:opacity-50 ${light ? 'hover:bg-slate-100' : 'hover:bg-white/5'}`;
 
   // Un commentaire (ou une réponse) : « Répondre » ouvre la zone d'écriture avec le nom de la personne
   const renderComment = (c: NewsComment, isReply: boolean) => {
@@ -399,12 +399,12 @@ const PostCard: React.FC<{ post: NewsPost; me: User; isAdmin: boolean; light: bo
       )}
 
       {published && (<>
-      <div className={`flex flex-nowrap items-center gap-0.5 border-t pt-2 ${light ? 'border-slate-200' : 'border-slate-700'}`}>
+      <div className={`flex flex-nowrap items-center gap-1 border-t pt-2 ${light ? 'border-slate-200' : 'border-slate-700'}`}>
         <button type="button" disabled={busy} onClick={() => { if (!loved) playUiSound('like'); void run(() => db.toggleLoveNews(post.id)); }} className={`${btn} ${loved ? 'text-red-500' : ''}`} aria-pressed={loved} aria-label="J’adore" title="J’adore">
-          <Heart className="w-4 h-4 shrink-0" fill={loved ? 'currentColor' : 'none'} />{post.loves.length > 0 && <span data-count="loves" className="tabular-nums">{post.loves.length}</span>}
+          <Heart className="w-4 h-4 shrink-0 max-[379px]:hidden" fill={loved ? 'currentColor' : 'none'} /><span data-btn-label>J’adore</span>{post.loves.length > 0 && <span data-count="loves" className="tabular-nums text-xs opacity-80 ml-0.5">{post.loves.length}</span>}
         </button>
-        <button type="button" data-comment-toggle aria-expanded={open} aria-label="Commenter" title="Commenter" onClick={() => { if (open) setReply(null); setOpen(v => !v); }} className={btn}><MessageCircle className="w-4 h-4 shrink-0" />{post.comments.length > 0 && <span data-count="comments" className="tabular-nums">{post.comments.length}</span>}</button>
-        <button type="button" onClick={fb('share', share)} data-share-open aria-label="Partager" title="Partager" className={btn}><Share2 className="w-4 h-4 shrink-0" />{post.shares > 0 && <span data-count="shares" className="tabular-nums">{post.shares}</span>}</button>
+        <button type="button" data-comment-toggle aria-expanded={open} aria-label="Commenter" title="Commenter" onClick={() => { if (open) setReply(null); setOpen(v => !v); }} className={btn}><MessageCircle className="w-4 h-4 shrink-0 max-[379px]:hidden" /><span data-btn-label>Commenter</span>{post.comments.length > 0 && <span data-count="comments" className="tabular-nums text-xs opacity-80 ml-0.5">{post.comments.length}</span>}</button>
+        <button type="button" onClick={fb('share', share)} data-share-open aria-label="Partager" title="Partager" className={btn}><Share2 className="w-4 h-4 shrink-0 max-[379px]:hidden" /><span data-btn-label>Partager</span>{post.shares > 0 && <span data-count="shares" className="tabular-nums text-xs opacity-80 ml-0.5">{post.shares}</span>}</button>
       </div>
       </>)}
 
