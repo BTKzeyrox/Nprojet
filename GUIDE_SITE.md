@@ -1018,6 +1018,7 @@ Versions du serveur en ligne : voir `AI_STUDIO.md` (chaque déploiement note la 
 | `ErrorBoundary.tsx` | Écran de secours quand une page plante : numéro d'incident, boutons Réessayer, vider le cache, copier le rapport et se déconnecter. |
 | `FileViewerModal.tsx` | Visionneuse plein écran de fiches (PDF, texte) avec Retour, Télécharger, Ouvrir à part et Supprimer. |
 | `FilterBar.tsx` | Barre de filtres commune (M22.7) : une rangée de boutons, même style et même place sur toutes les pages, un chiffre sur chacun ; à 0 le filtre reste visible mais grisé. |
+| `FilterPicker.tsx` | Filtre en champ fermé : un bouton qui montre le choix actuel, la liste s'ouvre au toucher (feuille soignée, grandes lignes). |
 | `FontSizePicker.tsx` | Choix de la taille du texte de l'application, en quatre boutons. |
 | `GhostBanner.tsx` | Mode fantôme / accès réel (maître de contrôle) : une petite icône dans l'en-tête (rien ne recouvre la page) ouvre un menu pour changer de mode ou quitter. |
 | `GoalsPanel.tsx` | Cartes du responsable : objectifs du mois en jauges (GoalsBars), prévision de fin de mois (ForecastCard) et liste des alertes (AlertsList). |
@@ -1282,6 +1283,7 @@ Un fichier nouveau ou changé de rôle met son en-tête à jour dans le même co
 | `npm run check:live-status` | Contrôle du statut EN DIRECT (En cours / En ligne / En pause / Hors ligne) et de son affichage (messagerie, gestion des employés, calendrier global, |
 | `npm run check:news-notif` | Cloche de notifications : publications (Actualités). Sans serveur : le store est remplacé par une liste de publications d'essai. |
 | `npm run check:server-clock` | Horloge du serveur : un appareil dont l'horloge avance ou retarde ne doit plus fausser « En ligne / Hors ligne ». |
+| `npm run check:filter-picker` | Calendrier sur mobile / tablette : Vacation, Statut du mois, Congés et Mission sont des champs fermés (feuille au toucher) (BTK, 2026-12-05). |
 | `npm run check:calendar-global` | Contrôle du calendrier GLOBAL (tous les employés) : mois, résumé, vue du jour, filtre congés. Pur, sans réseau. |
 | `npm run check:news-access` | Contrôle des actualités : qui publie, modifie, voit (règles du site = copie du serveur) + protections du serveur. Lancer : npm run check:news-access |
 | `npm run check:attendance-view` | Contrôle de l'arrivée, du départ et de la pastille en ligne / hors ligne. Lancer : npm run check:attendance-view |

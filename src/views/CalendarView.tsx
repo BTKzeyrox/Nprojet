@@ -2,6 +2,7 @@
 // Utilisé par : App.tsx et prefetch.ts.
 // Pour modifier : les données viennent de db (posts, users, avances, congés) ; la vue globale s'ouvre avec selectedId 'all' et le détail d'un jour est partagé par l'onglet et la fenêtre du mois.
 import { isOpenMission, isWorkLine } from '../utils/postPay';
+import { FilterPicker } from '../components/FilterPicker';
 import React, { useState, useEffect, useMemo } from 'react';
 import { dayStatus, dayLabelOverride, objectiveWord } from '../utils/dayStatus';
 import { payModeFor } from '../utils/postPay';
@@ -615,7 +616,8 @@ export const CalendarView: React.FC<CalendarViewProps> = ({ currentUser, onSelec
             <div className="space-y-3 pt-3">
               {showShift(db.getSettings()) && <div>
                 <div className={`text-[11px] font-semibold mb-1.5 ${sub}`}>Vacation</div>
-                <div className="flex flex-wrap gap-1.5">
+                <FilterPicker className="lg:hidden" light={L} title="Vacation" value={shiftFilter} onChange={v => setShiftFilter(v as typeof shiftFilter)} options={[{ value: 'all', label: 'Tous' }, { value: 'day', label: 'Jour', icon: <Sun className="w-4 h-4" /> }, { value: 'night', label: 'Nuit', icon: <Moon className="w-4 h-4" /> }]} />
+                <div className="hidden lg:flex flex-wrap gap-1.5">
                   <button onClick={() => setShiftFilter('all')} className={pill(shiftFilter === 'all')}>Tous</button>
                   <button onClick={() => setShiftFilter('day')} className={pill(shiftFilter === 'day')}><Sun className="w-3.5 h-3.5" /> Jour</button>
                   <button onClick={() => setShiftFilter('night')} className={pill(shiftFilter === 'night')}><Moon className="w-3.5 h-3.5" /> Nuit</button>
@@ -623,7 +625,8 @@ export const CalendarView: React.FC<CalendarViewProps> = ({ currentUser, onSelec
               </div>}
               <div>
                 <div className={`text-[11px] font-semibold mb-1.5 ${sub}`}>Statut du mois</div>
-                <div className="flex flex-wrap gap-1.5">
+                <FilterPicker className="lg:hidden" light={L} title="Statut du mois" value={statusFilter} onChange={v => setStatusFilter(v as typeof statusFilter)} options={[{ value: 'all', label: 'Tous' }, ...(['objective_reached', 'late', 'absent', 'leave', 'in_progress', 'test'] as DayStatus[]).map(st => ({ value: st, label: st === 'objective_reached' ? objWord : STATUS_META[st].label, icon: <StatusIcon status={st} className="w-4 h-4" /> }))]} />
+                <div className="hidden lg:flex flex-wrap gap-1.5">
                   <button onClick={() => setStatusFilter('all')} className={pill(statusFilter === 'all')}>Tous</button>
                   {(['objective_reached', 'late', 'absent', 'leave', 'in_progress', 'test'] as DayStatus[]).map(st => (
                     <button key={st} onClick={() => setStatusFilter(st)} className={pill(statusFilter === st)}><StatusIcon status={st} className="w-3.5 h-3.5" /> {st === 'objective_reached' ? objWord : STATUS_META[st].label}</button>
@@ -632,7 +635,8 @@ export const CalendarView: React.FC<CalendarViewProps> = ({ currentUser, onSelec
               </div>
               <div>
                 <div className={`text-[11px] font-semibold mb-1.5 ${sub}`}>Congés</div>
-                <div className="flex flex-wrap gap-1.5">
+                <FilterPicker className="lg:hidden" light={L} title="Congés" value={leaveFilter} onChange={v => setLeaveFilter(v as typeof leaveFilter)} options={[{ value: 'all', label: 'Tous' }, { value: 'approved', label: 'Acceptés', icon: <CalendarOff className="w-4 h-4" /> }, { value: 'pending', label: 'En attente', icon: <Hourglass className="w-4 h-4" /> }]} />
+                <div className="hidden lg:flex flex-wrap gap-1.5">
                   <button type="button" onClick={() => setLeaveFilter('all')} className={pill(leaveFilter === 'all')}>Tous</button>
                   <button type="button" onClick={() => setLeaveFilter('approved')} className={pill(leaveFilter === 'approved')} data-testid="leave-filter-approved"><CalendarOff className="w-3.5 h-3.5" /> Acceptés</button>
                   <button type="button" onClick={() => setLeaveFilter('pending')} className={pill(leaveFilter === 'pending')} data-testid="leave-filter-pending"><Hourglass className="w-3.5 h-3.5" /> En attente</button>
@@ -640,10 +644,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({ currentUser, onSelec
               </div>
               <div>
                 <div className={`text-[11px] font-semibold mb-1.5 ${sub}`}>Mission</div>
-                <select aria-label="Filtrer par client" value={clientFilter} onChange={e => setClientFilter(e.target.value)} className={field}>
-                  <option value="all">Toutes les missions</option>
-                  {clientNames.map(c => (<option key={c} value={c}>{c}</option>))}
-                </select>
+                <FilterPicker light={L} title="Mission" value={clientFilter} onChange={setClientFilter} testId="client-filter" options={[{ value: 'all', label: 'Toutes les missions' }, ...clientNames.map(c => ({ value: c, label: c }))]} />
               </div>
               {(search || shiftFilter !== 'all' || statusFilter !== 'all' || clientFilter !== 'all' || leaveFilter !== 'all') && (
                 <button onClick={() => { setSearch(''); setShiftFilter('all'); setStatusFilter('all'); setClientFilter('all'); setLeaveFilter('all'); }} className={`w-full rounded-lg border py-2 text-xs font-semibold cursor-pointer ${L ? 'border-slate-300 text-slate-700 hover:bg-slate-100' : 'border-slate-600 text-slate-300 hover:bg-white/10'}`}>

@@ -128,6 +128,7 @@
     "check:live-status": "npx --yes tsx scripts/check-live-status.tsx",
     "check:news-notif": "esbuild scripts/check-news-notif.ts --bundle --platform=node --format=esm --packages=external --target=node20 --define:import.meta.env={} --log-level=error --outfile=node_modules/.cache/check-news-notif.mjs && node node_modules/.cache/check-news-notif.mjs",
     "check:server-clock": "npx --yes tsx scripts/check-server-clock.ts",
+    "check:filter-picker": "npx --yes tsx scripts/check-filter-picker.ts",
     "check:calendar-global": "npx --yes tsx scripts/check-calendar-global.ts",
     "check:news-access": "npx --yes tsx scripts/check-news-access.ts",
     "check:attendance-view": "npx --yes tsx scripts/check-attendance-view.ts",
