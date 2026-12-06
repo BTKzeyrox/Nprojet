@@ -1,6 +1,6 @@
 // Interrupteur de modules : le maître peut cacher une page ou désactiver un menu complet (rien n'est supprimé, les données restent).
 // Règles pures : pas d'écran, pas de serveur. Contrôlé par `npm run check:modules`.
-// Le maître (page Contrôle) peut tout cacher, y compris Actualités, Employés, Trésorerie, Comptabilité et Réglages (rien n'est supprimé, il peut les rendre). Santé du site, Journal des erreurs et Sécurité vivent dans Réglages : ils suivent Réglages.
+// Le maître (page Contrôle) peut tout cacher, y compris Actualités, Employés, Trésorerie, Comptabilité et Réglages (rien n'est supprimé, il peut les rendre). Santé du site, Journal des erreurs et Sécurité ont leur propre interrupteur (groupe « Autres pages »). Seul le profil reste toujours visible.
 export interface HideableModule { id: string; fr: string; en: string; group: 'work' | 'money' | 'team' | 'talk' }
 
 export const HIDEABLE_MODULES: HideableModule[] = [
@@ -30,6 +30,9 @@ export const HIDEABLE_MODULES: HideableModule[] = [
   { id: 'accounting', fr: 'Comptabilité', en: 'Accounting', group: 'money' },
   { id: 'worksheet', fr: 'Feuille du jour', en: 'Daily sheet', group: 'work' },
   { id: 'settings', fr: 'Réglages', en: 'Settings', group: 'talk' },
+  { id: 'health', fr: 'Santé du site', en: 'Site health', group: 'work' },
+  { id: 'errors', fr: 'Journal des erreurs', en: 'Error log', group: 'work' },
+  { id: 'security', fr: 'Sécurité (surveillance)', en: 'Security (monitoring)', group: 'work' },
 ];
 
 /** Menus contenant au moins une page réglable. Réglage distinct des interrupteurs de pages. */
@@ -89,7 +92,7 @@ export const isViewHidden = (csv: unknown, view: string, role?: unknown, menuGro
 
 // Préréglage « Boutique » (M22.9) : un petit commerce garde Stock, Clients, Argent, Messages ; le reste est caché (rien n'est supprimé).
 // Toujours visibles quand même : Actualités, Équipe (Employés), Argent > Trésorerie / Comptabilité, Contrôle (réglages, santé).
-export const BOUTIQUE_KEEP = ['feed', 'employees', 'treasury', 'accounting', 'worksheet', 'settings', 'clients', 'invoices', 'pos', 'storage', 'purchasing', 'stats', 'chat', 'calendar'] as const;
+export const BOUTIQUE_KEEP = ['health', 'errors', 'security', 'feed', 'employees', 'treasury', 'accounting', 'worksheet', 'settings', 'clients', 'invoices', 'pos', 'storage', 'purchasing', 'stats', 'chat', 'calendar'] as const;
 export const boutiqueHidden = (): string => hiddenToCsv(HIDEABLE_MODULES.map(m => m.id).filter(id => !(BOUTIQUE_KEEP as readonly string[]).includes(id)));
 /** La liste cachée actuelle est-elle exactement « Boutique » ? (même ordre ou non) */
 export const isBoutique = (csv: unknown): boolean => { const a = parseHidden(csv).slice().sort().join(), b = boutiqueHidden().split(',').sort().join(); return a === b; };

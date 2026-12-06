@@ -31,7 +31,7 @@ import { MENU_ROWS } from '../src/utils/menuPages';
 const rowIds = MENU_ROWS.flatMap(g => g.rows.map(x => x.hide));
 ok(rowIds.every(id => HIDEABLE_MODULES.some(m => m.id === id)) && new Set(rowIds).size === rowIds.length, 'réglages : chaque page du sélecteur a un seul interrupteur');
 ok(/data-menu-toggle=\{g\.group\}/.test(cc) && /menuRuleId\(g\.group\)/.test(cc) && /Individual page settings are preserved/.test(cc), 'réglages : interrupteur de menu séparé des pages, avec conservation des réglages individuels');
-ok(/data-menu-disabled/.test(cc) && /g\.group !== 'operator'/.test(cc), 'réglages : le groupe artificiel « Vue de l’employé » n’est pas présenté comme un menu réel');
+ok(/data-menu-disabled/.test(cc) && /g\.group === 'operator'/.test(cc) && /g\.group === 'other'/.test(cc), 'réglages : le groupe artificiel « Vue de l’employé » n’est pas présenté comme un menu réel');
 ok(/saving\?: boolean/.test(cc) && /data-pages-saving/.test(cc) && /animate-spin/.test(cc), 'réglages : chargement animé pendant l’enregistrement');
 ok(/disabled=\{saving\}/.test(cc), 'réglages : actions désactivées pendant l’enregistrement');
 console.log(f ? `${f} ÉCHEC(S) sur ${t}` : `${t}/${t} contrôles réussis`); process.exit(f ? 1 : 0);

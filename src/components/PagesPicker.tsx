@@ -79,7 +79,7 @@ export const PagesPicker: React.FC<{ csv: string; lang: 'fr' | 'en'; onChange: (
           const rows = g.rows.filter(r => !needle || `${r.fr} ${r.en}`.toLowerCase().includes(needle));
           if (!rows.length) return null;
           const shownCount = g.rows.filter(r => stateOf(r.hide) === 'shown').length;
-          const groupId = menuRuleId(g.group); const menuDisabled = g.group !== 'operator' && rules.all.includes(groupId);
+          const groupId = menuRuleId(g.group); const noMenuSwitch = g.group === 'operator' || g.group === 'other'; const menuDisabled = !noMenuSwitch && rules.all.includes(groupId);
           const open = needle ? true : !!openG[g.group];
           return (
             <fieldset key={g.group} className="rounded-xl border border-slate-700/80 overflow-hidden" data-menu-pages-group={g.group} data-menu-disabled={menuDisabled ? 'true' : 'false'}>
@@ -89,7 +89,7 @@ export const PagesPicker: React.FC<{ csv: string; lang: 'fr' | 'en'; onChange: (
                   <span className="text-sm font-bold text-slate-100">{t(g.fr, g.en)}</span>
                   <span className="flex items-center gap-2 text-[11px] font-mono text-slate-400" data-menu-group-count>{shownCount}/{g.rows.length} {t('pages affichées', 'pages shown')}<ChevronDown className={`w-4 h-4 transition-transform ${open ? 'rotate-180' : ''}`} /></span>
                 </button>
-                {g.group !== 'operator' && <button type="button" disabled={saving} role="switch" aria-checked={!menuDisabled} aria-label={t(`Menu ${g.fr}`, `${g.en} menu`)} data-menu-toggle={g.group} onClick={() => toggleMenu(g.group, menuDisabled)} className={`relative shrink-0 w-14 h-8 rounded-full transition-colors cursor-pointer disabled:cursor-wait disabled:opacity-60 ${menuDisabled ? 'bg-slate-600' : 'bg-emerald-500'}`}>
+                {!noMenuSwitch && <button type="button" disabled={saving} role="switch" aria-checked={!menuDisabled} aria-label={t(`Menu ${g.fr}`, `${g.en} menu`)} data-menu-toggle={g.group} onClick={() => toggleMenu(g.group, menuDisabled)} className={`relative shrink-0 w-14 h-8 rounded-full transition-colors cursor-pointer disabled:cursor-wait disabled:opacity-60 ${menuDisabled ? 'bg-slate-600' : 'bg-emerald-500'}`}>
                   <span className={`absolute top-1 left-1 w-6 h-6 rounded-full bg-white shadow transition-transform ${menuDisabled ? '' : 'translate-x-6'}`} />
                 </button>}
               </div>

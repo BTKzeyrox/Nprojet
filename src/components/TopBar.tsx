@@ -21,6 +21,7 @@ import { setNavTarget, setChatThread } from '../utils/navTarget';
 import { setStorageIntent } from '../utils/storageNav';
 import { beepIfEnabled } from '../utils/notifSound';
 import { readCompany } from '../utils/companyRules';
+import { isViewHidden } from '../utils/moduleSwitch';
 import { menuFor, placeOf } from '../utils/menuGroups';
 import { mergedFor, useMenuMode } from '../utils/menuMode';
 import { goToTab } from '../utils/menuNav';
@@ -333,7 +334,7 @@ export const TopBar: React.FC<TopBarProps> = ({ currentUser, onOpenMenu, onNavig
         </div>
             )}
           </div>
-          {([['dashboard', 'Centre de contrôle', LayoutDashboard, 0, 'flex', true], ['chat', 'Messages', MessageSquare, chatUnread, 'flex', false]] as const).map(([view, label, Icon, n, visibility, isDashboard]) => (
+          {([['dashboard', 'Centre de contrôle', LayoutDashboard, 0, 'flex', true], ['chat', 'Messages', MessageSquare, chatUnread, 'flex', false]] as const).filter(([view]) => !isViewHidden(readCompany(db.getSettings().company).modules.hidden, view, currentUser.role)).map(([view, label, Icon, n, visibility, isDashboard]) => (
             <button
               key={view}
               type="button"
