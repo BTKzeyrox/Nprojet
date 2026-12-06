@@ -93,6 +93,7 @@ export const PagesPicker: React.FC<{ csv: string; lang: 'fr' | 'en'; onChange: (
                   <span className={`absolute top-1 left-1 w-6 h-6 rounded-full bg-white shadow transition-transform ${menuDisabled ? '' : 'translate-x-6'}`} />
                 </button>}
               </div>
+              {g.group === 'settings' && !menuDisabled && <p data-settings-warning className="px-3 py-2 text-[11px] text-amber-300 bg-amber-500/5">{t('Attention : si Réglages est caché, l\'administrateur de l\'entreprise ne peut plus changer ses réglages. Tu peux le rendre ici.', 'Careful: if Settings is hidden, the company admin can no longer change their settings. You can show it again here.')}</p>}
               {menuDisabled && <p className="px-3 py-2 text-[11px] text-amber-300 bg-amber-500/5">{t('Menu et pages désactivés. Les réglages individuels des pages sont conservés.', 'Menu and pages disabled. Individual page settings are preserved.')}</p>}
               {open && <div className="p-2 space-y-2">
                 {rows.map(r => {

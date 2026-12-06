@@ -11,5 +11,5 @@ export const MENU_ROWS: { group: string; fr: string; en: string; rows: Row[] }[]
   })).filter(g => g.rows.length > 0).concat([{ group: 'operator', fr: 'Vue de l\'employé', en: 'Employee view', rows: [{ hide: 'my-performance', fr: 'Ma performance', en: 'My performance' }] }]);
 })();
 /** Les pages qu'on ne peut pas cacher (jamais) : pour le dire clairement à l'écran. */
-export const ALWAYS_SHOWN = { fr: 'Actualités, Employés, Trésorerie, Comptabilité, Santé du site, Journal des erreurs, Sécurité, Réglages', en: 'News, Employees, Treasury, Accounting, Site health, Error log, Security, Settings' };
+export const ALWAYS_SHOWN = { fr: 'Contrôle (page du maître)', en: 'Control (master page)' };
 

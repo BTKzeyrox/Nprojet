@@ -13,16 +13,16 @@ const tab = (id: string, fr: string, en: string, extra: Partial<MenuTab> = {}): 
 
 /** Le menu du responsable (toutes les pages). Les autres rôles en voient une partie (voir menuFor). */
 export const ADMIN_GROUPS: MenuGroup[] = [
-  { id: 'feed', fr: 'Actualités', en: 'News', tabs: [tab('feed', 'Actualités', 'News')] },
-  { id: 'missions', fr: 'Missions', en: 'Missions', tabs: [tab('validations', 'À valider', 'To approve', { hide: 'validations' }), tab('grid', 'Tableau des missions', 'Mission board', { hide: 'grid' }), tab('history', 'Historique', 'History', { hide: 'history' }), tab('worksheet', 'Feuille du jour', 'Daily sheet'), tab('stats', 'Statistiques', 'Statistics', { hide: 'stats', hideIfAll: ['validations', 'grid', 'history'] })] },
-  { id: 'team', fr: 'Équipe', en: 'Team', tabs: [tab('employees', 'Employés', 'Operators'), tab('active-post', 'Sessions', 'Sessions', { hide: 'active-post' }), tab('performance', 'Performance', 'Performance', { hide: 'performance' }), tab('hr', 'Ressources humaines', 'Human resources', { hide: 'hr' }), tab('advances', 'Paie', 'Payroll', { hide: 'advances' })] },
+  { id: 'feed', fr: 'Actualités', en: 'News', tabs: [tab('feed', 'Actualités', 'News', { hide: 'feed' })] },
+  { id: 'missions', fr: 'Missions', en: 'Missions', tabs: [tab('validations', 'À valider', 'To approve', { hide: 'validations' }), tab('grid', 'Tableau des missions', 'Mission board', { hide: 'grid' }), tab('history', 'Historique', 'History', { hide: 'history' }), tab('worksheet', 'Feuille du jour', 'Daily sheet', { hide: 'worksheet' }), tab('stats', 'Statistiques', 'Statistics', { hide: 'stats', hideIfAll: ['validations', 'grid', 'history'] })] },
+  { id: 'team', fr: 'Équipe', en: 'Team', tabs: [tab('employees', 'Employés', 'Operators', { hide: 'employees' }), tab('active-post', 'Sessions', 'Sessions', { hide: 'active-post' }), tab('performance', 'Performance', 'Performance', { hide: 'performance' }), tab('hr', 'Ressources humaines', 'Human resources', { hide: 'hr' }), tab('advances', 'Paie', 'Payroll', { hide: 'advances' })] },
   { id: 'clients', fr: 'Clients', en: 'Clients', tabs: [tab('clients', 'Clients', 'Clients', { hide: 'clients' }), tab('invoices', 'Facturation', 'Invoicing', { hide: 'invoices' })] },
-  { id: 'money', fr: 'Argent', en: 'Money', tabs: [{ id: 'finance', view: 'stats', statsTab: 'finance', hide: 'stats', fr: 'Finances', en: 'Finances' }, tab('treasury', 'Trésorerie', 'Treasury'), tab('accounting', 'Comptabilité', 'Accounting')] },
+  { id: 'money', fr: 'Argent', en: 'Money', tabs: [{ id: 'finance', view: 'stats', statsTab: 'finance', hide: 'stats', fr: 'Finances', en: 'Finances' }, tab('treasury', 'Trésorerie', 'Treasury', { hide: 'treasury' }), tab('accounting', 'Comptabilité', 'Accounting', { hide: 'accounting' })] },
   { id: 'stock', fr: 'Stock', en: 'Stock', tabs: [tab('pos', 'Caisse', 'Cash register', { hide: 'pos' }), tab('storage', 'Stockage', 'Storage', { hide: 'storage' }), tab('purchasing', 'Achats', 'Purchasing', { hide: 'purchasing' })] },
   { id: 'charts', fr: 'Graphiques', en: 'Charts', tabs: [tab('charts', 'Graphiques', 'Charts', { hide: 'charts' })] },
   { id: 'messages', fr: 'Messages', en: 'Messages', tabs: [tab('chat', 'Messagerie', 'Messaging', { hide: 'chat' })] },
   { id: 'calendar', fr: 'Calendrier', en: 'Calendar', tabs: [tab('calendar', 'Calendrier', 'Calendar', { hide: 'calendar' })] },
-  { id: 'settings', fr: 'Réglages', en: 'Settings', tabs: [tab('settings', 'Réglages', 'Settings')] },
+  { id: 'settings', fr: 'Réglages', en: 'Settings', tabs: [tab('settings', 'Réglages', 'Settings', { hide: 'settings' })] },
 ];
 export const MAX_TABS = 5;
 
@@ -60,6 +60,8 @@ export function locate(role: unknown, view: string, hiddenCsv: unknown = '', sta
   }
   return null;
 }
+/** Première page encore visible pour ce rôle (quand la page ouverte vient d'être cachée) ; `null` = tout est caché. */
+export const firstVisibleView = (role: unknown, hiddenCsv: unknown = ''): { view: string; statsTab?: 'finance' } | null => { const g = menuFor(role, hiddenCsv)[0]; return g ? openView(g) : null; };
 /** Toutes les vues qu'un rôle peut ouvrir dans le nouveau menu. */
 export const reachableViews = (role: unknown, hiddenCsv: unknown = ''): string[] => [...new Set(menuFor(role, hiddenCsv).flatMap(g => g.tabs.map(t => t.view)))];
 /** Première page à ouvrir quand on touche une entrée (le dernier onglet retenu, s'il est encore permis, sinon le premier). */

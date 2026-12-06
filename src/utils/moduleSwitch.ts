@@ -1,9 +1,10 @@
 // Interrupteur de modules : le maître peut cacher une page ou désactiver un menu complet (rien n'est supprimé, les données restent).
 // Règles pures : pas d'écran, pas de serveur. Contrôlé par `npm run check:modules`.
-// Jamais cachables : Actualités (feed), Réglages (settings), Santé du site, Journal des erreurs, Équipe / Mon profil (comptes).
+// Le maître (page Contrôle) peut tout cacher, y compris Actualités, Employés, Trésorerie, Comptabilité et Réglages (rien n'est supprimé, il peut les rendre). Santé du site, Journal des erreurs et Sécurité vivent dans Réglages : ils suivent Réglages.
 export interface HideableModule { id: string; fr: string; en: string; group: 'work' | 'money' | 'team' | 'talk' }
 
 export const HIDEABLE_MODULES: HideableModule[] = [
+  { id: 'feed', fr: 'Actualités', en: 'News', group: 'talk' },
   { id: 'dashboard', fr: 'Tableau de bord', en: 'Dashboard', group: 'work' },
   { id: 'validations', fr: 'Validations', en: 'Validations', group: 'work' },
   { id: 'history', fr: 'Historique', en: 'History', group: 'work' },
@@ -24,10 +25,15 @@ export const HIDEABLE_MODULES: HideableModule[] = [
   { id: 'sheets', fr: 'Tableaux', en: 'Tables', group: 'team' },
   { id: 'chat', fr: 'Messagerie', en: 'Messaging', group: 'talk' },
   { id: 'calendar', fr: 'Calendrier', en: 'Calendar', group: 'talk' },
+  { id: 'employees', fr: 'Employés', en: 'Employees', group: 'team' },
+  { id: 'treasury', fr: 'Trésorerie', en: 'Treasury', group: 'money' },
+  { id: 'accounting', fr: 'Comptabilité', en: 'Accounting', group: 'money' },
+  { id: 'worksheet', fr: 'Feuille du jour', en: 'Daily sheet', group: 'work' },
+  { id: 'settings', fr: 'Réglages', en: 'Settings', group: 'talk' },
 ];
 
 /** Menus contenant au moins une page réglable. Réglage distinct des interrupteurs de pages. */
-export const HIDEABLE_MENU_GROUPS = ['missions', 'team', 'clients', 'money', 'stock', 'charts', 'messages', 'calendar'] as const;
+export const HIDEABLE_MENU_GROUPS = ['feed', 'settings', 'missions', 'team', 'clients', 'money', 'stock', 'charts', 'messages', 'calendar'] as const;
 export type HideableMenuGroup = typeof HIDEABLE_MENU_GROUPS[number];
 export const menuRuleId = (group: string): string => `menu-${group}`;
 const MENU_IDS = new Set(HIDEABLE_MENU_GROUPS.map(menuRuleId));
@@ -37,7 +43,7 @@ const VIEW_MENU_GROUPS: Record<string, string[]> = {
   validations: ['missions'], grid: ['missions'], history: ['missions'], worksheet: ['missions'],
   employees: ['team'], operator: ['team'], 'active-post': ['team'], sessions: ['team'], performance: ['team'], hr: ['team'], advances: ['team'], sheets: ['team'], 'my-performance': ['team'],
   clients: ['clients'], invoices: ['clients'], stats: ['missions', 'money'], treasury: ['money'], accounting: ['money'],
-  pos: ['stock'], storage: ['stock'], purchasing: ['stock'], charts: ['charts'], chat: ['messages'], calendar: ['calendar'],
+  feed: ['feed'], settings: ['settings'], pos: ['stock'], storage: ['stock'], purchasing: ['stock'], charts: ['charts'], chat: ['messages'], calendar: ['calendar'],
 };
 
 /** Rôles pour lesquels une page peut être cachée « seulement pour eux » (l'administrateur voit toujours tout, sauf page cachée pour tous). */
@@ -83,7 +89,7 @@ export const isViewHidden = (csv: unknown, view: string, role?: unknown, menuGro
 
 // Préréglage « Boutique » (M22.9) : un petit commerce garde Stock, Clients, Argent, Messages ; le reste est caché (rien n'est supprimé).
 // Toujours visibles quand même : Actualités, Équipe (Employés), Argent > Trésorerie / Comptabilité, Contrôle (réglages, santé).
-export const BOUTIQUE_KEEP = ['clients', 'invoices', 'pos', 'storage', 'purchasing', 'stats', 'chat', 'calendar'] as const;
+export const BOUTIQUE_KEEP = ['feed', 'employees', 'treasury', 'accounting', 'worksheet', 'settings', 'clients', 'invoices', 'pos', 'storage', 'purchasing', 'stats', 'chat', 'calendar'] as const;
 export const boutiqueHidden = (): string => hiddenToCsv(HIDEABLE_MODULES.map(m => m.id).filter(id => !(BOUTIQUE_KEEP as readonly string[]).includes(id)));
 /** La liste cachée actuelle est-elle exactement « Boutique » ? (même ordre ou non) */
 export const isBoutique = (csv: unknown): boolean => { const a = parseHidden(csv).slice().sort().join(), b = boutiqueHidden().split(',').sort().join(); return a === b; };

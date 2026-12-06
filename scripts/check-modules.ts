@@ -7,8 +7,8 @@ const r = (p: string) => fs.readFileSync(new URL('../' + p, import.meta.url), 'u
 let ok = 0, bad = 0;
 const t = (n: string, c: boolean) => { if (c) ok++; else { bad++; console.log('ECHEC ' + n); } };
 t('rien de caché au départ', parseHidden(COMPANY_DEFAULTS.modules.hidden).length === 0);
-t('actualités, réglages, santé, erreurs, équipe : jamais cachables', ['feed', 'settings', 'health', 'errors', 'employees', 'profile'].every(id => !HIDEABLE_MODULES.some(m => m.id === id)));
-t('liste nettoyée : inconnus, doublons, espaces', hiddenToCsv(['chat', ' chat ', 'xx', 'feed', 'stats']) === 'chat,stats' && parseHidden(' chat , ,feed,stats,chat ').join() === 'chat,stats');
+t('santé, erreurs, profil : jamais cachables ; actualités, réglages, employés, trésorerie, comptabilité : le maître peut les cacher', ['health', 'errors', 'profile'].every(id => !HIDEABLE_MODULES.some(m => m.id === id)) && ['feed', 'settings', 'employees', 'treasury', 'accounting'].every(id => HIDEABLE_MODULES.some(m => m.id === id)));
+t('liste nettoyée : inconnus, doublons, espaces', hiddenToCsv(['chat', ' chat ', 'xx', 'profile', 'stats']) === 'chat,stats' && parseHidden(' chat , ,profile,stats,chat ').join() === 'chat,stats');
 t('valeur étrangère ignorée', parseHidden(undefined).length === 0 && parseHidden(5).length === 0 && parseHidden({}).length === 0);
 t('page cachée / visible', isViewHidden('chat,stats', 'chat') && !isViewHidden('chat,stats', 'feed') && !isViewHidden('', 'chat'));
 const c = cleanCompany({ modules: { hidden: 'chat,stats' } });
@@ -17,7 +17,7 @@ t('liste trop longue refusée', cleanCompany({ modules: { hidden: 'a'.repeat(901
 t('un opérateur reçoit la liste (sans argent)', companyForEmployee(c.value).modules?.hidden === 'chat,stats');
 const side = r('src/components/Sidebar.tsx'), app = r('src/App.tsx'), cc = r('src/components/CompanyConditions.tsx');
 t('menu : les pages cachées disparaissent', /!isViewHidden\(readCompany\(db\.getSettings\(\)\.company\)\.modules\.hidden, it\.id, currentUser\.role\)/.test(side));
-t('page ou menu caché ouvert = retour aux Actualités (le Tableau de bord reste séparé)', /if \(activeView !== 'dashboard' && isViewHidden\(hiddenPages, activeView, currentUser\?\.role, group\)\) setActiveView\('feed'\)/.test(app));
+t('page ou menu caché ouvert = retour à la première page visible (le Tableau de bord reste séparé)', /if \(activeView !== 'dashboard' && isViewHidden\(hiddenPages, activeView, currentUser\?\.role, group\)\) \{ const home = firstVisibleView\(/.test(app));
 const mp = r('src/components/PagesPicker.tsx'), sv = r('src/views/admin/SettingsView.tsx'), ctl = r('src/views/super/ControlView.tsx'), srv0 = r('supabase/functions/df-api/index.ts');
 t('pages affichées : plus dans les Réglages de l\'admin ; seul le maître les règle dans Contrôle ; le serveur refuse tout changement par un admin d\'entreprise', !/PagesPicker|MenuPagesCard/.test(sv) && !/MenuModeCard/.test(sv) && /ADMIN_GROUPS\.map/.test(r('src/utils/menuPages.ts')) && /MENU_ROWS\.map/.test(mp) && /role="switch"/.test(mp) && /<PagesPicker/.test(ctl) && /if \(!isSuperUser\(me\)\) value\.modules = base\.modules;/.test(srv0));
 t('sélecteur : interrupteur de menu distinct et réglages individuels conservés', /data-menu-toggle=\{g\.group\}/.test(mp) && /menuRuleId\(g\.group\)/.test(mp) && /Individual page settings are preserved/.test(mp));
@@ -32,7 +32,7 @@ t('rôle : « pour tous » l\'emporte', rulesToCsv(parseRules('clients,clients@e
 t('rôle : rôle ou page inconnus ignorés', rulesToCsv(parseRules('clients@boss,zzz@employee,pos@employee')) === 'pos@employee');
 t('rôle : ancien format inchangé', parseHidden('clients,pos').join() === 'clients,pos' && parseHidden('clients@employee').length === 0);
 t('rôle : texte accepté par la validation', cleanCompany({ modules: { hidden: 'clients@employee+accountant,pos' } }).errors.length === 0);
-t('menu complet : identifiants connus et stockage conservé', HIDEABLE_MENU_GROUPS.length === 8 && rulesToCsv(parseRules('menu-stock,menu-team@employee')) === 'menu-stock,menu-team@employee');
+t('menu complet : identifiants connus et stockage conservé', HIDEABLE_MENU_GROUPS.length === 10 && rulesToCsv(parseRules('menu-stock,menu-team@employee')) === 'menu-stock,menu-team@employee');
 t('menu complet : format accepté par le serveur et le réglage local', /^[a-z0-9_,@+-]*$/.test('menu-stock,menu-team@employee') && cleanCompany({ modules: { hidden: 'menu-stock' } }).errors.length === 0);
 t('menu complet : groupe, pages et anciennes adresses cachés aux rôles concernés', isViewHidden('menu-stock', 'storage', 'admin', 'stock') && isViewHidden('menu-team@employee', 'hr', 'employee', 'team') && isViewHidden('menu-team', 'sessions', 'admin') && !isViewHidden('menu-team@employee', 'hr', 'accountant', 'team'));
 t('menus : sans rôle, visibilité contrôlée par les règles « pour tous »', isViewHidden('menu-missions', 'grid', 'admin', 'missions') && !isViewHidden('menu-missions@employee', 'grid', 'admin', 'missions'));
