@@ -1,7 +1,7 @@
 // Contrôle de l'interrupteur de modules (pages cachées), sans réseau.
 // Lancer : npm run check:modules
 import fs from 'node:fs';
-import { HIDEABLE_MODULES, parseHidden, hiddenToCsv, isViewHidden, parseRules, rulesToCsv } from '../src/utils/moduleSwitch';
+import { HIDEABLE_MODULES, HIDEABLE_MENU_GROUPS, menuRuleId, parseHidden, hiddenToCsv, isViewHidden, parseRules, rulesToCsv } from '../src/utils/moduleSwitch';
 import { cleanCompany, companyForEmployee, COMPANY_DEFAULTS } from '../src/utils/companyRules';
 const r = (p: string) => fs.readFileSync(new URL('../' + p, import.meta.url), 'utf8');
 let ok = 0, bad = 0;
@@ -17,9 +17,10 @@ t('liste trop longue refusée', cleanCompany({ modules: { hidden: 'a'.repeat(901
 t('un opérateur reçoit la liste (sans argent)', companyForEmployee(c.value).modules?.hidden === 'chat,stats');
 const side = r('src/components/Sidebar.tsx'), app = r('src/App.tsx'), cc = r('src/components/CompanyConditions.tsx');
 t('menu : les pages cachées disparaissent', /!isViewHidden\(readCompany\(db\.getSettings\(\)\.company\)\.modules\.hidden, it\.id, currentUser\.role\)/.test(side));
-t('page cachée ouverte = retour aux Actualités (le Tableau de bord, séparé du menu depuis le 20/11, n\'est jamais caché)', /if \(activeView !== 'dashboard' && isViewHidden\(hiddenPages, activeView, currentUser\?\.role\)\) setActiveView\('feed'\)/.test(app));
+t('page ou menu caché ouvert = retour aux Actualités (le Tableau de bord reste séparé)', /if \(activeView !== 'dashboard' && isViewHidden\(hiddenPages, activeView, currentUser\?\.role, group\)\) setActiveView\('feed'\)/.test(app));
 const mp = r('src/components/PagesPicker.tsx'), sv = r('src/views/admin/SettingsView.tsx'), ctl = r('src/views/super/ControlView.tsx'), srv0 = r('supabase/functions/df-api/index.ts');
 t('pages affichées : plus dans les Réglages de l\'admin ; seul le maître les règle dans Contrôle ; le serveur refuse tout changement par un admin d\'entreprise', !/PagesPicker|MenuPagesCard/.test(sv) && !/MenuModeCard/.test(sv) && /ADMIN_GROUPS\.map/.test(r('src/utils/menuPages.ts')) && /MENU_ROWS\.map/.test(mp) && /role="switch"/.test(mp) && /<PagesPicker/.test(ctl) && /if \(!isSuperUser\(me\)\) value\.modules = base\.modules;/.test(srv0));
+t('sélecteur : interrupteur de menu distinct et réglages individuels conservés', /data-menu-toggle=\{g\.group\}/.test(mp) && /menuRuleId\(g\.group\)/.test(mp) && /Individual page settings are preserved/.test(mp));
 t('conditions : la copie des pages cachées ne remplace jamais la valeur enregistrée', /hidden: readCompany\(db\.getSettings\(\)\.company\)\.modules\.hidden/.test(cc) && !/sec\.id === 'modules'/.test(cc));
 t('serveur : même champ modules.hidden et envoyé aux opérateurs', /modules: \{ hidden: \{ t: "text", max: 900 \} \}/.test(r('supabase/functions/df-api/index.ts')) && /modules: full\.modules \}/.test(r('supabase/functions/df-api/index.ts')));
 
@@ -31,5 +32,12 @@ t('rôle : « pour tous » l\'emporte', rulesToCsv(parseRules('clients,clients@e
 t('rôle : rôle ou page inconnus ignorés', rulesToCsv(parseRules('clients@boss,zzz@employee,pos@employee')) === 'pos@employee');
 t('rôle : ancien format inchangé', parseHidden('clients,pos').join() === 'clients,pos' && parseHidden('clients@employee').length === 0);
 t('rôle : texte accepté par la validation', cleanCompany({ modules: { hidden: 'clients@employee+accountant,pos' } }).errors.length === 0);
+t('menu complet : identifiants connus et stockage conservé', HIDEABLE_MENU_GROUPS.length === 8 && rulesToCsv(parseRules('menu-stock,menu-team@employee')) === 'menu-stock,menu-team@employee');
+t('menu complet : format accepté par le serveur et le réglage local', /^[a-z0-9_,@+-]*$/.test('menu-stock,menu-team@employee') && cleanCompany({ modules: { hidden: 'menu-stock' } }).errors.length === 0);
+t('menu complet : groupe, pages et anciennes adresses cachés aux rôles concernés', isViewHidden('menu-stock', 'storage', 'admin', 'stock') && isViewHidden('menu-team@employee', 'hr', 'employee', 'team') && isViewHidden('menu-team', 'sessions', 'admin') && !isViewHidden('menu-team@employee', 'hr', 'accountant', 'team'));
+t('menus : sans rôle, visibilité contrôlée par les règles « pour tous »', isViewHidden('menu-missions', 'grid', 'admin', 'missions') && !isViewHidden('menu-missions@employee', 'grid', 'admin', 'missions'));
+t('menu : une page accessible par un autre menu reste accessible', !isViewHidden('menu-missions', 'stats', 'admin') && isViewHidden('menu-missions', 'stats', 'admin', 'missions'));
+const mg = r('src/utils/menuGroups.ts');
+t('menu complet : entrée retirée de la navigation', /!hidden\.includes\(menuRuleId\(g\.id\)\)/.test(mg));
 console.log(`${ok}/${ok + bad} contrôles OK`);
 process.exit(bad ? 1 : 0);

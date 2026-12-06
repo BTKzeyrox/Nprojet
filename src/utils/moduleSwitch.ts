@@ -1,4 +1,4 @@
-// Interrupteur de modules : le responsable peut CACHER des pages du menu (rien n'est supprimé, les données restent).
+// Interrupteur de modules : le maître peut cacher une page ou désactiver un menu complet (rien n'est supprimé, les données restent).
 // Règles pures : pas d'écran, pas de serveur. Contrôlé par `npm run check:modules`.
 // Jamais cachables : Actualités (feed), Réglages (settings), Santé du site, Journal des erreurs, Équipe / Mon profil (comptes).
 export interface HideableModule { id: string; fr: string; en: string; group: 'work' | 'money' | 'team' | 'talk' }
@@ -26,7 +26,19 @@ export const HIDEABLE_MODULES: HideableModule[] = [
   { id: 'calendar', fr: 'Calendrier', en: 'Calendar', group: 'talk' },
 ];
 
-const IDS = new Set(HIDEABLE_MODULES.map(m => m.id));
+/** Menus contenant au moins une page réglable. Réglage distinct des interrupteurs de pages. */
+export const HIDEABLE_MENU_GROUPS = ['missions', 'team', 'clients', 'money', 'stock', 'charts', 'messages', 'calendar'] as const;
+export type HideableMenuGroup = typeof HIDEABLE_MENU_GROUPS[number];
+export const menuRuleId = (group: string): string => `menu-${group}`;
+const MENU_IDS = new Set(HIDEABLE_MENU_GROUPS.map(menuRuleId));
+const IDS = new Set([...HIDEABLE_MODULES.map(m => m.id), ...MENU_IDS]);
+
+const VIEW_MENU_GROUPS: Record<string, string[]> = {
+  validations: ['missions'], grid: ['missions'], history: ['missions'], worksheet: ['missions'],
+  employees: ['team'], operator: ['team'], 'active-post': ['team'], sessions: ['team'], performance: ['team'], hr: ['team'], advances: ['team'], sheets: ['team'], 'my-performance': ['team'],
+  clients: ['clients'], invoices: ['clients'], stats: ['missions', 'money'], treasury: ['money'], accounting: ['money'],
+  pos: ['stock'], storage: ['stock'], purchasing: ['stock'], charts: ['charts'], chat: ['messages'], calendar: ['calendar'],
+};
 
 /** Rôles pour lesquels une page peut être cachée « seulement pour eux » (l'administrateur voit toujours tout, sauf page cachée pour tous). */
 export const SCOPE_ROLES = ['team_lead', 'employee', 'accountant'] as const;
@@ -54,15 +66,20 @@ export const rulesToCsv = (r: HideRules): string => {
   return [...new Set(all), ...roles].join(',');
 };
 
-/** « a,b,c » → pages cachées. Sans rôle : seulement celles cachées pour tous. Avec un rôle : + celles cachées pour ce rôle. */
+/** « a,b,c » → pages et menus cachés. Sans rôle : seulement ceux cachés pour tous. Avec un rôle : + ceux cachés pour ce rôle. */
 export const parseHidden = (csv: unknown, role?: unknown): string[] => {
   const r = parseRules(csv);
   const extra = typeof role === 'string' ? Object.entries(r.roles).filter(([, rs]) => (rs as string[]).includes(role)).map(([id]) => id) : [];
   return [...r.all, ...extra];
 };
 export const hiddenToCsv = (ids: string[]): string => parseRules(ids.join(',')).all.join(',');
-/** Cette page est-elle cachée par le responsable ? (feed, settings… : toujours visibles) */
-export const isViewHidden = (csv: unknown, view: string, role?: unknown): boolean => parseHidden(csv, role).includes(view);
+/** Cette page est-elle cachée par le responsable ? Un menu désactivé masque aussi ses pages directes. */
+export const isViewHidden = (csv: unknown, view: string, role?: unknown, menuGroup?: string): boolean => {
+  const hidden = parseHidden(csv, role);
+  if (hidden.includes(view)) return true;
+  const groups = menuGroup ? [menuGroup] : (VIEW_MENU_GROUPS[view] || []);
+  return groups.length > 0 && groups.every(group => hidden.includes(menuRuleId(group)));
+};
 
 // Préréglage « Boutique » (M22.9) : un petit commerce garde Stock, Clients, Argent, Messages ; le reste est caché (rien n'est supprimé).
 // Toujours visibles quand même : Actualités, Équipe (Employés), Argent > Trésorerie / Comptabilité, Contrôle (réglages, santé).

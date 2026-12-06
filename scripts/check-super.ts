@@ -7,7 +7,7 @@ const t = (n: string, c: boolean) => { if (c) ok++; else { bad++; console.log('E
 const srv = r('supabase/functions/df-api/index.ts');
 t('entreprises : lignes fausses ignorées', cleanSuperCompanies([null, 5, { id: 'c1', name: 'A', users: '3', status: 'zzz', hidden: 7 }]).length === 1 && cleanSuperCompanies([{ id: 'c1', status: 'zzz', users: -4 }])[0].status === 'active' && cleanSuperCompanies([{ id: 'c1', users: -4 }])[0].users === 0);
 t('entreprises : pas une liste = vide', cleanSuperCompanies('x').length === 0);
-t('pages cachées comptées', hiddenCount('a,b@employee,') === 2 && hiddenCount('') === 0);
+t('pages cachées comptées sans compter les menus', hiddenCount('chat,storage@employee,menu-stock') === 2 && hiddenCount('menu-stock') === 0 && hiddenCount('') === 0);
 t('serveur : toutes les routes super- réservées au compte maître', /action\.startsWith\("super-"\)\) \{ if \(!isSuperUser\(me\)\) return res\.status\(403\)/.test(srv));
 t('serveur : le maître = id fixe + marqueur', /isSuperUser = \(u: any\): boolean => !!u && u\.super === true && u\.id === SUPER_ID/.test(srv));
 t('serveur : le compte maître est caché des autres (state)', /col === 'users' && !isSuperUser\(me\)\) \{ recs = recs\.filter/.test(srv));

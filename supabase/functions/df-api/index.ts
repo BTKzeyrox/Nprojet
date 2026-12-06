@@ -3747,7 +3747,7 @@ const cleanGhostName = (raw: unknown): string => { let s = String(raw || ""); tr
 const GHOST_LOG_CO = "sys"; // « entreprise » réservée au journal des visites du maître : aucun admin ne la voit
 const SUPER_VIEW_ROUTES = new Set(["state", "errors", "error-update", "audit-list", "backups"]);
 const cleanCoName = (v: unknown): string => String(v ?? "").replace(/[\u0000-\u001f\u007f<>]/g, " ").replace(/\s{2,}/g, " ").trim();
-/** Pages cachées (mêmes règles que modules.hidden : « clients,pos@employee+accountant »). Texte refusé = null. */
+/** Pages et menus cachés (modules.hidden, ex. « clients,pos@employee+accountant,menu-stock »). Texte refusé = null. */
 const cleanHiddenCsv = (v: unknown): string | null => { const s = typeof v === "string" ? v.trim() : ""; return /^[a-z0-9_,@+-]{0,900}$/.test(s) ? s : null; };
 const coStatusCache = new Map<string, { at: number; st: string }>();
 const SUSPENDED_MSG = "Cette entreprise est suspendue. Contacte l'administrateur du site.";

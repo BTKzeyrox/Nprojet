@@ -2,7 +2,7 @@
 // Rien n'est supprimé : chaque ancienne page est un onglet. Les droits viennent de roles.ts (aucun rôle ne gagne ni ne perd de page).
 // Contrôlé par `npm run check:menu-groups`.
 import { viewAllowedFor } from './roles';
-import { parseHidden } from './moduleSwitch';
+import { isViewHidden, menuRuleId, parseHidden } from './moduleSwitch';
 import { KNOWN_VIEWS } from './health/menu';
 import { WORK_SETTINGS_LIVE } from './workTypes';
 
@@ -43,12 +43,12 @@ const clone = (g: MenuGroup, tabs: MenuTab[]): MenuGroup => ({ ...g, tabs });
 /** Le menu d'un rôle : entrées et onglets visibles, pages cachées par le responsable retirées. Une entrée sans onglet disparaît. Rôle inconnu = employé. */
 export function menuFor(role: unknown, hiddenCsv: unknown = ''): MenuGroup[] {
   if (role !== 'admin' && role !== 'accountant' && role !== 'team_lead') {
-    return EMPLOYEE_VIEWS.filter(v => !parseHidden(hiddenCsv, role).includes(v)).map(v => ({ id: v, fr: EMPLOYEE_LABELS[v][0], en: EMPLOYEE_LABELS[v][1], tabs: [tab(v, EMPLOYEE_LABELS[v][0], EMPLOYEE_LABELS[v][1])] }));
+    return EMPLOYEE_VIEWS.filter(v => !isViewHidden(hiddenCsv, v, role)).map(v => ({ id: v, fr: EMPLOYEE_LABELS[v][0], en: EMPLOYEE_LABELS[v][1], tabs: [tab(v, EMPLOYEE_LABELS[v][0], EMPLOYEE_LABELS[v][1])] }));
   }
   const hidden = parseHidden(hiddenCsv, role); // cachée pour tous, ou seulement pour ce rôle
   return ADMIN_GROUPS
     .map(g => clone(g, g.tabs.filter(t => (WORK_SETTINGS_LIVE || t.view !== 'worksheet') && viewAllowedFor(role, t.view) && !(t.hide && hidden.includes(t.hide)) && !(t.hideIfAll && t.hideIfAll.every(h => hidden.includes(h))))))
-    .filter(g => g.tabs.length > 0);
+    .filter(g => g.tabs.length > 0 && !hidden.includes(menuRuleId(g.id)));
 }
 
 /** Où vit une ancienne vue dans le menu d'un rôle ? `null` = pas accessible à ce rôle (ou vue inconnue). Un lien d'alerte, de l'assistant ou de la cloche passe par ici. */

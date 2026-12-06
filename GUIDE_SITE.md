@@ -472,7 +472,7 @@ Chaque fiche ci-dessous est la même que celle que l'assistant du site utilise (
   - Jours de travail (Équipe) : un jour décoché est un repos, jamais une absence. Le travail fait ce jour-là compte quand même.
   - Une sauvegarde de nuit est faite automatiquement et gardée environ 14 jours.
   - Les changements des Conditions sont notés dans un historique.
-  - Le responsable peut cacher des pages du menu (Conditions > Pages du menu) ; rien n'est supprimé.
+  - Le maître de contrôle peut désactiver une page seule ou un menu entier dans Contrôle > Entreprises > Pages de cette entreprise. Les pages du menu désactivé ne sont plus accessibles ; réactiver le menu garde leurs réglages individuels. Rien n'est supprimé.
   - Un employé ne reçoit que le règlement et les règles de congés et de présence.
   - La visite guidée s'ouvre à la première connexion sur un appareil ; « Revoir la visite guidée » la relance.
   - Sécurité en deux étapes (facultative, responsable et Comptable) : code à 6 chiffres après le mot de passe ; garde tes codes de secours.
@@ -742,7 +742,7 @@ Versions du serveur en ligne : voir `AI_STUDIO.md` (chaque déploiement note la 
 | `missionSheet.ts` | Tableau préparé par mission (module 18, M18.6). Règles pures : sans écran, sans serveur. Contrôlé par `npm run check:mission-sheet`. |
 | `missionTemplates.ts` | Modèles de mission (module 6, M6.2). Règles pures : sans écran, sans serveur. Contrôlé par `npm run check:templates`. |
 | `modalGuard.ts` | Fermeture d'une fenêtre par un clic sur le fond sombre. Règles pures, sans écran. Contrôlé par `npm run check:reason-modal`. |
-| `moduleSwitch.ts` | Interrupteur de modules : le responsable peut CACHER des pages du menu (rien n'est supprimé, les données restent). |
+| `moduleSwitch.ts` | Interrupteur de modules : le maître peut cacher une page ou désactiver un menu complet (rien n'est supprimé, les données restent). |
 | `monthGrid.ts` | Grille de présence du mois (M27.10) : les personnes en lignes, les jours en colonnes, P / R / ½ / A et le total de jours. Règles pures, sans écran ni serveur. |
 | `monthLevel.ts` | Niveau de performance d'un employé = nombre de missions VALIDÉES dans le mois (du 1er au dernier jour, heure de Madagascar). Règle pure, calculée, jamais donnée à la main. |
 | `myDay.ts` | « Envoyer ma journée » (E5b, TODO_SUIVI_PAIE.md) : l'employé envoie lui-même sa ligne ; elle attend la validation du chef d'équipe ou du responsable. |

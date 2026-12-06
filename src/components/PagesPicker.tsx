@@ -3,7 +3,7 @@
 import React from 'react';
 import { LayoutList, Search, ChevronDown, LayoutDashboard, ClipboardCheck, History, Briefcase, FileText, Building2, Receipt, Truck, ShoppingCart, Package, Wallet, BarChart3, Compass, LineChart, Gauge, Users, Table2, MessageSquare, Calendar } from 'lucide-react';
 import { MENU_ROWS, ALWAYS_SHOWN } from '../utils/menuPages';
-import { boutiqueHidden, isBoutique, parseHidden, parseRules, rulesToCsv, SCOPE_ROLES, type HideRules, type ScopeRole } from '../utils/moduleSwitch';
+import { boutiqueHidden, isBoutique, menuRuleId, parseHidden, parseRules, rulesToCsv, SCOPE_ROLES, type HideRules, type ScopeRole } from '../utils/moduleSwitch';
 
 const ICONS: Record<string, React.ElementType> = {
   dashboard: LayoutDashboard, validations: ClipboardCheck, history: History, 'active-post': Briefcase, grid: FileText, clients: Building2, invoices: Receipt, purchasing: Truck, pos: ShoppingCart, storage: Package, advances: Wallet, stats: BarChart3, direction: Compass, charts: LineChart, performance: Gauge, 'my-performance': Gauge, hr: Users, sheets: Table2, chat: MessageSquare, calendar: Calendar,
@@ -33,6 +33,13 @@ export const PagesPicker: React.FC<{ csv: string; lang: 'fr' | 'en'; onChange: (
     const n = clone(); n.all = n.all.filter(x => x !== id); delete n.roles[id];
     if (!on) n.all.push(id);
     apply(n, on ? t(`« ${rowName(id)} » est de nouveau affichée.`, `"${rowName(id)}" is shown again.`) : t(`« ${rowName(id)} » est cachée.`, `"${rowName(id)}" is hidden.`));
+  };
+  /** Le réglage du menu est indépendant : ses pages gardent leurs interrupteurs individuels. */
+  const toggleMenu = (group: string, on: boolean) => {
+    const id = menuRuleId(group); const n = clone(); n.all = n.all.filter(x => x !== id); delete n.roles[id];
+    if (!on) n.all.push(id);
+    const label = t(MENU_ROWS.find(x => x.group === group)?.fr || group, MENU_ROWS.find(x => x.group === group)?.en || group);
+    apply(n, on ? t(`Le menu « ${label} » est de nouveau affiché.`, `The "${label}" menu is shown again.`) : t(`Le menu « ${label} » et toutes ses pages sont désactivés.`, `The "${label}" menu and all its pages are disabled.`));
   };
   /** « Cachée pour qui ? » : Tous, ou une liste de rôles. Tous les rôles cochés = Tous. Plus aucun rôle = page de nouveau affichée. */
   const scope = (id: string, who: 'all' | ScopeRole) => {
@@ -70,14 +77,21 @@ export const PagesPicker: React.FC<{ csv: string; lang: 'fr' | 'en'; onChange: (
           const rows = g.rows.filter(r => !needle || `${r.fr} ${r.en}`.toLowerCase().includes(needle));
           if (!rows.length) return null;
           const shownCount = g.rows.filter(r => stateOf(r.hide) === 'shown').length;
+          const groupId = menuRuleId(g.group); const menuDisabled = g.group !== 'operator' && rules.all.includes(groupId);
           const open = needle ? true : !!openG[g.group];
           return (
-            <fieldset key={g.group} className="rounded-xl border border-slate-700/80 overflow-hidden" data-menu-pages-group={g.group}>
+            <fieldset key={g.group} className="rounded-xl border border-slate-700/80 overflow-hidden" data-menu-pages-group={g.group} data-menu-disabled={menuDisabled ? 'true' : 'false'}>
               <legend className="sr-only">{t(g.fr, g.en)}</legend>
-              <button type="button" aria-expanded={open} data-menu-group-toggle={g.group} onClick={() => setOpenG(o => ({ ...o, [g.group]: !open }))} className="w-full min-h-[48px] px-3 flex items-center justify-between gap-2 bg-white/5 cursor-pointer text-left">
-                <span className="text-sm font-bold text-slate-100">{t(g.fr, g.en)}</span>
-                <span className="flex items-center gap-2 text-[11px] font-mono text-slate-400" data-menu-group-count>{shownCount}/{g.rows.length} {t('affichées', 'shown')}<ChevronDown className={`w-4 h-4 transition-transform ${open ? 'rotate-180' : ''}`} /></span>
-              </button>
+              <div className="min-h-[48px] px-3 flex items-center gap-2 bg-white/5">
+                <button type="button" aria-expanded={open} data-menu-group-toggle={g.group} onClick={() => setOpenG(o => ({ ...o, [g.group]: !open }))} className="flex-1 min-h-[48px] flex items-center justify-between gap-2 cursor-pointer text-left">
+                  <span className="text-sm font-bold text-slate-100">{t(g.fr, g.en)}</span>
+                  <span className="flex items-center gap-2 text-[11px] font-mono text-slate-400" data-menu-group-count>{shownCount}/{g.rows.length} {t('pages affichées', 'pages shown')}<ChevronDown className={`w-4 h-4 transition-transform ${open ? 'rotate-180' : ''}`} /></span>
+                </button>
+                {g.group !== 'operator' && <button type="button" role="switch" aria-checked={!menuDisabled} aria-label={t(`Menu ${g.fr}`, `${g.en} menu`)} data-menu-toggle={g.group} onClick={() => toggleMenu(g.group, menuDisabled)} className={`relative shrink-0 w-14 h-8 rounded-full transition-colors cursor-pointer ${menuDisabled ? 'bg-slate-600' : 'bg-emerald-500'}`}>
+                  <span className={`absolute top-1 left-1 w-6 h-6 rounded-full bg-white shadow transition-transform ${menuDisabled ? '' : 'translate-x-6'}`} />
+                </button>}
+              </div>
+              {menuDisabled && <p className="px-3 py-2 text-[11px] text-amber-300 bg-amber-500/5">{t('Menu et pages désactivés. Les réglages individuels des pages sont conservés.', 'Menu and pages disabled. Individual page settings are preserved.')}</p>}
               {open && <div className="p-2 space-y-2">
                 {rows.map(r => {
                   const st = stateOf(r.hide); const Ic = ICONS[r.hide] || LayoutList; const on = st === 'shown';

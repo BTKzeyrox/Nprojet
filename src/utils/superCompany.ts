@@ -1,4 +1,5 @@
 // Entreprises vues par le maître de contrôle. Règles pures (pas d'écran, pas de serveur), contrôlées par scripts/check-super.ts.
+import { HIDEABLE_MODULES } from './moduleSwitch';
 export interface SuperCompany { id: string; name: string; status: 'active' | 'suspended'; hidden: string; code: string; created_at: string; users: number }
 
 /** Lignes reçues du serveur → liste sûre (un champ faux ne plante jamais l'écran). */
@@ -19,8 +20,11 @@ export const cleanSuperCompanies = (raw: unknown): SuperCompany[] => {
   }
   return out;
 };
-/** Combien de pages sont cachées (pour tous ou pour certains rôles) : « 3 cachées ». */
-export const hiddenCount = (csv: string): number => (csv || '').split(',').map(x => x.trim()).filter(Boolean).length;
+/** Combien de pages sont cachées (pour tous ou pour certains rôles), sans compter les menus désactivés. */
+export const hiddenCount = (csv: string): number => {
+  const ids = new Set((csv || '').split(',').map(x => x.trim().split('@')[0]).filter(Boolean));
+  return [...ids].filter(id => HIDEABLE_MODULES.some(m => m.id === id)).length;
+};
 
 /** Un admin d'entreprise vu par le maître de contrôle. */
 export interface SuperAdmin { id: string; companyId: string; companyName: string; username: string; name: string; status: 'active' | 'blocked'; online: boolean }
