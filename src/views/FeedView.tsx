@@ -35,8 +35,48 @@ import { AudiencePicker, audOf, type Aud } from '../components/AudiencePicker';
 
 // Images d'une publication : une seule = grande image ; plusieurs = défilement de côté avec des points « • • • »
 const ImageCarousel: React.FC<{ images: { url: string; name: string }[]; onOpen: (url: string) => void; compact?: boolean }> = ({ images, onOpen, compact }) => {
-  const ref = useRef<HTMLDivElement>(null);
   const [cur, setCur] = useState(0);
+  // Glissement géré ici (pas par le défilement natif) : le téléphone/la tablette ne garde que le défilement vers le bas (touch-action: pan-y),
+  // donc plus aucun conflit quand le doigt descend en même temps. Pendant le glissement on bouge la piste directement (aucun redessin).
+  const track = useRef<HTMLDivElement>(null);
+  const drag = useRef<{ x: number; y: number; w: number; dx: number; t: number; lock: 'x' | null; id: number } | null>(null);
+  const moved = useRef(false);
+  const n = images.length;
+  const place = (i: number, dx = 0, anim = false) => {
+    const el = track.current; if (!el) return;
+    el.style.transition = anim ? 'transform .25s ease-out' : 'none';
+    el.style.transform = `translate3d(calc(${-i * 100}% + ${dx}px),0,0)`;
+  };
+  useEffect(() => { place(cur, 0, true); }, [cur]); // eslint-disable-line react-hooks/exhaustive-deps
+  const goTo = (i: number) => setCur(Math.max(0, Math.min(n - 1, i)));
+  const onDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    drag.current = { x: e.clientX, y: e.clientY, w: e.currentTarget.clientWidth || 1, dx: 0, t: Date.now(), lock: null, id: e.pointerId };
+    moved.current = false;
+  };
+  const onMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const d = drag.current; if (!d || d.id !== e.pointerId) return;
+    const dx = e.clientX - d.x, dy = e.clientY - d.y;
+    if (!d.lock) {
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < 8) return;
+      if (Math.abs(dx) <= Math.abs(dy)) { drag.current = null; return; } // le doigt descend : la page s'en occupe
+      d.lock = 'x'; try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* ignore */ }
+    }
+    moved.current = true;
+    const edge = (cur === 0 && dx > 0) || (cur === n - 1 && dx < 0);
+    d.dx = edge ? dx * 0.3 : dx; // un peu de résistance aux bords
+    place(cur, d.dx);
+  };
+  const onUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    const d = drag.current; drag.current = null;
+    if (!d || d.lock !== 'x') return;
+    try { e.currentTarget.releasePointerCapture(e.pointerId); } catch { /* ignore */ }
+    const fast = Math.abs(d.dx) > 24 && Date.now() - d.t < 300;
+    const step = Math.abs(d.dx) > d.w * 0.25 || fast ? (d.dx < 0 ? 1 : -1) : 0;
+    const next = Math.max(0, Math.min(n - 1, cur + step));
+    if (next === cur) place(cur, 0, true); else setCur(next);
+  };
+  const onCancel = () => { if (drag.current?.lock === 'x') place(cur, 0, true); drag.current = null; };
   if (images.length === 1) {
     const f = images[0];
     return (
@@ -45,26 +85,17 @@ const ImageCarousel: React.FC<{ images: { url: string; name: string }[]; onOpen:
       </button>
     );
   }
-  // Allégé : au plus un calcul par image affichée à l'écran, et on ne redessine que si la page change
-  const raf = useRef(0);
-  const onScroll = () => {
-    if (raf.current) return;
-    raf.current = requestAnimationFrame(() => {
-      raf.current = 0;
-      const el = ref.current;
-      if (el && el.clientWidth) { const n = Math.round(el.scrollLeft / el.clientWidth); setCur(c => (c === n ? c : n)); }
-    });
-  };
-  useEffect(() => () => { if (raf.current) cancelAnimationFrame(raf.current); }, []);
-  const goTo = (i: number) => ref.current?.scrollTo({ left: i * (ref.current?.clientWidth || 0), behavior: 'smooth' });
   return (
     <div>
-      <div ref={ref} onScroll={onScroll} className="df-noscroll flex overflow-x-auto overflow-y-hidden overscroll-x-contain snap-x snap-mandatory rounded-2xl" data-img-carousel style={{ touchAction: 'pan-x pan-y' }}>
-        {images.map(f => (
-          <button key={f.url} type="button" onClick={() => onOpen(f.url)} className="snap-center shrink-0 w-full block">
-            <SafeImage src={f.url} alt="Photo" loading="lazy" className={`w-full object-cover ${compact ? 'h-48' : 'aspect-[4/3]'}`} />
-          </button>
-        ))}
+      <div className="overflow-hidden rounded-2xl" data-img-carousel data-no-page-swipe style={{ touchAction: 'pan-y' }}
+        onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onCancel} onClickCapture={e => { if (moved.current) { e.stopPropagation(); e.preventDefault(); moved.current = false; } }}>
+        <div ref={track} className="flex will-change-transform" style={{ transform: `translate3d(${-cur * 100}%,0,0)` }}>
+          {images.map(f => (
+            <button key={f.url} type="button" draggable={false} onClick={() => onOpen(f.url)} className="shrink-0 w-full block select-none">
+              <SafeImage src={f.url} alt="Photo" draggable={false} loading="lazy" className={`w-full object-cover ${compact ? 'h-48' : 'aspect-[4/3]'}`} />
+            </button>
+          ))}
+        </div>
       </div>
       <div className="flex items-center justify-center gap-1.5 pt-2" aria-label={`${images.length} images`}>
         {images.map((f, i) => (
