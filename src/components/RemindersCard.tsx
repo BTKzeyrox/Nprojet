@@ -296,7 +296,7 @@ export const RemindersCard: React.FC<{ day?: string }> = ({ day }) => {
   };
   const dayLabel = (d: string) => (d === today ? t('Aujourd\'hui', 'Today') : d === remDateOf(Date.now() + 86400000) ? t('Demain', 'Tomorrow') : new Date(d + 'T12:00:00').toLocaleDateString(lang === 'en' ? 'en-GB' : 'fr-FR', { weekday: 'short', day: 'numeric', month: 'short' }));
   const tabBtn = (k: Tab, label: string, n: number) => (
-    <button key={k} type="button" onClick={() => setTab(k)} className={`px-3 py-1.5 rounded-xl text-xs font-semibold border cursor-pointer ${tab === k ? 'bg-blue-600 border-blue-600 text-white' : L ? 'bg-white border-slate-300 text-slate-700' : 'bg-transparent border-slate-600 text-slate-300'}`}>{label}{n ? ` (${n})` : ''}</button>
+    <button key={k} type="button" onClick={() => setTab(k)} aria-pressed={tab === k} className={`flex-1 min-w-0 px-2 py-1.5 rounded-lg text-xs font-semibold cursor-pointer whitespace-nowrap transition-colors ${tab === k ? 'bg-blue-600 text-white shadow-sm' : L ? 'text-slate-600 hover:bg-white' : 'text-slate-300 hover:bg-white/10'}`}>{label}{n ? ` (${n})` : ''}</button>
   );
   return (
     <div className={`${card} p-3 sm:p-4 space-y-3`} data-reminders-card>
@@ -312,9 +312,9 @@ export const RemindersCard: React.FC<{ day?: string }> = ({ day }) => {
       </div>
       {open && (
         <>
-          {!day && <div className="flex flex-wrap gap-1.5">{tabBtn('open', t('À venir', 'Upcoming'), view.upcoming.length)}{tabBtn('late', t('En retard', 'Overdue'), view.late.length)}{tabBtn('done', t('Fait', 'Done'), 0)}</div>}
+          {!day && <div className={`flex gap-1 p-1 rounded-xl ${L ? 'bg-slate-100' : 'bg-white/5'}`} data-reminders-tabs>{tabBtn('open', t('À venir', 'Upcoming'), view.upcoming.length)}{tabBtn('late', t('En retard', 'Overdue'), view.late.length)}{tabBtn('done', t('Fait', 'Done'), 0)}</div>}
           {!remLoaded() && <div className={`text-sm ${sub}`}>{t('Chargement…', 'Loading…')}</div>}
-          {remLoaded() && list.length === 0 && <div className={`text-sm ${sub}`}>{day ? t('Rien de prévu ce jour-là. Touche « Ajouter ».', 'Nothing planned that day. Tap “Add”.') : tab === 'open' ? t('Rien à faire pour l\'instant. Touche « Ajouter ».', 'Nothing to do right now. Tap “Add”.') : tab === 'late' ? t('Rien en retard.', 'Nothing overdue.') : t('Rien de fait pour l\'instant.', 'Nothing done yet.')}</div>}
+          {remLoaded() && list.length === 0 && <div className={`text-sm ${sub}`}>{day ? t('Rien de prévu ce jour-là. Touche « Ajouter ».', 'Nothing planned that day. Tap “Add”.') : tab === 'open' ? t('Rien à faire.', 'Nothing to do.') : tab === 'late' ? t('Rien en retard.', 'Nothing overdue.') : t('Rien de fait pour l\'instant.', 'Nothing done yet.')}</div>}
           <ul className="space-y-1.5">
             {list.map(({ i, d }) => (
               <li key={i.id} data-nav={`rem-${i.id}`} className={`rounded-2xl border px-3 py-2 ${L ? 'border-slate-200 bg-slate-50' : 'border-slate-700 bg-white/[0.03]'}`} style={i.label ? { borderLeft: `4px solid ${i.label}` } : undefined}>

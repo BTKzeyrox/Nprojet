@@ -611,36 +611,20 @@ export const CalendarView: React.FC<CalendarViewProps> = ({ currentUser, onSelec
               )}
             </div>
 
-            <details className="group rounded-xl border border-slate-700/40 p-3" data-cal-filters open={typeof window !== 'undefined' && window.innerWidth >= 1024}>
+            <details className="group" data-cal-filters open={typeof window !== 'undefined' && window.innerWidth >= 1024}>
               <summary className={`cursor-pointer select-none text-sm font-semibold min-h-[32px] flex items-center justify-between ${txt}`}>Filtres{(shiftFilter !== 'all' ? 1 : 0) + (statusFilter !== 'all' ? 1 : 0) + (clientFilter !== 'all' ? 1 : 0) + (leaveFilter !== 'all' ? 1 : 0) > 0 && <span className="text-xs text-blue-500">{(shiftFilter !== 'all' ? 1 : 0) + (statusFilter !== 'all' ? 1 : 0) + (clientFilter !== 'all' ? 1 : 0) + (leaveFilter !== 'all' ? 1 : 0)} actif(s)</span>}</summary>
-            <div className="space-y-3 pt-3">
+            <div className="space-y-2.5 pt-2">
               {showShift(db.getSettings()) && <div>
                 <div className={`text-[11px] font-semibold mb-1.5 ${sub}`}>Vacation</div>
-                <FilterPicker className="lg:hidden" light={L} title="Vacation" value={shiftFilter} onChange={v => setShiftFilter(v as typeof shiftFilter)} options={[{ value: 'all', label: 'Tous' }, { value: 'day', label: 'Jour', icon: <Sun className="w-4 h-4" /> }, { value: 'night', label: 'Nuit', icon: <Moon className="w-4 h-4" /> }]} />
-                <div className="hidden lg:flex flex-wrap gap-1.5">
-                  <button onClick={() => setShiftFilter('all')} className={pill(shiftFilter === 'all')}>Tous</button>
-                  <button onClick={() => setShiftFilter('day')} className={pill(shiftFilter === 'day')}><Sun className="w-3.5 h-3.5" /> Jour</button>
-                  <button onClick={() => setShiftFilter('night')} className={pill(shiftFilter === 'night')}><Moon className="w-3.5 h-3.5" /> Nuit</button>
-                </div>
+                <FilterPicker light={L} title="Vacation" value={shiftFilter} onChange={v => setShiftFilter(v as typeof shiftFilter)} options={[{ value: 'all', label: 'Tous' }, { value: 'day', label: 'Jour', icon: <Sun className="w-4 h-4" /> }, { value: 'night', label: 'Nuit', icon: <Moon className="w-4 h-4" /> }]} />
               </div>}
               <div>
                 <div className={`text-[11px] font-semibold mb-1.5 ${sub}`}>Statut du mois</div>
-                <FilterPicker className="lg:hidden" light={L} title="Statut du mois" value={statusFilter} onChange={v => setStatusFilter(v as typeof statusFilter)} options={[{ value: 'all', label: 'Tous' }, ...(['objective_reached', 'late', 'absent', 'leave', 'in_progress', 'test'] as DayStatus[]).map(st => ({ value: st, label: st === 'objective_reached' ? objWord : STATUS_META[st].label, icon: <StatusIcon status={st} className="w-4 h-4" /> }))]} />
-                <div className="hidden lg:flex flex-wrap gap-1.5">
-                  <button onClick={() => setStatusFilter('all')} className={pill(statusFilter === 'all')}>Tous</button>
-                  {(['objective_reached', 'late', 'absent', 'leave', 'in_progress', 'test'] as DayStatus[]).map(st => (
-                    <button key={st} onClick={() => setStatusFilter(st)} className={pill(statusFilter === st)}><StatusIcon status={st} className="w-3.5 h-3.5" /> {st === 'objective_reached' ? objWord : STATUS_META[st].label}</button>
-                  ))}
-                </div>
+                <FilterPicker light={L} title="Statut du mois" value={statusFilter} onChange={v => setStatusFilter(v as typeof statusFilter)} options={[{ value: 'all', label: 'Tous' }, ...(['objective_reached', 'late', 'absent', 'leave', 'in_progress', 'test'] as DayStatus[]).map(st => ({ value: st, label: st === 'objective_reached' ? objWord : STATUS_META[st].label, icon: <StatusIcon status={st} className="w-4 h-4" /> }))]} />
               </div>
               <div>
                 <div className={`text-[11px] font-semibold mb-1.5 ${sub}`}>Congés</div>
-                <FilterPicker className="lg:hidden" light={L} title="Congés" value={leaveFilter} onChange={v => setLeaveFilter(v as typeof leaveFilter)} options={[{ value: 'all', label: 'Tous' }, { value: 'approved', label: 'Acceptés', icon: <CalendarOff className="w-4 h-4" /> }, { value: 'pending', label: 'En attente', icon: <Hourglass className="w-4 h-4" /> }]} />
-                <div className="hidden lg:flex flex-wrap gap-1.5">
-                  <button type="button" onClick={() => setLeaveFilter('all')} className={pill(leaveFilter === 'all')}>Tous</button>
-                  <button type="button" onClick={() => setLeaveFilter('approved')} className={pill(leaveFilter === 'approved')} data-testid="leave-filter-approved"><CalendarOff className="w-3.5 h-3.5" /> Acceptés</button>
-                  <button type="button" onClick={() => setLeaveFilter('pending')} className={pill(leaveFilter === 'pending')} data-testid="leave-filter-pending"><Hourglass className="w-3.5 h-3.5" /> En attente</button>
-                </div>
+                <FilterPicker light={L} title="Congés" testId="leave-filter" value={leaveFilter} onChange={v => setLeaveFilter(v as typeof leaveFilter)} options={[{ value: 'all', label: 'Tous' }, { value: 'approved', label: 'Acceptés', icon: <CalendarOff className="w-4 h-4" /> }, { value: 'pending', label: 'En attente', icon: <Hourglass className="w-4 h-4" /> }]} />
               </div>
               <div>
                 <div className={`text-[11px] font-semibold mb-1.5 ${sub}`}>Mission</div>
