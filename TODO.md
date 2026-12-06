@@ -4,7 +4,7 @@
 - [x] Contrôle > Entreprises > Pages de cette entreprise : interrupteur séparé pour désactiver un menu entier. Ses pages et leurs accès directs sont bloqués ; les réglages individuels restent enregistrés et reviennent à la réactivation.
 - [x] Fiche bilingue et guide mis à jour ; `check:modules` (27), `check:boutique` (22), `check:super` (13), `check:company` (161), `check:guide` (17), `npm run build` et `git diff --check` réussis.
 - [ ] À noter : `check:menu-groups` a des attentes historiques qui ne correspondent pas à la navigation réelle actuelle (il attend 12 groupes, le code en définit 10) ; les contrôles concernés de la présente étape passent.
-- [ ] Commit clair et push sur `main`.
+- [x] Commit « Réglages : désactiver un menu entier » (`894176b`) poussé sur `main`.
 
 ## Retrait de la date complète du calendrier (2026-12-06)
 - [x] Retirer la date écrite en haut ; garder seulement la case d’aujourd’hui en bleu et marquée « Aujourd’hui ».
