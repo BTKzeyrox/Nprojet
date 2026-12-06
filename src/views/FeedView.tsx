@@ -45,14 +45,21 @@ const ImageCarousel: React.FC<{ images: { url: string; name: string }[]; onOpen:
       </button>
     );
   }
+  // Allégé : au plus un calcul par image affichée à l'écran, et on ne redessine que si la page change
+  const raf = useRef(0);
   const onScroll = () => {
-    const el = ref.current;
-    if (el && el.clientWidth) setCur(Math.round(el.scrollLeft / el.clientWidth));
+    if (raf.current) return;
+    raf.current = requestAnimationFrame(() => {
+      raf.current = 0;
+      const el = ref.current;
+      if (el && el.clientWidth) { const n = Math.round(el.scrollLeft / el.clientWidth); setCur(c => (c === n ? c : n)); }
+    });
   };
+  useEffect(() => () => { if (raf.current) cancelAnimationFrame(raf.current); }, []);
   const goTo = (i: number) => ref.current?.scrollTo({ left: i * (ref.current?.clientWidth || 0), behavior: 'smooth' });
   return (
     <div>
-      <div ref={ref} onScroll={onScroll} className="df-noscroll flex overflow-x-auto snap-x snap-mandatory rounded-2xl" style={{ touchAction: 'pan-x pan-y' }}>
+      <div ref={ref} onScroll={onScroll} className="df-noscroll flex overflow-x-auto overflow-y-hidden overscroll-x-contain snap-x snap-mandatory rounded-2xl" data-img-carousel style={{ touchAction: 'pan-x pan-y' }}>
         {images.map(f => (
           <button key={f.url} type="button" onClick={() => onOpen(f.url)} className="snap-center shrink-0 w-full block">
             <SafeImage src={f.url} alt="Photo" loading="lazy" className={`w-full object-cover ${compact ? 'h-48' : 'aspect-[4/3]'}`} />

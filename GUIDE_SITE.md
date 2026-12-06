@@ -1457,6 +1457,7 @@ Un fichier nouveau ou changé de rôle met son en-tête à jour dans le même co
 | `npm run check:assistant-mission` | Assistant : créer une mission depuis une phrase (étape C3, point 1) : aperçu d'abord, confirmation ensuite, rien d'inventé. |
 | `npm run check:assistant-extras` | Assistant : résumé de la journée / semaine, fichier à télécharger, modèles de messages (étape C3, points 3, 2 et 4). Lecture seule. |
 | `npm run check:poll` | Sondage dans les Actualités (étape C2) : règles, vue selon la personne (anonymat), copie serveur identique, routes, écran, assistant. |
+| `npm run check:carousel-swipe` | (voir `scripts/check-carousel-swipe.ts`) |
 <!-- /AUTO:checks -->
 
 ---

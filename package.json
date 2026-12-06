@@ -307,7 +307,8 @@
     "check:poll-kinds": "npx --yes tsx scripts/check-poll-kinds.ts",
     "check:assistant-mission": "npx --yes tsx scripts/check-assistant-mission.ts",
     "check:assistant-extras": "npx --yes tsx scripts/check-assistant-extras.ts",
-    "check:poll": "npx --yes tsx scripts/check-poll.ts"
+    "check:poll": "npx --yes tsx scripts/check-poll.ts",
+    "check:carousel-swipe": "tsx scripts/check-carousel-swipe.ts"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.3",
