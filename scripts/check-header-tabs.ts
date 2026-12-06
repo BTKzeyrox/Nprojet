@@ -10,6 +10,9 @@ ok(/xl:hidden/.test(mt), 'la rangée du dessous disparaît dès xl (1280 px), au
 ok(/hidden xl:flex/.test(hp), "l'en-tête affiche les onglets dès xl");
 ok(/--mtabs/.test(app) && /data-main-view="chat"\][^}]*--mtabs: 0px !important/.test(css), 'la messagerie ne réserve plus la rangée dès xl');
 ok(/merged=\{mergedMenu\}/.test(tb), "ancien menu : pas d'onglets dans l'en-tête");
+ok(!/max-w-\[calc\(39%/.test(hp), "plus de plafond de largeur qui coupe les onglets");
+ok(!/overflow-x-auto|overflow-x-scroll/.test(hp), "pas de défilement dans l'en-tête");
+ok(/data-header-submenu-more/.test(hp) && /ResizeObserver/.test(hp), "onglets qui ne tiennent pas → menu « Plus » (mesuré)");
 const multi = ADMIN_GROUPS.filter(g => g.tabs.length > 1).map(g => g.id);
 ok(multi.length >= 4, 'groupes à sous-menus concernés : ' + multi.join(', '));
 if (bad) process.exit(1);
