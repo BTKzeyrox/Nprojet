@@ -81,6 +81,10 @@ export const TopBar: React.FC<TopBarProps> = ({ currentUser, onOpenMenu, onNavig
   const bellBox = useRef<HTMLDivElement>(null);
   const mbox = useRef<HTMLDivElement>(null);
   const [mSearch, setMSearch] = useState(false); // téléphone : la recherche s'étire sur toute la barre
+  const [dSearch, setDSearch] = useState(false); // ordinateur / tablette : icône à côté de Dashboard, le champ s'élargit vers la gauche au clic
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const [dGeo, setDGeo] = useState<{ w: number; left: boolean }>({ w: 416, left: true }); // largeur et sens d'ouverture, selon la place disponible dans l'en-tête
+  const desktop = () => typeof window !== 'undefined' && !!window.matchMedia && window.matchMedia('(min-width: 768px)').matches;
   // Sur Actualités, la recherche du téléphone ne doit pas déplacer le fil : position gardée à l'ouverture, rétablie à la fermeture
   // (sauf si un résultat ouvre une autre page : le fil mémorise alors la position gardée, voir FeedView).
   const viewRef = useRef(activeView); viewRef.current = activeView;
@@ -89,19 +93,29 @@ export const TopBar: React.FC<TopBarProps> = ({ currentUser, onOpenMenu, onNavig
   // Raccourcis clavier : « / » ou Ctrl+K met le curseur dans la recherche ; Échap la ferme (et ferme la cloche)
   useEffect(() => {
     const focusSearch = () => {
-      if (box.current && box.current.getClientRects().length > 0) { setOpen(true); box.current.querySelector('input')?.focus(); }
+      if (desktop()) { setDSearch(true); setOpen(true); }
       else setMSearch(true);
     };
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape' || e.defaultPrevented) return;
       const el = document.activeElement as HTMLElement | null;
       const inMine = !!el && ((box.current && box.current.contains(el)) || (mbox.current && mbox.current.contains(el)));
-      if (inMine || open || mSearch || bellOpen) { setOpen(false); setMSearch(false); setBellOpen(false); if (inMine) el!.blur(); }
+      if (inMine || open || mSearch || dSearch || bellOpen) { setOpen(false); setMSearch(false); setDSearch(false); setBellOpen(false); if (inMine) el!.blur(); }
     };
     window.addEventListener(FOCUS_SEARCH_EVENT, focusSearch);
     window.addEventListener('keydown', onKey);
     return () => { window.removeEventListener(FOCUS_SEARCH_EVENT, focusSearch); window.removeEventListener('keydown', onKey); };
-  }, [open, mSearch, bellOpen]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [open, mSearch, dSearch, bellOpen]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (!dSearch) return;
+    const wr = wrapRef.current, hd = wr?.closest('header');
+    if (wr && hd) {
+      const r = wr.getBoundingClientRect(), h = hd.getBoundingClientRect();
+      const roomLeft = r.right - h.left - 12, roomRight = h.right - r.left - 12;
+      setDGeo(roomLeft >= 220 || roomLeft >= roomRight ? { w: Math.min(416, roomLeft), left: true } : { w: Math.min(416, roomRight), left: false });
+    }
+    box.current?.querySelector('input')?.focus();
+  }, [dSearch]);
   useEffect(() => () => { if (closeLater.current) clearTimeout(closeLater.current); }, []);
   useEffect(() => {
     if (mSearch) {
@@ -140,7 +154,7 @@ export const TopBar: React.FC<TopBarProps> = ({ currentUser, onOpenMenu, onNavig
         else if (shown(mbox) && ae && ae.tagName === 'INPUT' && mbox.current!.contains(ae)) {
           ae.blur();
           closeLater.current = setTimeout(() => { closeLater.current = null; setOpen(false); setMSearch(false); }, 220);
-        } else { setOpen(false); setMSearch(false); }
+        } else { setOpen(false); setMSearch(false); setDSearch(false); }
       }
       if (bellBox.current && !bellBox.current.contains(t)) setBellOpen(false);
     };
@@ -272,15 +286,22 @@ export const TopBar: React.FC<TopBarProps> = ({ currentUser, onOpenMenu, onNavig
           <Search className="w-5 h-5" />
         </button>
         <HeaderPath role={currentUser.role} activeView={activeView} onNavigate={onNavigate} onToggleSidebar={onToggleSidebar} merged={mergedMenu} />
-        <div ref={box} data-header-searchbox className="hidden md:block relative flex-1 min-w-0 xl:flex-none xl:absolute xl:left-1/2 xl:top-1/2 xl:-translate-x-1/2 xl:-translate-y-1/2 xl:w-[22%] min-[1400px]:w-[min(26rem,28%)]">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+        {/* Messages : l’accès Actualités est désormais regroupé avec l’icône du projet. */}
+        <div className={`${topOnly ? 'contents' : 'hidden'} md:flex md:items-center md:gap-3 md:shrink-0`} data-header-shortcuts>
+          <div ref={wrapRef} className="hidden md:block relative shrink-0 w-10 h-10" data-header-searchwrap>
+            <button type="button" data-header-search-desktop onClick={() => { setDSearch(true); setOpen(true); }} title="Rechercher" aria-label="Rechercher" aria-expanded={dSearch} className={`relative w-10 h-10 flex items-center justify-center rounded-full border cursor-pointer ${L ? 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100' : 'border-slate-700 bg-slate-800 text-slate-200 hover:bg-slate-700'}`}>
+              <Search className="w-5 h-5" />
+            </button>
+            {dSearch && (
+        <div ref={box} data-header-searchbox style={{ width: dGeo.w, ...(dGeo.left ? { right: 0 } : { left: 0 }) }} className="df-search-grow absolute top-0 z-40">
+          <Search className="w-4 h-4 text-slate-400 absolute left-3 z-10 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             value={q}
             onChange={e => { setQ(e.target.value); setOpen(true); }}
             onFocus={() => setOpen(true)}
             onKeyDown={e => searchKeys(e)} role="combobox" aria-expanded={open && !!q.trim()} aria-controls="hdr-hits" aria-activedescendant={act >= 0 && hits[act] ? `hit-${hits[act].id}` : undefined}
             placeholder="Rechercher…"
-            className={`w-full h-9 pl-9 pr-9 rounded-full ${L ? 'bg-slate-100' : 'bg-slate-800'} border ${L ? 'border-slate-200' : 'border-slate-700'} text-sm ${L ? 'text-slate-800' : 'text-slate-100'} placeholder:text-slate-400 focus:outline-none focus:border-emerald-500 ${L ? 'focus:bg-white' : 'focus:bg-slate-900'}`}
+            className={`w-full h-10 pl-9 pr-9 rounded-full ${L ? 'bg-slate-100' : 'bg-slate-800'} border ${L ? 'border-slate-200' : 'border-slate-700'} text-sm ${L ? 'text-slate-800' : 'text-slate-100'} placeholder:text-slate-400 focus:outline-none focus:border-emerald-500 ${L ? 'focus:bg-white' : 'focus:bg-slate-900'}`}
           style={{ borderRadius: 9999 }}
           />
           {q && (
@@ -310,9 +331,8 @@ export const TopBar: React.FC<TopBarProps> = ({ currentUser, onOpenMenu, onNavig
             </div>
           )}
         </div>
-
-        {/* Messages : l’accès Actualités est désormais regroupé avec l’icône du projet. */}
-        <div className={`${topOnly ? 'contents' : 'hidden'} md:flex md:items-center md:gap-3 md:shrink-0`} data-header-shortcuts>
+            )}
+          </div>
           {([['dashboard', 'Centre de contrôle', LayoutDashboard, 0, 'flex', true], ['chat', 'Messages', MessageSquare, chatUnread, 'flex', false]] as const).map(([view, label, Icon, n, visibility, isDashboard]) => (
             <button
               key={view}

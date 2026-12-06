@@ -1085,12 +1085,6 @@ html, body { touch-action: pan-x pan-y; }
 /* ===== Header bureau compact : recherche et outils alignés ===== */
 @media (min-width: 1024px) {
   header.df-topbar > div:first-child { gap: 8px !important; }
-  header.df-topbar [data-header-searchbox] {
-    flex: 0 1 370px !important;
-    width: 370px;
-    max-width: 370px;
-    margin-right: 6px;
-  }
   header.df-topbar [data-header-searchbox] input {
     height: 38px;
     border-radius: 9px !important;
@@ -1105,9 +1099,6 @@ html, body { touch-action: pan-x pan-y; }
   header.df-topbar [data-header-conn], header.df-topbar [data-header-help] { margin-left: 2px; }
   header.df-topbar [data-header-help] button { width: 38px; height: 38px; border-radius: 9px; }
   header.df-topbar [data-header-shortcut] svg, header.df-topbar [data-header-bell] svg { width: 18px; height: 18px; }
-}
-@media (min-width: 1280px) and (max-width: 1399px) {
-  header.df-topbar [data-header-searchbox] { flex-basis: 250px !important; width: 250px; max-width: 250px; margin-right: 0; }
 }
 
 /* ===== Équilibrage final du header desktop ===== */
@@ -1301,3 +1292,8 @@ html.theme-dark body [data-guide-ui] [class*="bg-[#fef3c7]"] { background-color:
 [data-topbar-gap] { background: var(--gp-page, #0b1626); }
 html.theme-dark [data-topbar-gap] { background: #0b1626; }
 html.theme-light [data-topbar-gap] { background: var(--gp-page); }
+
+/* Recherche de l'en-tête (ordinateur / tablette) : icône à côté de Dashboard, le champ s'élargit vers la gauche */
+@keyframes df-search-grow { from { width: 2.5rem; opacity: .4; } }
+header.df-topbar .df-search-grow { animation: df-search-grow .2s ease-out; }
+@media (prefers-reduced-motion: reduce) { header.df-topbar .df-search-grow { animation: none; } }

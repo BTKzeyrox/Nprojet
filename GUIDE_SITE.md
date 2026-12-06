@@ -1389,6 +1389,7 @@ Un fichier nouveau ou changé de rôle met son en-tête à jour dans le même co
 | `npm run check:chat-about` | Messagerie : discussions épinglées, appui long (épingler / cacher) et fiche « À propos » (clic sur le rond de profil). Règles pures + câblage de l'écran. |
 | `npm run check:settings-icons` | Réglages : chaque carte a une petite icône devant son titre (même style partout). |
 | `npm run check:header-profile` | Profil dans l'en-tête : pastille pour tous les rôles, formulaire avec statut, mot de passe et vue opérateur (responsable). |
+| `npm run check:search-icon` | En-tête ordinateur / tablette : la recherche est une icône à côté de Dashboard ; au clic le champ s'élargit vers la gauche (BTK, 2026-12-06). |
 | `npm run check:header-search` | En-tête sans bouclier, recherche « Rechercher… » avec loupe et croix ; « Signaler un problème » dans le Journal des erreurs. |
 | `npm run check:restore-once` | Réglages : la remise à zéro du site n'apparaît que dans l'onglet Données (et non dans chaque onglet). |
 | `npm run check:composer-min` | Actualités : le formulaire de publication est réduit tant que personne ne veut publier. |
