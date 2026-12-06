@@ -11,6 +11,8 @@ import { AppSettings } from '../../types';
 import { ScoreInput } from '../../components/ScoreInput';
 import { askConfirm } from '../../components/ConfirmModal';
 import { useApp } from '../../context/AppContext';
+import { readCompany } from '../../utils/companyRules';
+import { isViewHidden } from '../../utils/moduleSwitch';
 import { FontSizePicker } from '../../components/FontSizePicker';
 import { useSoundPrefs, playBeep, unlockSound, SOUND_TONES } from '../../utils/notifSound';
 import { CompanyConditions, CompanyForEmployee } from '../../components/CompanyConditions';
@@ -39,8 +41,12 @@ export const SettingsView: React.FC<{ personalOnly?: boolean }> = ({ personalOnl
   const [s, setS] = useState<AppSettings>(db.getSettings());
   const [newType, setNewType] = useState('');
   const [saved, setSaved] = useState(false);
-  const [tab, setTab] = useState<SettingsTab>(() => { try { const v = sessionStorage.getItem('df_settings_tab'); return SETTINGS_TABS.some(x => x[0] === v) ? (v as SettingsTab) : 'general'; } catch { return 'general'; } }); // l'onglet reste le même quand on revient dans Réglages
+  const [tabSel, setTab] = useState<SettingsTab>(() => { try { const v = sessionStorage.getItem('df_settings_tab'); return SETTINGS_TABS.some(x => x[0] === v) ? (v as SettingsTab) : 'general'; } catch { return 'general'; } }); // l'onglet reste le même quand on revient dans Réglages
   const tabsRef = useRef<HTMLDivElement>(null);
+  // Le maître (Contrôle) peut cacher chaque onglet : on n'affiche que les onglets permis, et si l'onglet retenu est caché on ouvre le premier permis.
+  const hiddenTabs = readCompany(db.getSettings().company).modules.hidden;
+  const shownTabs = SETTINGS_TABS.filter(([id]) => !isViewHidden(hiddenTabs, `settings-${id}`, 'admin'));
+  const tab = (shownTabs.some(x => x[0] === tabSel) ? tabSel : shownTabs[0]?.[0] ?? 'none') as SettingsTab;
   // Changer d'onglet : la rangée d'onglets reste à sa place (jamais de glissement de côté) et la page repart du haut de l'onglet, sans sauter.
   const pickTab = (id: SettingsTab) => { setTab(id); try { sessionStorage.setItem('df_settings_tab', id); } catch { /* stockage refusé : l'onglet n'est pas retenu */ } requestAnimationFrame(() => tabsRef.current?.scrollIntoView?.({ block: 'start' })); };
   const [error, setError] = useState<string | null>(null);
@@ -201,12 +207,13 @@ export const SettingsView: React.FC<{ personalOnly?: boolean }> = ({ personalOnl
       {saved && <div className={`p-3 rounded-2xl border text-sm font-semibold ${theme === 'light' ? 'bg-emerald-50 border-emerald-200 text-emerald-700' : 'bg-emerald-950 border-emerald-500/60 text-emerald-200'}`}>Réglages enregistrés.</div>}
 
       <div ref={tabsRef} role="tablist" aria-label="Réglages" data-settings-tabs className="grid grid-cols-3 gap-1.5 scroll-mt-20">
-        {SETTINGS_TABS.map(([id, label]) => (
+        {shownTabs.map(([id, label]) => (
           <button key={id} type="button" role="tab" aria-selected={tab === id} data-settings-tab={id} onClick={() => pickTab(id)} className={`min-h-[44px] px-2 rounded-xl text-sm font-semibold border cursor-pointer whitespace-nowrap ${tab === id ? 'bg-blue-600 border-blue-600 text-white' : 'bg-white/5 border-slate-600 text-slate-300 hover:text-white'}`}>{label}</button>
         ))}
       </div>
 
 
+      {shownTabs.length === 0 && <p data-settings-tabs-empty className="text-sm text-slate-400 px-1">Tous les onglets des Réglages sont désactivés par l'administrateur du site.</p>}
       {tab === 'company' && <CompanyConditions lang={lang} />}
       {tab === 'performance' && <PerformanceSettings lang={lang} />}
 

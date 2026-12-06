@@ -30,6 +30,11 @@ export const HIDEABLE_MODULES: HideableModule[] = [
   { id: 'accounting', fr: 'Comptabilité', en: 'Accounting', group: 'money' },
   { id: 'worksheet', fr: 'Feuille du jour', en: 'Daily sheet', group: 'work' },
   { id: 'settings', fr: 'Réglages', en: 'Settings', group: 'talk' },
+  { id: 'settings-general', fr: 'Réglages › Général', en: 'Settings › General', group: 'talk' },
+  { id: 'settings-team', fr: 'Réglages › Équipe', en: 'Settings › Team', group: 'talk' },
+  { id: 'settings-missions', fr: 'Réglages › Missions', en: 'Settings › Missions', group: 'talk' },
+  { id: 'settings-company', fr: 'Réglages › Conditions', en: 'Settings › Conditions', group: 'talk' },
+  { id: 'settings-performance', fr: 'Réglages › Performance', en: 'Settings › Performance', group: 'talk' },
   { id: 'health', fr: 'Santé du site', en: 'Site health', group: 'work' },
   { id: 'errors', fr: 'Journal des erreurs', en: 'Error log', group: 'work' },
   { id: 'security', fr: 'Sécurité (surveillance)', en: 'Security (monitoring)', group: 'work' },
@@ -92,7 +97,7 @@ export const isViewHidden = (csv: unknown, view: string, role?: unknown, menuGro
 
 // Préréglage « Boutique » (M22.9) : un petit commerce garde Stock, Clients, Argent, Messages ; le reste est caché (rien n'est supprimé).
 // Toujours visibles quand même : Actualités, Équipe (Employés), Argent > Trésorerie / Comptabilité, Contrôle (réglages, santé).
-export const BOUTIQUE_KEEP = ['health', 'errors', 'security', 'feed', 'employees', 'treasury', 'accounting', 'worksheet', 'settings', 'clients', 'invoices', 'pos', 'storage', 'purchasing', 'stats', 'chat', 'calendar'] as const;
+export const BOUTIQUE_KEEP = ['settings-general', 'settings-team', 'settings-missions', 'settings-company', 'settings-performance', 'health', 'errors', 'security', 'feed', 'employees', 'treasury', 'accounting', 'worksheet', 'settings', 'clients', 'invoices', 'pos', 'storage', 'purchasing', 'stats', 'chat', 'calendar'] as const;
 export const boutiqueHidden = (): string => hiddenToCsv(HIDEABLE_MODULES.map(m => m.id).filter(id => !(BOUTIQUE_KEEP as readonly string[]).includes(id)));
 /** La liste cachée actuelle est-elle exactement « Boutique » ? (même ordre ou non) */
 export const isBoutique = (csv: unknown): boolean => { const a = parseHidden(csv).slice().sort().join(), b = boutiqueHidden().split(',').sort().join(); return a === b; };
