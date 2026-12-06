@@ -60,10 +60,8 @@ type ShiftFilter = 'all' | 'day' | 'night';
 
 const pad = (n: number) => (n < 10 ? `0${n}` : `${n}`);
 const toDateStr = (y: number, m: number, d: number) => `${y}-${pad(m + 1)}-${pad(d)}`;
-const todayStr = () => {
-  const t = new Date();
-  return toDateStr(t.getFullYear(), t.getMonth(), t.getDate());
-};
+// Le calendrier suit toujours l'heure de Madagascar (UTC+3), même si l'appareil est réglé ailleurs.
+const todayStr = () => new Date(Date.now() + 3 * 60 * 60 * 1000).toISOString().slice(0, 10);
 
 const STATUS_META: Record<DayStatus, { label: string; color: string }> = {
   objective_reached: { label: 'Objectif atteint', color: 'text-emerald-400' },
@@ -310,13 +308,16 @@ const GlobalCalendar: React.FC<GlobalCalProps> = ({ year, month, today, list, po
             {gDays.map(g => {
               const dom = dominant(g), isToday = g.dateStr === today;
               const leaveHit = leaveFilter === 'approved' ? g.onLeave > 0 : leaveFilter === 'pending' ? g.pendingLeave > 0 : true;
-              const dim = (statusFilter !== 'all' && g.counts[statusFilter] === 0) || !leaveHit;
+              const dim = ((statusFilter !== 'all' && g.counts[statusFilter] === 0) || !leaveHit) && !isToday;
               const names = [...g.leaveNames.map(n => `${n} (congé)`), ...g.pendingNames.map(n => `${n} (demande en attente)`)].join(', ');
               return (
-                <button type="button" key={g.dateStr} data-testid={`gcal-day-${g.dateStr}`} title={names || undefined}
+                <button type="button" key={g.dateStr} data-testid={`gcal-day-${g.dateStr}`} data-cal-today={isToday ? 'true' : undefined} title={names || undefined}
                   onClick={() => onOpenDay(g.dateStr)}
-                  className={`min-h-[64px] sm:min-h-[64px] lg:min-h-0 lg:overflow-hidden p-1 sm:p-2 rounded-xl sm:rounded-2xl border cursor-pointer flex flex-col gap-1 text-left transition-all hover:shadow-md ${TINT[dom]} ${isToday ? 'ring-2 ring-blue-500' : ''} ${dim ? 'opacity-30' : ''}`}>
-                  <span className={`text-[11px] sm:text-xs font-bold min-w-[1.5rem] h-6 px-1 rounded-full flex items-center justify-center self-start ${isToday ? 'bg-blue-600 text-white' : txt}`}>{g.day}</span>
+                  className={`min-h-[64px] sm:min-h-[64px] lg:min-h-0 lg:overflow-hidden p-1 sm:p-2 rounded-xl sm:rounded-2xl border cursor-pointer flex flex-col gap-1 text-left transition-all hover:shadow-md ${isToday ? (L ? 'bg-blue-100 border-blue-600 ring-4 ring-blue-500' : 'bg-blue-500/25 border-blue-300 ring-4 ring-blue-400') : TINT[dom]} ${dim ? 'opacity-30' : ''}`}>
+                  <span className="flex flex-wrap items-center gap-1">
+                    <span className={`text-[11px] sm:text-xs font-bold min-w-[1.5rem] h-6 px-1 rounded-full flex items-center justify-center ${isToday ? 'bg-blue-700 text-white' : txt}`}>{g.day}</span>
+                    {isToday && <span className="text-[9px] sm:text-[10px] font-extrabold uppercase tracking-wide text-blue-800 dark:text-blue-100">{lang === 'en' ? 'Today' : 'Aujourd’hui'}</span>}
+                  </span>
                   <span className="flex flex-wrap gap-0.5 sm:gap-1" data-cal-chips>
                     {CELL_STATUSES.filter(k => g.counts[k] > 0).map(k => k === 'objective_reached' ? <CellChip key={k} kind="present" n={g.counts[k]} /> : <StatusChip key={k} status={k} n={g.counts[k]} />)}
                     {g.validated > 0 && <CellChip kind="done" n={g.validated} />}
@@ -417,6 +418,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({ currentUser, onSelec
   const today = todayStr();
   // Échéances (M6.1) : nombre de missions non terminées qui ont une date limite ce jour-là
   const appLang = useApp().lang;
+  const todayLabel = new Date(`${today}T12:00:00Z`).toLocaleDateString(appLang === 'en' ? 'en-GB' : 'fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
   const dueByDay = new Map<string, number>();
   for (const c of db.getContracts()) {
     if (!c.due_date || (c.target_score > c.initial_score && (c.current_score ?? c.initial_score) >= c.target_score)) continue;
@@ -673,6 +675,10 @@ export const CalendarView: React.FC<CalendarViewProps> = ({ currentUser, onSelec
                 </div>
               </div>
             </div>
+            <div data-testid="calendar-today-label" className={`inline-flex items-center gap-2 rounded-xl border-2 px-3 py-2 text-xs sm:text-sm font-bold ${L ? 'bg-blue-50 border-blue-300 text-blue-900' : 'bg-blue-500/15 border-blue-400/50 text-blue-100'}`}>
+              <Sun className="w-4 h-4 shrink-0 text-blue-500" />
+              <span>{appLang === 'en' ? 'Today' : 'Aujourd’hui'} · <span className="capitalize">{todayLabel}</span></span>
+            </div>
             <div className="flex flex-wrap items-center gap-2 justify-between sm:justify-end">
               <button onClick={goPrev} className={roundBtn} title="Mois précédent" aria-label="Mois précédent"><ChevronLeft className="w-5 h-5" /></button>
               <span className={`font-bold text-base min-w-[9rem] text-center ${txt}`}>{monthNames[month]} {year}</span>
@@ -698,16 +704,20 @@ export const CalendarView: React.FC<CalendarViewProps> = ({ currentUser, onSelec
                 {Array.from({ length: startDow }).map((_, i) => (<div key={`e${i}`} />))}
                 {days.map(d => {
                   const isToday = d.dateStr === today;
-                  const dim = statusFilter !== 'all' && d.status !== statusFilter;
+                  const dim = statusFilter !== 'all' && d.status !== statusFilter && !isToday;
                   return (
                     <div
                       key={d.dateStr}
                       data-nav={`day-${d.dateStr}`}
                       data-testid={`ecal-day-${d.dateStr}`}
+                      data-cal-today={isToday ? 'true' : undefined}
                       onClick={() => setPopDay(d.dateStr)}
-                      className={`min-h-[56px] sm:min-h-[64px] lg:min-h-0 lg:overflow-hidden p-1 sm:p-2 rounded-xl sm:rounded-2xl border cursor-pointer flex flex-col gap-1 transition-all hover:shadow-md ${TINT[d.status]} ${isToday ? 'ring-2 ring-blue-500' : ''} ${dim ? 'opacity-30' : ''}`}
+                      className={`min-h-[56px] sm:min-h-[64px] lg:min-h-0 lg:overflow-hidden p-1 sm:p-2 rounded-xl sm:rounded-2xl border cursor-pointer flex flex-col gap-1 transition-all hover:shadow-md ${isToday ? (L ? 'bg-blue-100 border-blue-600 ring-4 ring-blue-500' : 'bg-blue-500/25 border-blue-300 ring-4 ring-blue-400') : TINT[d.status]} ${dim ? 'opacity-30' : ''}`}
                     >
-                      <span className={`text-[11px] sm:text-xs font-bold min-w-[1.5rem] h-6 px-1 rounded-full flex items-center justify-center self-start ${isToday ? 'bg-blue-600 text-white' : txt}`}>{d.day}</span>
+                      <span className="flex flex-wrap items-center gap-1">
+                        <span className={`text-[11px] sm:text-xs font-bold min-w-[1.5rem] h-6 px-1 rounded-full flex items-center justify-center ${isToday ? 'bg-blue-700 text-white' : txt}`}>{d.day}</span>
+                        {isToday && <span className="text-[9px] sm:text-[10px] font-extrabold uppercase tracking-wide text-blue-800 dark:text-blue-100">{appLang === 'en' ? 'Today' : 'Aujourd’hui'}</span>}
+                      </span>
                       {d.status !== 'no_post' && (
                         <span className="flex flex-wrap gap-0.5 sm:gap-1" data-cal-chips>
                           <StatusChip status={d.status} objWord={objWord} n={['objective_reached', 'in_progress', 'test'].includes(d.status) ? Math.max(1, d.shifts.length) : 1} />

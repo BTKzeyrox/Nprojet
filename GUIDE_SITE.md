@@ -1,7 +1,7 @@
 # GUIDE DU SITE « Gestion Pro » (Nprojet)
 
 > **But de ce fichier : expliquer le site entièrement, sans avoir à lire le code.** Une IA (ou une personne) qui reprend le projet lit ce guide, puis `LIRE_EN_PREMIER.md` pour les règles de travail avec BTK.
-> **Date de l'état décrit : 2026-12-05.** Les parties marquées `AUTO` sont générées depuis le code par `npm run guide` : ne les modifie pas à la main. `npm run check:guide` échoue si elles sont périmées ou si le texte écrit à la main cite un fichier ou une commande qui n'existe plus.
+> **Date de l'état décrit : 2026-12-06.** Les parties marquées `AUTO` sont générées depuis le code par `npm run guide` : ne les modifie pas à la main. `npm run check:guide` échoue si elles sont périmées ou si le texte écrit à la main cite un fichier ou une commande qui n'existe plus.
 > **Règle** : toute étape qui change une page, une règle, une table ou un piège met ce guide à jour **dans le même commit** (lancer `npm run guide`, puis compléter les sections écrites à la main).
 
 ---
@@ -332,6 +332,7 @@ Chaque fiche ci-dessous est la même que celle que l'assistant du site utilise (
 - **Règles** :
   - Les jours de repos se règlent dans Réglages (par défaut le dimanche).
   - Les heures sont celles de Madagascar (UTC+3).
+  - En haut, le jour et la date complète sont écrits ; la case du jour est bleue et marquée « Aujourd’hui ».
   - Calendrier global : chaque case montre des chiffres avec leur icône et leur couleur (présents, retards, absents, congés, missions), sans texte. C'est la somme exacte des calendriers individuels.
   - Un clic sur un jour (calendrier global ou d'un seul employé) ouvre une fenêtre avec le détail de ce jour (flèches jour précédent / suivant) ; on reste sur le mois.
   - Dans cette fenêtre : heures d'arrivée et de départ, temps en ligne, et chaque mission (heures, durée, score, paie) ; la connexion est distincte de la présence.

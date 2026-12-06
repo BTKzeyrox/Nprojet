@@ -1,5 +1,9 @@
 # TODO.md : liste à faire (Nprojet)
 
+## Date du jour dans les calendriers (2026-12-06)
+- [x] Calendriers global et individuel : afficher le jour et la date complète, mettre en évidence la case d’aujourd’hui ; date calculée en heure de Madagascar (UTC+3).
+- [x] Guide mis à jour ; `check:calendar-global` (61), `check:day-detail`, `check:calendar-worktypes` (31), `check:calendar-sheet-only` (7), `check:guide` (17), `npm run build` et `git diff --check` réussis. Commit : « Calendrier : afficher clairement la date du jour ».
+
 ## Comptes de connexion du Superadmin (2026-12-05)
 - [x] Contrôle > Comptes : voir/modifier l'identifiant et réinitialiser le mot de passe temporaire des responsables et employés disposant d'une connexion ; aucun ancien mot de passe ni hash n'est révélé.
 - [x] Côté serveur : routes réservées au maître, vérification de l'entreprise et de l'identifiant visé, identifiant unique, déconnexion forcée et journal d'audit sans mot de passe.
