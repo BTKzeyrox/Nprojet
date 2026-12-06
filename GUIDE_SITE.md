@@ -332,7 +332,7 @@ Chaque fiche ci-dessous est la même que celle que l'assistant du site utilise (
 - **Règles** :
   - Les jours de repos se règlent dans Réglages (par défaut le dimanche).
   - Les heures sont celles de Madagascar (UTC+3).
-  - En haut, le jour et la date complète sont écrits ; la case du jour est bleue et marquée « Aujourd’hui ».
+  - Dans les deux calendriers, la case du jour est bleue et marquée « Aujourd’hui ».
   - Calendrier global : chaque case montre des chiffres avec leur icône et leur couleur (présents, retards, absents, congés, missions), sans texte. C'est la somme exacte des calendriers individuels.
   - Un clic sur un jour (calendrier global ou d'un seul employé) ouvre une fenêtre avec le détail de ce jour (flèches jour précédent / suivant) ; on reste sur le mois.
   - Dans cette fenêtre : heures d'arrivée et de départ, temps en ligne, et chaque mission (heures, durée, score, paie) ; la connexion est distincte de la présence.

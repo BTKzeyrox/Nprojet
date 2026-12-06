@@ -418,7 +418,6 @@ export const CalendarView: React.FC<CalendarViewProps> = ({ currentUser, onSelec
   const today = todayStr();
   // Échéances (M6.1) : nombre de missions non terminées qui ont une date limite ce jour-là
   const appLang = useApp().lang;
-  const todayLabel = new Date(`${today}T12:00:00Z`).toLocaleDateString(appLang === 'en' ? 'en-GB' : 'fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
   const dueByDay = new Map<string, number>();
   for (const c of db.getContracts()) {
     if (!c.due_date || (c.target_score > c.initial_score && (c.current_score ?? c.initial_score) >= c.target_score)) continue;
@@ -674,10 +673,6 @@ export const CalendarView: React.FC<CalendarViewProps> = ({ currentUser, onSelec
                   )}
                 </div>
               </div>
-            </div>
-            <div data-testid="calendar-today-label" className={`inline-flex items-center gap-2 rounded-xl border-2 px-3 py-2 text-xs sm:text-sm font-bold ${L ? 'bg-blue-50 border-blue-300 text-blue-900' : 'bg-blue-500/15 border-blue-400/50 text-blue-100'}`}>
-              <Sun className="w-4 h-4 shrink-0 text-blue-500" />
-              <span>{appLang === 'en' ? 'Today' : 'Aujourd’hui'} · <span className="capitalize">{todayLabel}</span></span>
             </div>
             <div className="flex flex-wrap items-center gap-2 justify-between sm:justify-end">
               <button onClick={goPrev} className={roundBtn} title="Mois précédent" aria-label="Mois précédent"><ChevronLeft className="w-5 h-5" /></button>

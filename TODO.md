@@ -1,7 +1,11 @@
 # TODO.md : liste à faire (Nprojet)
 
+## Retrait de la date complète du calendrier (2026-12-06)
+- [x] Retirer la date écrite en haut ; garder seulement la case d’aujourd’hui en bleu et marquée « Aujourd’hui ».
+- [x] Guide et test mis à jour ; `check:calendar-global` (61), `check:day-detail` (17), `check:calendar-worktypes` (31), `check:calendar-sheet-only` (7), `check:guide` (17), `npm run build` et `git diff --check` réussis. Commit : « Calendrier : retirer la date complète ».
+
 ## Date du jour dans les calendriers (2026-12-06)
-- [x] Calendriers global et individuel : afficher le jour et la date complète, mettre en évidence la case d’aujourd’hui ; date calculée en heure de Madagascar (UTC+3).
+- [x] Calendriers global et individuel : afficher la case d’aujourd’hui en bleu ; la date complète affichée en haut a ensuite été retirée à la demande (voir l’étape ci-dessus).
 - [x] Guide mis à jour ; `check:calendar-global` (61), `check:day-detail`, `check:calendar-worktypes` (31), `check:calendar-sheet-only` (7), `check:guide` (17), `npm run build` et `git diff --check` réussis. Commit : « Calendrier : afficher clairement la date du jour ».
 
 ## Comptes de connexion du Superadmin (2026-12-05)

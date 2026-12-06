@@ -142,7 +142,7 @@ ok(sdays.every(d => ![d.pay, d.missions, d.present].some(x => !Number.isFinite(x
   ok((cal.match(/data-cal-fit/g) || []).length === 2 && /lg:h-\[clamp\(26rem,calc\(100dvh-17rem\),60rem\)\]/.test(cal) && /\[grid-auto-rows:minmax\(0,1fr\)\]/.test(cal), 'calendrier grand écran : le mois (individuel et global) tient dans la hauteur de l\'écran');
   ok(cal.indexOf('<RemindersCard />') < cal.indexOf('data-calendar-aside') && /data-cal-filters/.test(cal), 'calendrier : « À faire » au-dessus des employés dans la colonne de gauche');
   ok(/lg:max-h-none overflow-y-auto lg:overflow-visible/.test(cal), 'calendrier grand écran : plus de défilement imbriqué dans la liste des employés');
-  ok(/const todayStr = \(\) => new Date\(Date\.now\(\) \+ 3 \* 60 \* 60 \* 1000\)/.test(cal) && /data-testid="calendar-today-label"/.test(cal), 'calendrier : date complète d’aujourd’hui affichée en heure de Madagascar');
+  ok(/const todayStr = \(\) => new Date\(Date\.now\(\) \+ 3 \* 60 \* 60 \* 1000\)/.test(cal) && !/data-testid="calendar-today-label"/.test(cal) && !/const todayLabel/.test(cal), 'calendrier : la date complète en haut est retirée ; le jour suit l’heure de Madagascar');
   ok((cal.match(/data-cal-today=\{isToday \? 'true' : undefined\}/g) || []).length === 2 && (cal.match(/ring-4 ring-blue-500/g) || []).length === 2 && (cal.match(/'Aujourd’hui'/g) || []).length >= 2, 'calendriers global et individuel : case du jour renforcée et marquée « Aujourd’hui »');
 }
 
