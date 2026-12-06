@@ -1,7 +1,7 @@
 // Choix des pages affichées : présélections, recherche, groupes repliables, cartes avec interrupteur, « cachée pour qui ? », message « Annuler ».
 // Utilisé par : views/super/ControlView.tsx (pages d'une entreprise) — seulement le maître de contrôle. Ne sait pas où le texte est gardé : il le rend par onChange.
 import React from 'react';
-import { LayoutList, Search, ChevronDown, LayoutDashboard, ClipboardCheck, History, Briefcase, FileText, Building2, Receipt, Truck, ShoppingCart, Package, Wallet, BarChart3, Compass, LineChart, Gauge, Users, Table2, MessageSquare, Calendar } from 'lucide-react';
+import { LayoutList, Search, ChevronDown, LoaderCircle, LayoutDashboard, ClipboardCheck, History, Briefcase, FileText, Building2, Receipt, Truck, ShoppingCart, Package, Wallet, BarChart3, Compass, LineChart, Gauge, Users, Table2, MessageSquare, Calendar } from 'lucide-react';
 import { MENU_ROWS, ALWAYS_SHOWN } from '../utils/menuPages';
 import { boutiqueHidden, isBoutique, menuRuleId, parseHidden, parseRules, rulesToCsv, SCOPE_ROLES, type HideRules, type ScopeRole } from '../utils/moduleSwitch';
 
@@ -10,7 +10,7 @@ const ICONS: Record<string, React.ElementType> = {
 };
 const ROLE_FR: Record<ScopeRole, [string, string]> = { team_lead: ['Chef d\'équipe', 'Team lead'], employee: ['Employé', 'Operator'], accountant: ['Comptable', 'Accountant'] };
 
-export const PagesPicker: React.FC<{ csv: string; lang: 'fr' | 'en'; onChange: (next: string) => boolean | void; error?: string }> = ({ csv, lang, onChange, error }) => {
+export const PagesPicker: React.FC<{ csv: string; lang: 'fr' | 'en'; onChange: (next: string) => boolean | void; error?: string; saving?: boolean }> = ({ csv, lang, onChange, error, saving = false }) => {
   const t = (fr: string, en: string) => (lang === 'en' ? en : fr);
   const [q, setQ] = React.useState('');
   const [openG, setOpenG] = React.useState<Record<string, boolean>>({});
@@ -20,12 +20,13 @@ export const PagesPicker: React.FC<{ csv: string; lang: 'fr' | 'en'; onChange: (
   const hidden = parseHidden(csv);
   /** Rend tout de suite le nouveau texte et propose « Annuler ». */
   const apply = (next: HideRules, msg?: string) => {
+    if (saving) return;
     const prev = csv;
     if (onChange(rulesToCsv(next)) === false) return;
     if (msg) { setUndo({ msg, prev }); clearTimeout(undoTimer.current); undoTimer.current = setTimeout(() => setUndo(null), 7000); }
   };
   React.useEffect(() => () => clearTimeout(undoTimer.current), []);
-  const doUndo = () => { if (!undo) return; onChange(undo.prev); clearTimeout(undoTimer.current); setUndo(null); };
+  const doUndo = () => { if (!undo || saving) return; onChange(undo.prev); clearTimeout(undoTimer.current); setUndo(null); };
   const rowName = (id: string) => { for (const g of MENU_ROWS) { const r = g.rows.find(x => x.hide === id); if (r) return t(r.fr, r.en); } return id; };
   const clone = (): HideRules => ({ all: [...rules.all], roles: Object.fromEntries(Object.entries(rules.roles).map(([k, v]) => [k, [...v]])) });
   /** Interrupteur : allumé = affichée pour tous ; éteint = cachée pour tous (ensuite on peut limiter à certains rôles). */
@@ -60,11 +61,12 @@ export const PagesPicker: React.FC<{ csv: string; lang: 'fr' | 'en'; onChange: (
 
   return (
     <div className="space-y-4" data-pages-picker>
+      {saving && <p role="status" data-pages-saving className="flex items-center gap-2 rounded-lg border border-sky-500/40 bg-sky-500/10 px-3 py-2 text-sm text-sky-200"><LoaderCircle className="w-4 h-4 shrink-0 animate-spin" />{t('Enregistrement…', 'Saving…')}</p>}
       <div className="space-y-1.5">
         <p className="text-xs font-semibold text-slate-300">{t('Préréglage', 'Preset')}</p>
         <div className="flex gap-2">
-          <button type="button" data-boutique-btn="off" aria-pressed={hidden.length === 0 && !Object.keys(rules.roles).length} onClick={() => preset([], t('Toutes les pages sont affichées.', 'All pages are shown.'))} className={pill(hidden.length === 0 && !Object.keys(rules.roles).length)}>{t('Tout montrer', 'Show all')}</button>
-          <button type="button" data-boutique-btn="on" aria-pressed={isBoutique(hidden.join(','))} onClick={() => { const ids = parseHidden(boutiqueHidden()); preset(ids, t(`Préréglage Boutique : ${ids.length} pages cachées.`, `Shop preset: ${ids.length} pages hidden.`)); }} className={pill(isBoutique(hidden.join(',')))}>{t('Boutique', 'Shop')}</button>
+          <button type="button" disabled={saving} data-boutique-btn="off" aria-pressed={hidden.length === 0 && !Object.keys(rules.roles).length} onClick={() => preset([], t('Toutes les pages sont affichées.', 'All pages are shown.'))} className={`${pill(hidden.length === 0 && !Object.keys(rules.roles).length)} disabled:opacity-50 disabled:cursor-wait`}>{t('Tout montrer', 'Show all')}</button>
+          <button type="button" disabled={saving} data-boutique-btn="on" aria-pressed={isBoutique(hidden.join(','))} onClick={() => { const ids = parseHidden(boutiqueHidden()); preset(ids, t(`Préréglage Boutique : ${ids.length} pages cachées.`, `Shop preset: ${ids.length} pages hidden.`)); }} className={`${pill(isBoutique(hidden.join(',')))} disabled:opacity-50 disabled:cursor-wait`}>{t('Boutique', 'Shop')}</button>
         </div>
         <p className="text-[11px] text-slate-400">{t('« Boutique » garde Stock, Clients, Argent et Messages.', '"Shop" keeps Stock, Clients, Money and Messages.')}</p>
       </div>
@@ -87,7 +89,7 @@ export const PagesPicker: React.FC<{ csv: string; lang: 'fr' | 'en'; onChange: (
                   <span className="text-sm font-bold text-slate-100">{t(g.fr, g.en)}</span>
                   <span className="flex items-center gap-2 text-[11px] font-mono text-slate-400" data-menu-group-count>{shownCount}/{g.rows.length} {t('pages affichées', 'pages shown')}<ChevronDown className={`w-4 h-4 transition-transform ${open ? 'rotate-180' : ''}`} /></span>
                 </button>
-                {g.group !== 'operator' && <button type="button" role="switch" aria-checked={!menuDisabled} aria-label={t(`Menu ${g.fr}`, `${g.en} menu`)} data-menu-toggle={g.group} onClick={() => toggleMenu(g.group, menuDisabled)} className={`relative shrink-0 w-14 h-8 rounded-full transition-colors cursor-pointer ${menuDisabled ? 'bg-slate-600' : 'bg-emerald-500'}`}>
+                {g.group !== 'operator' && <button type="button" disabled={saving} role="switch" aria-checked={!menuDisabled} aria-label={t(`Menu ${g.fr}`, `${g.en} menu`)} data-menu-toggle={g.group} onClick={() => toggleMenu(g.group, menuDisabled)} className={`relative shrink-0 w-14 h-8 rounded-full transition-colors cursor-pointer disabled:cursor-wait disabled:opacity-60 ${menuDisabled ? 'bg-slate-600' : 'bg-emerald-500'}`}>
                   <span className={`absolute top-1 left-1 w-6 h-6 rounded-full bg-white shadow transition-transform ${menuDisabled ? '' : 'translate-x-6'}`} />
                 </button>}
               </div>
@@ -104,7 +106,7 @@ export const PagesPicker: React.FC<{ csv: string; lang: 'fr' | 'en'; onChange: (
                           <span className={`block text-sm font-semibold truncate ${on ? 'text-slate-100' : 'text-slate-300'}`}>{t(r.fr, r.en)}</span>
                           {!on && <span className="block text-[11px] font-mono text-amber-300">{st === 'all' ? t('Cachée pour tous', 'Hidden for everyone') : t('Cachée : ', 'Hidden: ') + who.map(w => t(ROLE_FR[w][0], ROLE_FR[w][1])).join(', ')}</span>}
                         </span>
-                        <button type="button" role="switch" aria-checked={on} aria-label={t(r.fr, r.en)} data-menu-page={r.hide} onClick={() => toggle(r.hide, !on)} className={`relative shrink-0 w-14 h-8 rounded-full transition-colors cursor-pointer ${on ? 'bg-emerald-500' : 'bg-slate-600'}`}>
+                        <button type="button" disabled={saving} role="switch" aria-checked={on} aria-label={t(r.fr, r.en)} data-menu-page={r.hide} onClick={() => toggle(r.hide, !on)} className={`relative shrink-0 w-14 h-8 rounded-full transition-colors cursor-pointer disabled:cursor-wait disabled:opacity-60 ${on ? 'bg-emerald-500' : 'bg-slate-600'}`}>
                           <span className={`absolute top-1 left-1 w-6 h-6 rounded-full bg-white shadow transition-transform ${on ? 'translate-x-6' : ''}`} />
                         </button>
                       </div>
@@ -114,7 +116,7 @@ export const PagesPicker: React.FC<{ csv: string; lang: 'fr' | 'en'; onChange: (
                           <div className="flex flex-wrap gap-1.5">
                             {([['all', t('Tous', 'Everyone')], ...SCOPE_ROLES.map(x => [x, t(ROLE_FR[x][0], ROLE_FR[x][1])] as const)] as const).map(([k, label]) => {
                               const sel = k === 'all' ? st === 'all' : who.includes(k as ScopeRole);
-                              return <button key={k} type="button" aria-pressed={sel} data-scope-btn={k} onClick={() => scope(r.hide, k as 'all' | ScopeRole)} className={`min-h-[36px] px-3 rounded-full text-xs font-semibold border cursor-pointer ${sel ? 'bg-amber-500 text-slate-900 border-amber-500' : 'bg-white/5 text-slate-200 border-slate-600'}`}>{label}</button>;
+                              return <button key={k} type="button" disabled={saving} aria-pressed={sel} data-scope-btn={k} onClick={() => scope(r.hide, k as 'all' | ScopeRole)} className={`min-h-[36px] px-3 rounded-full text-xs font-semibold border cursor-pointer disabled:cursor-wait disabled:opacity-50 ${sel ? 'bg-amber-500 text-slate-900 border-amber-500' : 'bg-white/5 text-slate-200 border-slate-600'}`}>{label}</button>;
                             })}
                           </div>
                         </div>
@@ -133,7 +135,7 @@ export const PagesPicker: React.FC<{ csv: string; lang: 'fr' | 'en'; onChange: (
       {undo && (
         <div role="status" data-menu-undo className="sticky bottom-3 flex items-center justify-between gap-3 rounded-xl bg-slate-800 border border-slate-600 px-3 py-2.5 shadow-xl">
           <span className="text-sm text-slate-100">{undo.msg}</span>
-          <button type="button" data-menu-undo-btn onClick={doUndo} className="shrink-0 min-h-[36px] px-3 rounded-lg bg-emerald-600 text-white text-sm font-bold cursor-pointer">{t('Annuler', 'Undo')}</button>
+          <button type="button" disabled={saving} data-menu-undo-btn onClick={doUndo} className="shrink-0 min-h-[36px] px-3 rounded-lg bg-emerald-600 text-white text-sm font-bold cursor-pointer disabled:opacity-50 disabled:cursor-wait">{t('Annuler', 'Undo')}</button>
         </div>
       )}
     </div>

@@ -43,9 +43,14 @@ const Companies: React.FC<{ lang: 'fr' | 'en' }> = ({ lang }) => {
   }, []);
   useEffect(() => { void load(); }, [load]);
   const save = async (b: Parameters<typeof db.superCompanySave>[0]): Promise<boolean> => {
-    setBusy(true); const r = await db.superCompanySave(b); setBusy(false);
-    if (!r.ok) { setErr(r.error || t('Enregistrement impossible.', 'Could not save.')); return false; }
-    setErr(''); await load(); return true;
+    setBusy(true);
+    try {
+      const r = await db.superCompanySave(b);
+      if (!r.ok) { setErr(r.error || t('Enregistrement impossible.', 'Could not save.')); return false; }
+      setErr(''); await load(); return true;
+    } catch {
+      setErr(t('Enregistrement impossible.', 'Could not save.')); return false;
+    } finally { setBusy(false); }
   };
   const del = async (c: SuperCompany) => {
     setBusy(true); const r = await db.superCompanyDelete(c.id, delName); setBusy(false);
@@ -128,7 +133,7 @@ const Companies: React.FC<{ lang: 'fr' | 'en' }> = ({ lang }) => {
             </details>
           )}
           <details className="rounded-xl border border-slate-700 bg-white/5 p-3" data-super-maint-open={c.id}><summary className="min-h-[44px] flex items-center cursor-pointer text-sm font-semibold text-slate-200">{t('Secours et maintenance', 'Recovery and maintenance')}</summary><div className="pt-2"><MaintenancePanel companyId={c.id} lang={lang} /></div></details>
-          {open === c.id && <PagesPicker csv={c.hidden} lang={lang} onChange={next => { void save({ id: c.id, hidden: next }); }} />}
+          {open === c.id && <PagesPicker csv={c.hidden} lang={lang} saving={busy} onChange={next => { void save({ id: c.id, hidden: next }); }} />}
         </section>
       ))}
     </div>

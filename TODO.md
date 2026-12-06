@@ -1,5 +1,12 @@
 # TODO.md : liste à faire (Nprojet)
 
+## Retour visuel quand on désactive un menu ou une page (2026-12-06)
+- [x] Afficher « Enregistrement… » avec une icône qui tourne ; bloquer les clics suivants jusqu'à la sauvegarde et au rafraîchissement des réglages.
+- [x] En cas d'erreur, arrêter l'indicateur et afficher le message d'erreur.
+- [x] Guide et contrôle `check:boutique` mis à jour.
+- [x] Vérifications : `check:boutique` (24), `check:modules` (27), `check:super` (13), `check:guide` (17) et `npm run build` réussis.
+- [ ] `npm run lint` reste bloqué par deux erreurs déjà présentes dans `scripts/check-health-lot1.ts:126` (les données de test n'ont pas le champ `status` requis). Le code modifié n'est pas concerné.
+
 ## Désactivation complète des menus (2026-12-06)
 - [x] Contrôle > Entreprises > Pages de cette entreprise : interrupteur séparé pour désactiver un menu entier. Ses pages et leurs accès directs sont bloqués ; les réglages individuels restent enregistrés et reviennent à la réactivation.
 - [x] Fiche bilingue et guide mis à jour ; `check:modules` (27), `check:boutique` (22), `check:super` (13), `check:company` (161), `check:guide` (17), `npm run build` et `git diff --check` réussis.
