@@ -1,6 +1,7 @@
 // Paie : choix de la période, fiches de paie des employés, primes, retenues, paiement, clôture, réouverture et exports (CSV, Excel, PDF).
 // Utilisé par : EmployeesManagement.tsx.
 // Pour modifier : sans props ; les données viennent du serveur par db.payrollCall (routes payroll-period, payroll-close, payroll-reopen...). Les textes sont écrits en français seulement. Une période clôturée est figée.
+import { featureOn } from '../utils/features';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useLockBodyScroll } from '../utils/useLockBodyScroll';
 import { Lock, Unlock, Download, FileText, Printer, Plus, Wallet, X, BadgeCheck, MinusCircle } from 'lucide-react';
@@ -145,7 +146,7 @@ export const PayrollAdmin: React.FC = () => {
           {status === 'closed' && (
             <button type="button" disabled={busy} onClick={reopen} className="rounded-lg inline-flex items-center gap-2 px-3 py-2 bg-[#141e2a] hover:bg-[#1b2f44] border border-slate-600 text-slate-200 text-xs font-semibold cursor-pointer"><Unlock className="w-4 h-4" />Rouvrir (motif)</button>
           )}
-          <button type="button" disabled={!slips.length} onClick={fb('export', exportCsv)} className="rounded-lg inline-flex items-center gap-2 px-3 py-2 bg-[#141e2a] hover:bg-[#1b2f44] border border-slate-600 text-slate-200 text-xs font-semibold cursor-pointer disabled:opacity-40"><Download className="w-4 h-4" />Exporter (CSV)</button>
+          {featureOn('fn-export') && <button type="button" disabled={!slips.length} onClick={fb('export', exportCsv)} className="rounded-lg inline-flex items-center gap-2 px-3 py-2 bg-[#141e2a] hover:bg-[#1b2f44] border border-slate-600 text-slate-200 text-xs font-semibold cursor-pointer disabled:opacity-40"><Download className="w-4 h-4" />Exporter (CSV)</button>}
         </div>
       </div>
 

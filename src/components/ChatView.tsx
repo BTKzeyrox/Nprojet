@@ -805,9 +805,9 @@ export const ChatView: React.FC<{ currentUser: User; initialThreadId?: string; o
         <div className={`px-3 py-2.5 border-b ${P.div} flex items-center gap-2`}>
           <span className={`flex-1 text-lg font-bold ${P.title}`}>Messagerie</span>
           <button type="button" data-chat-marks-open-all onClick={() => setMarksOpen('all')} className="w-10 h-10 rounded-full flex items-center justify-center bg-white/10 hover:bg-white/20 text-white cursor-pointer" title="Importants et épinglés" aria-label="Importants et épinglés"><Flag className="w-5 h-5" /></button>
-          <button type="button" onClick={() => setNewChat(true)} className="w-10 h-10 rounded-full flex items-center justify-center bg-emerald-700 hover:bg-emerald-600 text-white cursor-pointer" title="Nouvelle discussion ou nouveau groupe">
+          {featureOn('fn-chat-new') && <button type="button" onClick={() => setNewChat(true)} className="w-10 h-10 rounded-full flex items-center justify-center bg-emerald-700 hover:bg-emerald-600 text-white cursor-pointer" title="Nouvelle discussion ou nouveau groupe">
             <Plus className="w-5 h-5" />
-          </button>
+          </button>}
         </div>
         <div className="px-3 py-2">
           <div className="relative">

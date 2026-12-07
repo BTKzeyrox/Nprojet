@@ -1,6 +1,7 @@
 // Page Comptabilité : journal, grand livre, balance, résultat, bilan, TVA, rapprochement bancaire, clôture et saisie d'une écriture.
 // Utilisé par : App.tsx. Contrôlé par : npm run check:accounting-close et npm run check:accounting-page.
 // Pour modifier : les écritures viennent de db.getEntries() et s'écrivent par le serveur (routes accounting-*). Responsable et Comptable voient la page ; annuler une écriture, clôturer et rouvrir : responsable seulement. Textes FR/EN avec t(fr, en).
+import { featureOn } from '../../utils/features';
 import React, { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Ban, ChevronDown, ChevronRight, Plus, RefreshCw, Trash2, X } from 'lucide-react';
@@ -190,7 +191,7 @@ export const AccountingPage: React.FC<{ initialTab?: Tab }> = ({ initialTab }) =
           <button type="button" className={`${btn} bg-emerald-700 border-emerald-500 text-white`} onClick={generate} disabled={busy}><RefreshCw className={`w-4 h-4 ${busy ? 'animate-spin' : ''}`} aria-hidden="true" />{t('Générer les écritures', 'Generate the entries')}</button>
           <button type="button" className={btn} onClick={() => { setDraft(newDraft()); setFormErr(''); }}><Plus className="w-4 h-4" aria-hidden="true" />{t('Saisir une écriture', 'Enter an entry')}</button>
         </div>
-        <details className="text-sm">
+        {featureOn('fn-export') && <details className="text-sm">
           <summary className="cursor-pointer min-h-[44px] flex items-center text-slate-200 font-semibold">{t('Exporter pour le comptable', 'Export for the accountant')}</summary>
           <div className="space-y-2 pt-1">
             <p className="text-[11px] text-slate-500">{t(`Période : ${range.from ? fmtDate(range.from) : 'début'} au ${range.to ? fmtDate(range.to) : 'fin'} (choisie dans « Ce mois / Cette année / Tout / Dates » plus bas). Montants en Ariary entiers, lisibles par un tableur.`, `Period: ${range.from ? fmtDate(range.from) : 'start'} to ${range.to ? fmtDate(range.to) : 'end'} (chosen in "This month / This year / All / Dates" below). Whole Ariary amounts a spreadsheet can add up.`)}</p>
@@ -201,7 +202,7 @@ export const AccountingPage: React.FC<{ initialTab?: Tab }> = ({ initialTab }) =
               <button type="button" className={btn} onClick={() => exportCsv('balance')}>{t('CSV balance', 'CSV trial balance')}</button>
             </div>
           </div>
-        </details>
+        </details>}
         <p className="text-[11px] text-slate-500">{t('« Générer » crée l\'écriture de chaque facture, avoir, paiement, dépense, paie et avance qui n\'en a pas encore. Cliquer plusieurs fois ne crée jamais de doublon. Les montants sont en Ariary.', '"Generate" creates the entry of every invoice, credit note, payment, expense, payroll and advance that has none yet. Clicking several times never creates duplicates. Amounts are in Ariary.')}</p>
         {msg && <p className={`text-sm ${msg.ok ? 'text-emerald-400' : 'text-red-400'}`} role={msg.ok ? 'status' : 'alert'}>{msg.text}</p>}
       </div>
