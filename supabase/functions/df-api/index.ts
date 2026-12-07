@@ -3747,6 +3747,21 @@ const cleanGhostName = (raw: unknown): string => { let s = String(raw || ""); tr
 const GHOST_LOG_CO = "sys"; // « entreprise » réservée au journal des visites du maître : aucun admin ne la voit
 const SUPER_VIEW_ROUTES = new Set(["state", "errors", "error-update", "audit-list", "backups"]);
 const cleanCoName = (v: unknown): string => String(v ?? "").replace(/[\u0000-\u001f\u007f<>]/g, " ").replace(/\s{2,}/g, " ").trim();
+/** Fonction coupée par le maître pour ce rôle ? (« fn-… » dans modules.hidden, lu à chaque appel, jamais en cache). Même règle que le site : « fn-x » = pour tous, « fn-x@employee+accountant » = pour ces rôles. */
+const FN_OFF_MSG = "Cette fonction est désactivée par l'administrateur du site.";
+async function featureOff(me: any, key: string): Promise<boolean> {
+  try {
+    const { data } = await sb.from(T.settings).select('data').eq('id', 'general').maybeSingle();
+    const csv = String((data as any)?.data?.company?.modules?.hidden || '');
+    for (const raw of csv.split(',')) {
+      const [id, roles] = raw.trim().split('@');
+      if (id !== key) continue;
+      if (roles === undefined) return true;
+      if (roles.split('+').includes(String(me?.role))) return true;
+    }
+  } catch { /* lecture impossible : on ne bloque pas */ }
+  return false;
+}
 /** Pages et menus cachés (modules.hidden, ex. « clients,pos@employee+accountant,menu-stock »). Texte refusé = null. */
 const cleanHiddenCsv = (v: unknown): string | null => { const s = typeof v === "string" ? v.trim() : ""; return /^[a-z0-9_,@+-]{0,900}$/.test(s) ? s : null; };
 const coStatusCache = new Map<string, { at: number; st: string }>();
@@ -4194,6 +4209,7 @@ async function sync(req: any, res: any, me: any) {
         if (!rv.ok) { rejected.push({ col, id: rec.id, reason: rv.reason }); continue; }
         toSave = rv.save;
       } else if (col === 'leaves') {
+        if (!admin && !existing && await featureOff(me, 'fn-leave-requests')) { rejected.push({ col, id: rec.id, reason: 'forbidden' }); continue; } // demandes de congé coupées par le maître
         // Congés (M5.2) : tous les rôles passent par la même règle ; le salarié ne touche qu'à SA demande, l'admin décide
         const empId = existing ? String(existing.employee_id || '') : (admin ? String(rec.employee_id || '') : me.id);
         if (admin && !existing) {
@@ -4215,6 +4231,8 @@ async function sync(req: any, res: any, me: any) {
         }
         toSave = sh.save;
       } else if (col === 'messages' || col === 'groups') {
+        if (!existing && col === 'messages' && rec.attachment_url && await featureOff(me, 'fn-chat-files')) { rejected.push({ col, id: rec.id, reason: 'forbidden' }); continue; } // fichiers/images coupés
+        if (!existing && col === 'groups' && await featureOff(me, 'fn-chat-new')) { rejected.push({ col, id: rec.id, reason: 'forbidden' }); continue; } // nouvelles conversations coupées
         const v = col === 'messages' ? await checkMessage(rec, existing, me, admin, now) : await checkGroup(rec, existing, me, admin, now);
         if (!v.ok) { rejected.push({ col, id: rec.id, reason: (v as any).reason || 'forbidden' }); continue; }
         toSave = v.save;
@@ -5906,6 +5924,9 @@ async function newsAction(kind: 'react' | 'comment' | 'comment-delete' | 'commen
   const { id, text, commentId, files, emoji, parentId, replyToName, option, closed } = req.body || {};
   if (typeof id !== 'string' || !id) return res.status(400).json({ error: 'Publication inconnue.' });
   if (kind === 'poll-close' && me.role !== 'admin') return res.status(403).json({ error: 'Réservé au responsable.' });
+  if (kind === 'react' && await featureOff(me, 'fn-news-likes')) return res.status(403).json({ error: FN_OFF_MSG });
+  if ((kind === 'comment' || kind === 'comment-react') && await featureOff(me, 'fn-news-comments')) return res.status(403).json({ error: FN_OFF_MSG });
+  if (kind === 'comment' && Array.isArray(files) && files.length && await featureOff(me, 'fn-news-images')) return res.status(403).json({ error: FN_OFF_MSG });
   const { data: row } = await sb.from(T.news).select('data').eq('id', id).maybeSingle();
   if (!row) return res.status(404).json({ error: 'Publication introuvable.' });
   let newComment: any = null, newParent: any = null; // pour prévenir après l'enregistrement
@@ -5980,8 +6001,10 @@ async function newsSubmit(req: any, res: any, me: any) {
   const mode = publishModeFor(me.role, await newsPolicy(), me.id);
   if (mode === 'off') return res.status(403).json({ error: 'Le responsable n’a pas autorisé ton rôle à publier.' });
   const b = req.body || {};
+  if (await featureOff(me, 'fn-news-employee')) return res.status(403).json({ error: FN_OFF_MSG });
   const text = String(b.text || '').trim().slice(0, NEWS_MAX_TEXT);
   const files = cleanFiles(b.files, me.id);
+  if (files.length && await featureOff(me, 'fn-news-images')) return res.status(403).json({ error: FN_OFF_MSG });
   if (!text && !files.length) return res.status(400).json({ error: 'Écris un texte ou joins un fichier.' });
   if (mode === 'review') {
     const { count } = await sb.from(T.news).select('id', { count: 'exact', head: true }).eq('data->>author_id', me.id).eq('data->>status', 'pending');
