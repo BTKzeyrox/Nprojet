@@ -1,6 +1,7 @@
 // Onglet Congés des RH : solde, demande et annulation pour le salarié ; décision, saisie directe et suppression pour le responsable.
 // Utilisé par : HrPage.tsx.
 // Pour modifier : données via db.getLeaves, db.requestLeave et db.decideLeave ; jours par an et jours travaillés viennent des règles de l'entreprise (companyRules). Textes FR/EN avec t(fr, en).
+import { featureOn } from '../../utils/features';
 import React, { useMemo, useState } from 'react';
 import { Check, Plus, Trash2, X } from 'lucide-react';
 import { db } from '../../db/store';
@@ -65,7 +66,7 @@ export const LeavesSection: React.FC<{ ver: number; isAdmin: boolean; myId: stri
           ) : <p className="text-sm text-slate-400">{t("Le nombre de jours par an n'est pas réglé : pas de solde.", 'The yearly number of days is not set: no balance.')}</p>}
         </div>
       )}
-      <div className={card}>
+      {(isAdmin || featureOn('fn-leave-requests')) && <div className={card}>
         <p data-tour="leave-request" className="text-sm font-bold text-white">{isAdmin ? t('Enregistrer un congé', 'Record a leave') : t('Demander un congé', 'Request leave')}</p>
         {isAdmin && (
           <div><label className={lbl}>{t('Salarié', 'Employee')}</label>
@@ -87,7 +88,7 @@ export const LeavesSection: React.FC<{ ver: number; isAdmin: boolean; myId: stri
         {error && <p className="text-sm text-red-400" role="alert">{error}</p>}
         {notice && <p className="text-sm text-emerald-400" role="status">{notice}</p>}
         <button type="button" className={`${btn} bg-emerald-700 border-emerald-500 text-white justify-center`} onClick={fb('save', submit)}><Plus className="w-4 h-4" />{isAdmin ? t('Enregistrer', 'Record') : t('Envoyer la demande', 'Send the request')}</button>
-      </div>
+      </div>}
       {isAdmin && (
         <div className="flex gap-1.5" role="tablist">
           {(['open', 'all'] as const).map(k => <button key={k} type="button" role="tab" aria-selected={filter === k} onClick={() => setFilter(k)} className={`flex-1 min-h-[44px] rounded-lg text-sm font-semibold border px-3 ${filter === k ? 'bg-emerald-700 border-emerald-500 text-white' : 'bg-slate-900/60 border-slate-700 text-slate-200'}`}>{k === 'open' ? t('À traiter et à venir', 'To handle and upcoming') : t('Tout l\'historique', 'Full history')}</button>)}

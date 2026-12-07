@@ -35,6 +35,13 @@ export const HIDEABLE_MODULES: HideableModule[] = [
   { id: 'settings-missions', fr: 'Réglages › Missions', en: 'Settings › Missions', group: 'talk' },
   { id: 'settings-company', fr: 'Réglages › Conditions', en: 'Settings › Conditions', group: 'talk' },
   { id: 'settings-performance', fr: 'Réglages › Performance', en: 'Settings › Performance', group: 'talk' },
+  { id: 'fn-chat-files', fr: 'Messagerie : fichiers et images', en: 'Chat: files and images', group: 'talk' },
+  { id: 'fn-news-likes', fr: 'Publications : j’adore', en: 'Posts: likes', group: 'talk' },
+  { id: 'fn-news-comments', fr: 'Publications : commentaires', en: 'Posts: comments', group: 'talk' },
+  { id: 'fn-news-images', fr: 'Publications : photos et fichiers', en: 'Posts: photos and files', group: 'talk' },
+  { id: 'fn-news-employee', fr: 'Publications par les employés', en: 'Posts by employees', group: 'talk' },
+  { id: 'fn-assistant', fr: 'Assistant IA', en: 'AI assistant', group: 'talk' },
+  { id: 'fn-leave-requests', fr: 'Demandes de congé', en: 'Leave requests', group: 'talk' },
   { id: 'health', fr: 'Santé du site', en: 'Site health', group: 'work' },
   { id: 'errors', fr: 'Journal des erreurs', en: 'Error log', group: 'work' },
   { id: 'security', fr: 'Sécurité (surveillance)', en: 'Security (monitoring)', group: 'work' },
@@ -97,7 +104,7 @@ export const isViewHidden = (csv: unknown, view: string, role?: unknown, menuGro
 
 // Préréglage « Boutique » (M22.9) : un petit commerce garde Stock, Clients, Argent, Messages ; le reste est caché (rien n'est supprimé).
 // Toujours visibles quand même : Actualités, Équipe (Employés), Argent > Trésorerie / Comptabilité, Contrôle (réglages, santé).
-export const BOUTIQUE_KEEP = ['settings-general', 'settings-team', 'settings-missions', 'settings-company', 'settings-performance', 'health', 'errors', 'security', 'feed', 'employees', 'treasury', 'accounting', 'worksheet', 'settings', 'clients', 'invoices', 'pos', 'storage', 'purchasing', 'stats', 'chat', 'calendar'] as const;
+export const BOUTIQUE_KEEP = ['fn-chat-files', 'fn-news-likes', 'fn-news-comments', 'fn-news-images', 'fn-news-employee', 'fn-assistant', 'fn-leave-requests', 'settings-general', 'settings-team', 'settings-missions', 'settings-company', 'settings-performance', 'health', 'errors', 'security', 'feed', 'employees', 'treasury', 'accounting', 'worksheet', 'settings', 'clients', 'invoices', 'pos', 'storage', 'purchasing', 'stats', 'chat', 'calendar'] as const;
 export const boutiqueHidden = (): string => hiddenToCsv(HIDEABLE_MODULES.map(m => m.id).filter(id => !(BOUTIQUE_KEEP as readonly string[]).includes(id)));
 /** La liste cachée actuelle est-elle exactement « Boutique » ? (même ordre ou non) */
 export const isBoutique = (csv: unknown): boolean => { const a = parseHidden(csv).slice().sort().join(), b = boutiqueHidden().split(',').sort().join(); return a === b; };

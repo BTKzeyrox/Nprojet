@@ -79,7 +79,7 @@ export const PagesPicker: React.FC<{ csv: string; lang: 'fr' | 'en'; onChange: (
           const rows = g.rows.filter(r => !needle || `${r.fr} ${r.en}`.toLowerCase().includes(needle));
           if (!rows.length) return null;
           const shownCount = g.rows.filter(r => stateOf(r.hide) === 'shown').length;
-          const groupId = menuRuleId(g.group); const noMenuSwitch = g.group === 'operator' || g.group === 'other'; const menuDisabled = !noMenuSwitch && rules.all.includes(groupId);
+          const groupId = menuRuleId(g.group); const noMenuSwitch = g.group === 'operator' || g.group === 'other' || g.group === 'features'; const menuDisabled = !noMenuSwitch && rules.all.includes(groupId);
           const open = needle ? true : !!openG[g.group];
           return (
             <fieldset key={g.group} className="rounded-xl border border-slate-700/80 overflow-hidden" data-menu-pages-group={g.group} data-menu-disabled={menuDisabled ? 'true' : 'false'}>

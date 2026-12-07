@@ -1,3 +1,4 @@
+import { featureOn } from '../utils/features';
 import React, { useEffect, useRef, useState } from 'react';
 import { Plus, Paperclip, BarChart3, CalendarDays, CheckCheck, X, Loader2 } from 'lucide-react';
 import { POLL_MAX_DATES, POLL_MAX_OPTIONS, pollClean } from '../utils/pollRules';
@@ -42,7 +43,7 @@ export const PlusMenu: React.FC<{ isAdmin: boolean; disabled?: boolean; preparin
       </button>
       {open && (
         <div role="menu" data-composer-plus-menu className={`absolute left-0 bottom-full mb-1 z-30 w-60 rounded-xl border shadow-lg overflow-hidden ${light ? 'bg-white border-slate-200' : 'bg-[#0f1722] border-slate-600'}`}>
-          <button type="button" role="menuitem" data-plus-file className={item} onClick={pick(onFile)}><Paperclip className="w-4 h-4 shrink-0" />Photo / fichier</button>
+          {featureOn('fn-news-images') && <button type="button" role="menuitem" data-plus-file className={item} onClick={pick(onFile)}><Paperclip className="w-4 h-4 shrink-0" />Photo / fichier</button>}
           {isAdmin && <>
             <button type="button" role="menuitem" data-plus-poll className={item} onClick={pick(() => onExtra('poll'))}><BarChart3 className="w-4 h-4 shrink-0" />Sondage</button>
             <button type="button" role="menuitem" data-plus-date className={item} onClick={pick(() => onExtra('date'))}><CalendarDays className="w-4 h-4 shrink-0" />Choix de date</button>

@@ -18,6 +18,7 @@ import { ChatVisibleTo } from './ChatVisibleTo';
 import { ChatEphemeral, ephemeralText } from './ChatEphemeral';
 import { isComposerSwipe } from '../utils/chatSwipe';
 import { isHiddenFrom, isExpired, planEphemeral, VISIBLE_TO_SERVER_LIVE, EPHEMERAL_SERVER_LIVE } from '../utils/chatShared';
+import { featureOn } from '../utils/features';
 import { AssistantChat, lastAssistantPreview } from './AssistantChat';
 import {
   Send, Paperclip, ClipboardPaste, FileText, Users, MessageSquare, BarChart3, CalendarDays, Clock, Eye, Lock, Timer, ArrowLeft, MoreVertical, Pin, PinOff, Pencil, Trash2, Copy, X,
@@ -310,7 +311,8 @@ export const ChatView: React.FC<{ currentUser: User; initialThreadId?: string; o
   const shownList = sorted.filter(x => !isArchived(x.t, x.ts)).map(x => x.t);
   const archivedList = sorted.filter(x => isArchived(x.t, x.ts)).map(x => x.t);
 
-  const onAssistant = isAdmin && threadId === 'assistant';
+  const assistantOn = isAdmin && featureOn('fn-assistant');
+  const onAssistant = assistantOn && threadId === 'assistant';
   const current = threads.find(t => t.id === threadId) || threads[0];
   // « Visible seulement par… » : responsable, chef d'équipe, créateur du groupe (dans son groupe) ; jamais dans une discussion à deux (le serveur applique la même règle)
   const canOnly = (VISIBLE_TO_SERVER_LIVE || db.isDemo()) && !!current && !current.readOnly && current.kind !== 'pair' && canUseSharedTools(currentUser, current.kind === 'group' ? current.group : null);
@@ -814,7 +816,7 @@ export const ChatView: React.FC<{ currentUser: User; initialThreadId?: string; o
           </div>
         </div>
         <div ref={listRef} className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-2 space-y-2">
-          {isAdmin && (
+          {assistantOn && (
             <button type="button" data-assistant-row onClick={() => { setThreadId('assistant'); setShowList(false); setReplyTo(null); cancelEdit(); }}
               className={`w-full text-left pl-3 pr-3 py-2.5 flex items-center gap-3 rounded-2xl border-l-4 border border-l-sky-500 cursor-pointer shadow-sm ${onAssistant ? (L ? 'bg-[#dbeafe] border-[#93c5fd]' : 'bg-blue-500/20 border-blue-400/40') : (L ? 'bg-white border-slate-200' : 'bg-white/5 border-white/10')}`}>
               <span className="w-12 h-12 rounded-full bg-sky-600 flex items-center justify-center shrink-0"><Bot className="w-6 h-6 text-white" /></span>
@@ -1125,7 +1127,7 @@ export const ChatView: React.FC<{ currentUser: User; initialThreadId?: string; o
                   <>
                     <div className="fixed inset-0 z-40" onClick={() => setPlusOpen(false)} aria-hidden />
                     <div role="menu" data-chat-plus-menu style={{ maxHeight: 'calc(var(--vvh, 100dvh) - var(--hdr, 65px) - 7rem)' }} className={`absolute bottom-12 left-0 z-50 w-60 overflow-y-auto rounded-xl border shadow-xl p-1 ${L ? 'bg-white border-slate-200 text-slate-900' : 'bg-[#0f1722] border-slate-700 text-slate-100'}`}>
-                      {([['file', 'Importer (photo, fichier)', Paperclip], ['paste', 'Coller une image', ClipboardPaste], ['poll', 'Sondage', BarChart3], ['date', 'Choix de date', CalendarDays], ['ack', "« J'ai lu »", Eye], ['schedule', 'Programmer un message', Clock], ...(canOnly ? [['only', 'Visible seulement par…', Lock] as const] : []), ['templates', 'Mes modèles', FileText]] as const).map(([k, label, Icon]) => (
+                      {([...(featureOn('fn-chat-files') ? [['file', 'Importer (photo, fichier)', Paperclip] as const, ['paste', 'Coller une image', ClipboardPaste] as const] : []), ['poll', 'Sondage', BarChart3], ['date', 'Choix de date', CalendarDays], ['ack', "« J'ai lu »", Eye], ['schedule', 'Programmer un message', Clock], ...(canOnly ? [['only', 'Visible seulement par…', Lock] as const] : []), ['templates', 'Mes modèles', FileText]] as const).map(([k, label, Icon]) => (
                         <button key={k} type="button" role="menuitem" data-chat-plus-item={k} onPointerDown={e => e.preventDefault()} onMouseDown={e => e.preventDefault()} onClick={() => { setPlusOpen(false); if (k === 'file') fileRef.current?.click(); else if (k === 'paste') { void readClipboardImages().then(r => { if (r.files.length) takeFiles(r.files); else setError(pasteReasonText(r.reason)); }); } else if (k === 'only') setOnlyOpen(true); else if (k === 'schedule' || k === 'templates') setTool(k); else setPollKind(k); }} className="w-full min-h-[48px] px-3 flex items-center gap-3 rounded-lg text-sm text-left cursor-pointer hover:bg-black/5"><Icon className="w-5 h-5 shrink-0" />{label}</button>
                       ))}
                     </div>

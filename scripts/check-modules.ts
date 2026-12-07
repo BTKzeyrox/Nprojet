@@ -1,7 +1,7 @@
 // Contrôle de l'interrupteur de modules (pages cachées), sans réseau.
 // Lancer : npm run check:modules
 import fs from 'node:fs';
-import { HIDEABLE_MODULES, HIDEABLE_MENU_GROUPS, menuRuleId, parseHidden, hiddenToCsv, isViewHidden, parseRules, rulesToCsv } from '../src/utils/moduleSwitch';
+import { BOUTIQUE_KEEP, HIDEABLE_MODULES, HIDEABLE_MENU_GROUPS, menuRuleId, parseHidden, hiddenToCsv, isViewHidden, parseRules, rulesToCsv } from '../src/utils/moduleSwitch';
 import { cleanCompany, companyForEmployee, COMPANY_DEFAULTS } from '../src/utils/companyRules';
 const r = (p: string) => fs.readFileSync(new URL('../' + p, import.meta.url), 'utf8');
 let ok = 0, bad = 0;
@@ -18,6 +18,10 @@ t('un opérateur reçoit la liste (sans argent)', companyForEmployee(c.value).mo
 const side = r('src/components/Sidebar.tsx'), app = r('src/App.tsx'), cc = r('src/components/CompanyConditions.tsx');
 t('menu : les pages cachées disparaissent', /!isViewHidden\(readCompany\(db\.getSettings\(\)\.company\)\.modules\.hidden, it\.id, currentUser\.role\)/.test(side));
 t('droits par rôle : les nouvelles pages se cachent aussi « seulement pour un rôle » (chef d\'équipe, employé, comptable) ; l\'administrateur les garde', isViewHidden('feed,treasury@accountant,dashboard@employee+team_lead,settings-team@employee', 'dashboard', 'employee') && isViewHidden('treasury@accountant', 'treasury', 'accountant') && !isViewHidden('treasury@accountant', 'treasury', 'admin') && !isViewHidden('dashboard@employee', 'dashboard', 'accountant') && isViewHidden('feed', 'feed', 'team_lead') && parseRules('health@employee,errors@team_lead+accountant').roles.errors?.length === 2);
+const FN = ['fn-chat-files', 'fn-news-likes', 'fn-news-comments', 'fn-news-images', 'fn-news-employee', 'fn-assistant', 'fn-leave-requests'];
+const feedSrc = r('src/views/FeedView.tsx'), chatSrc = r('src/components/ChatView.tsx'), leaveSrc = r('src/views/hr/LeavesSection.tsx'), plusSrc = r('src/components/ComposerExtras.tsx');
+t('fonctions : le maître coupe 7 fonctions (liste dans Contrôle, droits par rôle, préréglage Boutique inchangé)', FN.every(id => HIDEABLE_MODULES.some(m => m.id === id) && r('src/utils/menuPages.ts').includes(`hide: '${id}'`) && (BOUTIQUE_KEEP as readonly string[]).includes(id)) && isViewHidden('fn-news-likes@employee', 'fn-news-likes', 'employee') && !isViewHidden('fn-news-likes@employee', 'fn-news-likes', 'admin'));
+t('fonctions : chaque fonction coupée disparaît de l\'écran (j\'adore, commentaires, photos, publication employé, assistant, fichiers messagerie, congés)', ['fn-news-likes', 'fn-news-comments', 'fn-news-images', 'fn-news-employee'].every(k => feedSrc.includes(`featureOn('${k}'`)) && plusSrc.includes("featureOn('fn-news-images')") && chatSrc.includes("featureOn('fn-assistant')") && chatSrc.includes("featureOn('fn-chat-files')") && leaveSrc.includes("featureOn('fn-leave-requests')"));
 t('page ou menu caché ouvert = retour à la première page visible (même le Tableau de bord)', /if \(isViewHidden\(hiddenPages, activeView, currentUser\?\.role, group\)\) \{ const home = firstVisibleView\(/.test(app));
 const mp = r('src/components/PagesPicker.tsx'), sv = r('src/views/admin/SettingsView.tsx'), ctl = r('src/views/super/ControlView.tsx'), srv0 = r('supabase/functions/df-api/index.ts');
 t('réglages : le maître cache chaque onglet (Général, Équipe, Missions, Conditions, Performance)', ['general', 'team', 'missions', 'company', 'performance'].every(x => HIDEABLE_MODULES.some(m => m.id === 'settings-' + x) && r('src/utils/menuPages.ts').includes("hide: 'settings-" + x + "'")) && /isViewHidden\(hiddenTabs, `settings-\$\{id\}`/.test(sv) && /shownTabs\.map/.test(sv));

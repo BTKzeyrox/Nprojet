@@ -699,6 +699,7 @@ Versions du serveur en ligne : voir `AI_STUDIO.md` (chaque déploiement note la 
 | `errorReport.ts` | Rapports d'erreur : construction, mémoire locale (20 derniers), envoi limité au journal, texte à copier. |
 | `exportDoc.ts` | Télécharger un document (bulletin, facture, reçu, rapport) en PDF ou en Excel, en plus d'« Imprimer ». |
 | `exportFile.ts` | Export complet et reprise (module 16, M16.5) : règles pures. Le fichier est exactement celui du bouton « Télécharger » des sauvegardes |
+| `features.ts` | Fonctions que le maître (page Contrôle) peut couper pour une entreprise. Réglage rangé avec les pages cachées (modules.hidden) : mêmes droits par rôle. |
 | `feedScroll.ts` | Position de défilement du fil Actualités : gardée quand on va sur une autre page (recherche, menu…) et rétablie au retour, |
 | `fileLabel.ts` | Nom neutre d'un fichier joint : « Document PDF », « Tableur »… (le vrai nom d'origine et la taille ne sont montrés qu'à l'admin : c'est trop d'informations publiques). |
 | `filterBar.ts` | Barre de filtres commune (module 22, M22.7) : règles pures. Même texte partout : « Nom (3) » ; un filtre à 0 reste visible mais grisé. |

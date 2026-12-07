@@ -17,6 +17,7 @@ import { LightboxModal } from '../components/LightboxModal';
 import { FileViewerModal } from '../components/FileViewerModal';
 import { neutralFileLabel, shownFileName } from '../utils/fileLabel';
 import { PasteImageButton } from '../components/PasteImageButton';
+import { featureOn } from '../utils/features';
 import { PlusMenu, ExtraForm, newExtra, extraToPoll, type Extra } from '../components/ComposerExtras';
 import { ACCEPT_ATTR, fmtBytes, prepareAttachment, uploadAttachments, type DraftAttachment } from '../utils/attachments';
 import type { NewsAttachment, NewsComment, NewsPost, User } from '../types';
@@ -184,9 +185,9 @@ const PostEditor: React.FC<{ post: NewsPost; light: boolean; onDone: () => void 
       )}
       <div>
         <input ref={fileRef} type="file" accept={ACCEPT_ATTR} multiple hidden onChange={e => void onPick(e)} />
-        <button type="button" disabled={busy || preparing} onClick={fb('add', () => fileRef.current?.click())} data-add-file className={`flex items-center gap-1.5 px-3 py-2 text-sm font-semibold rounded-lg disabled:opacity-50 ${light ? 'hover:bg-slate-100 text-slate-700' : 'hover:bg-white/5 text-slate-200'}`}>
+        {featureOn('fn-news-images') && <button type="button" disabled={busy || preparing} onClick={fb('add', () => fileRef.current?.click())} data-add-file className={`flex items-center gap-1.5 px-3 py-2 text-sm font-semibold rounded-lg disabled:opacity-50 ${light ? 'hover:bg-slate-100 text-slate-700' : 'hover:bg-white/5 text-slate-200'}`}>
           {preparing ? <Loader2 className="w-4 h-4 animate-spin" /> : <Paperclip className="w-4 h-4" />}{preparing ? 'Préparation…' : 'Ajouter une photo / un fichier'}
-        </button>
+        </button>}
         <PasteImageButton disabled={busy || preparing} onFiles={f => { void addFiles(f); }} className={`flex items-center gap-1.5 px-3 py-2 text-sm font-semibold rounded-lg disabled:opacity-50 ${light ? 'hover:bg-slate-100 text-slate-700' : 'hover:bg-white/5 text-slate-200'}`} />
       </div>
       <AudiencePicker value={aud} onChange={setAud} disabled={busy} light={light} />
@@ -438,10 +439,10 @@ const PostCard: React.FC<{ post: NewsPost; me: User; isAdmin: boolean; light: bo
 
       {published && (<>
       <div className={`flex flex-nowrap items-center gap-1 border-t pt-2 ${light ? 'border-slate-200' : 'border-slate-700'}`}>
-        <button type="button" disabled={busy} onClick={() => { if (!loved) playUiSound('like'); void run(() => db.toggleLoveNews(post.id)); }} className={`${btn} ${loved ? 'text-red-500' : ''}`} aria-pressed={loved} aria-label="J’adore" title="J’adore">
+        {featureOn('fn-news-likes', me.role) && <button type="button" disabled={busy} onClick={() => { if (!loved) playUiSound('like'); void run(() => db.toggleLoveNews(post.id)); }} className={`${btn} ${loved ? 'text-red-500' : ''}`} aria-pressed={loved} aria-label="J’adore" title="J’adore">
           <Heart className="w-4 h-4 shrink-0 max-[379px]:hidden" fill={loved ? 'currentColor' : 'none'} />{post.loves.length > 0 && <span data-count="loves" className="tabular-nums text-xs opacity-80">{post.loves.length}</span>}<span data-btn-label>J’adore</span>
-        </button>
-        <button type="button" data-comment-toggle aria-expanded={open} aria-label="Commenter" title="Commenter" onClick={() => { if (open) setReply(null); setOpen(v => !v); }} className={btn}><MessageCircle className="w-4 h-4 shrink-0 max-[379px]:hidden" />{post.comments.length > 0 && <span data-count="comments" className="tabular-nums text-xs opacity-80">{post.comments.length}</span>}<span data-btn-label>Commenter</span></button>
+        </button>}
+        {featureOn('fn-news-comments', me.role) && <button type="button" data-comment-toggle aria-expanded={open} aria-label="Commenter" title="Commenter" onClick={() => { if (open) setReply(null); setOpen(v => !v); }} className={btn}><MessageCircle className="w-4 h-4 shrink-0 max-[379px]:hidden" />{post.comments.length > 0 && <span data-count="comments" className="tabular-nums text-xs opacity-80">{post.comments.length}</span>}<span data-btn-label>Commenter</span></button>}
         <button type="button" onClick={fb('share', share)} data-share-open aria-label="Partager" title="Partager" className={btn}><Share2 className="w-4 h-4 shrink-0 max-[379px]:hidden" />{post.shares > 0 && <span data-count="shares" className="tabular-nums text-xs opacity-80">{post.shares}</span>}<span data-btn-label>Partager</span></button>
       </div>
       </>)}
@@ -632,7 +633,7 @@ const Composer: React.FC<{ isAdmin: boolean; mode: 'direct' | 'review'; light: b
             <div className="flex items-center gap-3 flex-wrap pt-1 border-t border-slate-500/20">
           <input ref={fileRef} type="file" accept={ACCEPT_ATTR} multiple hidden onChange={e => void onPick(e)} />
           <PlusMenu isAdmin={isAdmin} disabled={busy} preparing={preparing} light={light} hasExtra={!!extra} onFile={() => fileRef.current?.click()} onExtra={k => { setExtra(newExtra(k)); setErr(''); }} />
-          <PasteImageButton compact disabled={busy || preparing} onFiles={f => { void addFiles(f); }} className={`p-2 rounded-lg disabled:opacity-50 ${light ? 'hover:bg-slate-100 text-slate-700' : 'hover:bg-white/5 text-slate-200'}`} />
+          {featureOn('fn-news-images') && <PasteImageButton compact disabled={busy || preparing} onFiles={f => { void addFiles(f); }} className={`p-2 rounded-lg disabled:opacity-50 ${light ? 'hover:bg-slate-100 text-slate-700' : 'hover:bg-white/5 text-slate-200'}`} />}
               <span className={`text-xs ${muted}`}>Photo, fichier, sondage…</span>
             </div>
           {isAdmin && (
@@ -818,7 +819,7 @@ export const FeedView: React.FC<{ currentUser: User; onOpenProfile?: (u: User) =
           ))}
         </div>
       )}
-      {pubMode !== 'off' && <Composer isAdmin={isAdmin} mode={pubMode === 'direct' ? 'direct' : 'review'} light={light} />}
+      {pubMode !== 'off' && (isAdmin || featureOn('fn-news-employee', currentUser.role)) && <Composer isAdmin={isAdmin} mode={pubMode === 'direct' ? 'direct' : 'review'} light={light} />}
 
       {queue.length > 0 && (
         <section className="space-y-3">
